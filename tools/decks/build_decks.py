@@ -6,7 +6,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 ROOT = HERE.parents[1]
-DECKS = {"01_ml_landscape": "01_deckdata.json"}
+DECKS = {"01_first_ml_model": "01_deckdata.json"}
 
 for name, data in DECKS.items():
     html = (HERE / f"{name}.template.html").read_text(encoding="utf-8")

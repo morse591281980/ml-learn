@@ -233,24 +233,6 @@ except ImportError:
 # Sessions 01-08 - structured notebooks (core content to be completed per session)
 # =============================================================================
 SESSIONS = [
-    dict(num="01", slug="ml_landscape", title="The Machine Learning landscape", ch="Chapter 1", t="60 min",
-         obj=["Define ML and say when it is (and is not) the right tool.",
-              "Distinguish supervised, unsupervised and self-supervised learning.",
-              "Explain batch vs. online and instance- vs. model-based learning.",
-              "Name the main challenges: data quantity and quality, representativeness, overfitting, underfitting.",
-              "Explain why we need separate training, validation and test sets."],
-         sections=["What is Machine Learning? (rules vs. learning from examples)",
-                   "Types of ML systems: supervised / unsupervised / self-supervised",
-                   "Batch vs. online learning; instance-based vs. model-based",
-                   "Main challenges of ML: bad data and bad models",
-                   "Testing and validating",
-                   "Case study: reading an AI-ECG paper with the Chapter 1 vocabulary"],
-         demo='''# Supervised learning in one picture: features (X) → label (y)
-cohort = load_cohort()
-X = cohort[cardioml.TABULAR_FEATURES]          # what the model sees (from the ECG)
-y = cohort["shd_moderate_or_greater_flag"]       # what it must predict (from the echo)
-print("X shape:", X.shape, "| y shape:", y.shape)
-pd.concat([X, y], axis=1).head()'''),
     dict(num="02", slug="end_to_end_project", title="An end-to-end Machine Learning project", ch="Chapter 2", t="75 min",
          obj=["Frame an ML problem (task, input, label, performance measure).",
               "Create a stratified train/test split and explain why.",
@@ -434,5 +416,7 @@ def session_skeleton(s):
 
 if __name__ == "__main__":
     session00()
+    from session01 import session01
+    session01()
     for s in SESSIONS:
         session_skeleton(s)

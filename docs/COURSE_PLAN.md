@@ -8,7 +8,7 @@
 | # | Session | Book | Time | ML content (core) | Cardiology example |
 |---|---|---|---|---|---|
 | 00 | Setup & Python primer | – | 60 min (home) | Colab, Python, NumPy, pandas | ECG as an array; cohort table |
-| 01 | The ML landscape | Ch. 1 | 60 min | Types of ML, main challenges, test/validation | Framing an AI-ECG screening model |
+| 01 | Your first ML model | Ch. 1 | 60 min | Model-based learning (linear regression), instance-based (k-NN), hyperparameters, overfitting/underfitting, regularisation, test/validation, data mismatch, types of ML | LVEF from QRS duration |
 | 02 | An end-to-end project | Ch. 2 | 75 min | Framing, split, explore, prepare (pipelines), train, cross-validation, grid search | Predicting an echo finding from ECG features |
 | 03 | Classification | Ch. 3 | 75 min | Confusion matrix, precision/recall (PPV/sensitivity), threshold, ROC/AUC, multilabel | LVEF ≤ 45%; several echo findings at once |
 | 04 | How models are trained | Ch. 4 | 75 min | Linear/logistic regression, gradient descent, learning curves, regularisation | LVEF as a number vs. as a category |
@@ -26,6 +26,7 @@
 |---|---|
 | Repository, helper package, synthetic data, CI, docs | ✅ done |
 | Session 00 notebook (fully worked) | ✅ complete |
-| Sessions 01–08 notebooks | 🟡 structure + working warm-up demo; full content in build phase |
+| Session 01 notebook (fully worked, follows Ch. 1 code) | ✅ done |
+| Sessions 02–08 notebooks | 🟡 structure + working warm-up demo; full content in build phase |
 | Session 01 slides (interactive HTML) | ✅ done |
 | Slides 02–08, cheat sheets | ⏳ build phase, session by session |

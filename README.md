@@ -13,7 +13,7 @@ A 10-hour, hands-on introduction to machine learning for medical specialists doi
 | # | Session | Book | Time | Notebook |
 |---|---|---|---|---|
 | 00 | Setup & a gentle Python primer *(homework before Session 1)* | – | ~60 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/morse591281980/ml-learn/blob/main/notebooks/00_setup_and_python_primer.ipynb) |
-| 01 | The Machine Learning landscape | Ch. 1 | 60 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/morse591281980/ml-learn/blob/main/notebooks/01_ml_landscape.ipynb) |
+| 01 | Your first Machine Learning model | Ch. 1 | 60 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/morse591281980/ml-learn/blob/main/notebooks/01_first_ml_model.ipynb) |
 | 02 | An end-to-end ML project | Ch. 2 | 75 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/morse591281980/ml-learn/blob/main/notebooks/02_end_to_end_project.ipynb) |
 | 03 | Classification | Ch. 3 | 75 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/morse591281980/ml-learn/blob/main/notebooks/03_classification.ipynb) |
 | 04 | How models are trained | Ch. 4 | 75 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/morse591281980/ml-learn/blob/main/notebooks/04_training_models.ipynb) |
