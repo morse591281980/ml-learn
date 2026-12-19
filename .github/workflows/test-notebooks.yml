@@ -26,7 +26,7 @@ jobs:
         env:
           TF_CPP_MIN_LOG_LEVEL: "3"
         run: |
-          for nb in notebooks/*.ipynb solutions/*.ipynb; do
+          for nb in notebooks/*.ipynb; do
             echo "::group::$nb"
             jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=600 --output-dir /tmp/out "$nb"
             echo "::endgroup::"

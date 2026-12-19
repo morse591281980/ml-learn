@@ -13,8 +13,8 @@ Every notebook starts with a cell titled **▶️ Run this cell first**. Click i
 
 ## 4. Work through the notebook
 * **Shift + Enter** runs a cell and moves to the next.
-* Exercises look like `answer = ...`. Replace the `...` with your code, then run the cell.
-* `check("exercise_name", answer)` tells you immediately whether you are right, with a hint if not.
+* Every cell is already complete. There is nothing to fill in: run each cell in order and read the text around it.
+* Curious? You can change a number in a cell (for example the RR interval) and run it again to see what happens. Nothing can break.
 * Stuck or strange errors? **Runtime → Restart and run all**.
 
 ## 5. GPU (Session 7 only)
@@ -22,7 +22,7 @@ Every notebook starts with a cell titled **▶️ Run this cell first**. Click i
 
 ## 6. Ask for help
 * **Discussions** tab of the repository: course Q&A forum. Search first, then ask. No question is too basic.
-* Colab has a built-in AI assistant (the ✨ button). Use it to explain error messages. Use it as a tutor, not to do the exercise for you, or you won't learn.
+* Colab has a built-in AI assistant (the ✨ button). Use it to explain error messages. You can also ask it to explain any line of code in plain words.
 
 ## 7. Before each session
 Read the book chapter listed at the top of the notebook. Focus on the ideas; we do the code together in class.

@@ -48,13 +48,14 @@ Slides for each session are in [`slides/`](slides/). Full plan: [`docs/COURSE_PL
    GitHub Discussions = Q&A forum · GitHub Actions = every notebook auto-tested on each change
 ```
 
-* **`cardioml`** is a small helper package in this repo. It provides the data, the ECG plots, and instant exercise feedback (`check("exercise", answer)`).
+* **`cardioml`** is a small helper package in this repo. It provides the data and the ECG plots.
+* **Notebooks are fully worked:** students run each cell with Shift + Enter and read the explanation. There is nothing to fill in.
 * **Data:** notebooks use a **synthetic, EchoNext-shaped dataset** by default, so they work for everyone immediately. Students with PhysioNet access can switch to the real EchoNext-Mini data (see [`docs/DATA_ACCESS.md`](docs/DATA_ACCESS.md)).
 * **Extra visual learning tools:** [`docs/LEARNING_TOOLS.md`](docs/LEARNING_TOOLS.md).
 
 ## 📁 Repository layout
 ```
-notebooks/   student notebooks (exercises)       solutions/  matching solution notebooks
+notebooks/   fully worked student notebooks
 slides/      PowerPoint deck per session          docs/       guides for students & instructors
 cardioml/    helper package (data, plots, checks) tools/      scripts to (re)build notebooks
 data/        download instructions only - real patient data is NEVER committed

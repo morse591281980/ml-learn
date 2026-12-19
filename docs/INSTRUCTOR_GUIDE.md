@@ -28,17 +28,16 @@ Open `README.md` on GitHub and click the Session 00 badge. It should open in Col
 ### 4. Share with students
 Send students the repository link and ask them to do **Session 00** before Session 1. The repository link is all they need.
 
-## Optional: GitHub Classroom (to collect exercise submissions)
+## Optional: GitHub Classroom (if you later add hand-in work)
 If you want to see each student's completed notebooks, use [GitHub Classroom](https://classroom.github.com) (free for teachers). It creates a private copy of this repository per student, and you can view all submissions in one dashboard. For a 10-hour course, the simpler alternative is to ask students to share their Colab copy link (Share → anyone with the link can view).
 
 ## Day-to-day workflow
 * **Edit notebooks** in `tools/build_notebooks.py`, not in the `.ipynb` files. Then run `python tools/build_notebooks.py` and commit. This keeps every notebook consistent.
-* **Add an auto-checked exercise:** register it in `cardioml/checks.py` (`_EXERCISES["s03_threshold"] = (validator, hint)`), then use `check("s03_threshold", answer)` in the notebook.
-* **Release solutions** after each session by committing the matching file in `solutions/`. Or keep `solutions/` in a separate private repository until the course ends.
+* **Notebooks are fully worked by design:** the students are clinicians new to coding, so every cell runs as is and nothing needs filling in. If you later want optional practice, `cardioml/checks.py` still provides `check()` for auto-checked exercises.
 * Students always get the latest version: badges open the notebook from `main`, and the setup cell installs the latest `cardioml`.
 
 ## Teaching tips for clinician learners
 * Start every concept with a clinical analogy (threshold ↔ troponin cut-off; overfitting ↔ memorising old exam questions; validation set ↔ a second hospital).
 * Run the warm-up demo first, then explain. Seeing the picture before the theory works well for this audience.
-* Pair a stronger coder with a beginner during exercises.
+* Ask students to change one number in a cell and predict what will happen before they run it.
 * Keep the last 10 minutes for "How would I use this in my PhD project?"

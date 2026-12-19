@@ -81,11 +81,12 @@ def save(cells, rel):
 # =============================================================================
 # Session 00 - Setup & Python primer (complete)
 # =============================================================================
-def session00(solution=False):
-    rel = "solutions/00_setup_and_python_primer_SOLUTION.ipynb" if solution else "notebooks/00_setup_and_python_primer.ipynb"
+def session00():
+    """Fully worked: students only run cells and read. Nothing to fill in."""
+    rel = "notebooks/00_setup_and_python_primer.ipynb"
 
-    def ex(student, sol):
-        return code(sol if solution else student)
+    def ex(sol):
+        return code(sol)
 
     cells = [
         header("00", "Setup & a gentle Python primer", "Preface + online tools", "~60 min, at home, before Session 1", [
@@ -114,46 +115,35 @@ Python can do arithmetic. A **variable** is a named box that stores a value.""")
 qt_ms = 380                  # QT interval in milliseconds
 print("RR =", rr_interval_s, "s and QT =", qt_ms, "ms")'''),
         md("""
-### ✏️ Exercise 1.1
-Compute the heart rate in beats per minute from the RR interval.
+### ▶️ Example 1.1: heart rate from the RR interval
 
 **Formula:** heart rate = 60 ÷ RR interval in seconds. One beat every 0.8 s gives 60 / 0.8 = 75 bpm.
 
-**In Python:** division is `/`, and you can use the variable `rr_interval_s` from the cell above instead of typing 0.8.
-Replace the `...` below with your formula, then press **Shift + Enter**."""),
-        ex('''heart_rate = ...   # replace ... with your formula
-check("s00_heart_rate", heart_rate)''',
-           '''heart_rate = 60 / rr_interval_s
-check("s00_heart_rate", heart_rate)'''),
+**In Python:** division is `/`, and we use the variable `rr_interval_s` from the cell above instead of typing 0.8.
+Run the cell below with **Shift + Enter**."""),
+        ex('''heart_rate = 60 / rr_interval_s
+print("Heart rate:", heart_rate, "bpm")'''),
         md("""
 ## 2. Functions: reusable formulas
 A **function** takes inputs, does something, and returns a result. Here is a worked example that computes BMI:"""),
         code('''def bmi(weight_kg, height_m):
     return weight_kg / height_m ** 2      # ** means "to the power of"
 
-print(bmi(80, 1.80))                      # use the function'''),
+print("BMI:", round(bmi(80, 1.80), 1))    # use the function: 80 kg, 1.80 m'''),
         md("""
 Note the pattern: `def`, the function name, the inputs in brackets, a colon, then an **indented** line starting with `return`.
 
-### ✏️ Exercise 2.1
-Write a function `qtc_bazett(qt_ms, rr_s)` that returns the Bazett-corrected QT.
+### ▶️ Example 2.1: a QTc function (Bazett)
 
 **Formula:** QTc = QT ÷ √RR
 
-**In Python:** the square root is `math.sqrt(...)`. So the line you need starts with `return qt_ms / ...`
-Replace the `...` inside the function with your `return` line."""),
+**In Python:** the square root is `math.sqrt(...)`."""),
         ex('''import math
-
-def qtc_bazett(qt_ms, rr_s):
-    ...  # your code here
-
-check("s00_qtc_bazett", qtc_bazett)''',
-           '''import math
 
 def qtc_bazett(qt_ms, rr_s):
     return qt_ms / math.sqrt(rr_s)
 
-check("s00_qtc_bazett", qtc_bazett)'''),
+print("QTc:", round(qtc_bazett(qt_ms, rr_interval_s)), "ms")   # QT 380 ms, RR 0.8 s'''),
         md("""
 ## 3. Decisions with `if`
 `if` lets the code choose. Worked example: classify a temperature."""),
@@ -169,18 +159,14 @@ print(classify_temp(39.2), classify_temp(34.0), classify_temp(36.8))'''),
         md("""
 Each condition ends with a colon, and what happens next is **indented**.
 
-### ✏️ Exercise 3.1
-Write `classify_rate(hr)` that returns:
+### ▶️ Example 3.1: classifying heart rate
+`classify_rate(hr)` returns:
 * `"tachycardia"` if hr is above 100,
 * `"bradycardia"` if hr is below 60,
 * `"normal"` otherwise.
 
-Copy the structure of `classify_temp` above and change the numbers and words."""),
+Same structure as `classify_temp` above, with different numbers and words."""),
         ex('''def classify_rate(hr):
-    ...
-
-check("s00_tachy", classify_rate)''',
-           '''def classify_rate(hr):
     if hr > 100:
         return "tachycardia"
     elif hr < 60:
@@ -188,18 +174,17 @@ check("s00_tachy", classify_rate)''',
     else:
         return "normal"
 
-check("s00_tachy", classify_rate)'''),
+print(classify_rate(120), classify_rate(45), classify_rate(72))'''),
         md("""
 ## 4. Lists and NumPy arrays
 A **list** holds several values. **NumPy** turns lists into *arrays*: fast, and with built-in maths. In ML, **all data becomes arrays of numbers**."""),
         code('''qrs_list = [88, 96, 104, 120, 112]
 qrs = np.array(qrs_list)
 print("max:", qrs.max(), "| min:", qrs.min(), "| wide QRS (>110 ms)?", qrs > 110)'''),
-        md("### ✏️ Exercise 4.1\nCompute the mean (average) QRS duration of the array `qrs` and store it in `mean_qrs`.\n\n"
-           "**In Python:** arrays have a built-in `.mean()`, just like the `.max()` and `.min()` used above."),
-        ex('''mean_qrs = ...
-check("s00_mean_qrs", mean_qrs)''', '''mean_qrs = qrs.mean()
-check("s00_mean_qrs", mean_qrs)'''),
+        md("### ▶️ Example 4.1: the mean QRS duration\n"
+           "Arrays have a built-in `.mean()`, just like the `.max()` and `.min()` used above."),
+        ex('''mean_qrs = qrs.mean()
+print("Mean QRS duration:", mean_qrs, "ms")'''),
         md("""
 ## 5. An ECG is just an array
 Our ECGs are 10 seconds at 250 samples per second, for 12 leads, so each ECG is an array of shape **(2500, 12)**: 2500 rows (time) × 12 columns (leads). A batch of N ECGs has shape **(N, 2500, 12)**. That is exactly what a neural network will receive in Session 7."""),
@@ -216,20 +201,16 @@ A **DataFrame** is a spreadsheet in Python: one row per ECG, one column per vari
         code('''# How common is each echo finding? (mean of a 0/1 column = proportion)
 cohort[cardioml.LABELS].mean().sort_values().plot.barh(color="#2a6fdb", figsize=(7, 3), title="Prevalence of echo findings")
 plt.xlabel("proportion of ECGs");'''),
-        md("### ✏️ Exercise 6.1\nHow many ECGs have LVEF ≤ 45%? Store the number in `n_low_ef`.\n\n"
-           "**In Python:** the column `cohort[\"lvef_lte_45_flag\"]` holds 1 for LVEF ≤ 45% and 0 otherwise, "
-           "so adding up the column counts the patients. Use `.sum()`."),
-        ex('''n_low_ef = ...
-check("s00_n_low_ef", n_low_ef)''', '''n_low_ef = cohort["lvef_lte_45_flag"].sum()
-check("s00_n_low_ef", n_low_ef)'''),
-        md("### ✏️ Exercise 6.2\nCompute the mean age for each sex (0 = female, 1 = male) and store it in `mean_age_by_sex`.\n\n"
-           "**In Python:** `groupby` splits the table into groups and then summarises each one. The pattern is\n"
-           "`table.groupby(\"group column\")[\"value column\"].mean()`. Here, the group column is `sex` and the value column is `age_at_ecg`."),
-        ex('''mean_age_by_sex = ...
-check("s00_mean_age_by_sex", mean_age_by_sex)''',
-           '''mean_age_by_sex = cohort.groupby("sex")["age_at_ecg"].mean()
-print(mean_age_by_sex)
-check("s00_mean_age_by_sex", mean_age_by_sex)'''),
+        md("### ▶️ Example 6.1: how many ECGs have LVEF ≤ 45%?\n"
+           "The column `cohort[\"lvef_lte_45_flag\"]` holds 1 for LVEF ≤ 45% and 0 otherwise, "
+           "so adding up the column with `.sum()` counts them."),
+        ex('''n_low_ef = cohort["lvef_lte_45_flag"].sum()
+print("ECGs with LVEF <= 45%:", n_low_ef, "out of", len(cohort))'''),
+        md("### ▶️ Example 6.2: mean age for each sex (0 = female, 1 = male)\n"
+           "`groupby` splits the table into groups and then summarises each one. The pattern is\n"
+           "`table.groupby(\"group column\")[\"value column\"].mean()`. Here the group column is `sex` and the value column is `age_at_ecg`."),
+        ex('''mean_age_by_sex = cohort.groupby("sex")["age_at_ecg"].mean()
+print(mean_age_by_sex.round(1))'''),
         code('''# One picture worth looking at: does QRS duration differ with low EF?
 cohort.boxplot(column="qrs_duration", by="lvef_lte_45_flag", figsize=(5, 4))
 plt.suptitle(""); plt.title("QRS duration by LVEF ≤ 45%"); plt.xlabel("LVEF ≤ 45% (0 = no, 1 = yes)"); plt.ylabel("QRS (ms)");'''),
@@ -441,7 +422,7 @@ def session_skeleton(s):
              md(f"""
 > 📖 **Before class:** read {s['ch']} of Géron. Skim the code and focus on the concepts; we do the coding together.
 >
-> 🚧 *Instructor note: this notebook has its structure and a warm-up demo. Concept explanations, visuals and exercises (with `check()` feedback and a matching solution notebook) are added in the build phase for this session.*"""),
+> 🚧 *Instructor note: this notebook has its structure and a warm-up demo. Concept explanations, visuals and fully worked examples are added in the build phase for this session.*"""),
              code(SETUP),
              md("## 🔥 Warm-up demo\nRun this to see the session's key idea in one picture."),
              code(s["demo"])]
@@ -453,6 +434,5 @@ def session_skeleton(s):
 
 if __name__ == "__main__":
     session00()
-    session00(solution=True)
     for s in SESSIONS:
         session_skeleton(s)
