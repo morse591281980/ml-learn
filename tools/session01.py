@@ -132,9 +132,11 @@ model.fit(X, y)
 
 # Make a prediction for Cyprus
 print(model.predict(X_new))  # outputs [[6.33333333]]'''),
-        md("The three countries it averaged:"),
+        md("How it got 6.33: it found the three countries with the GDP closest to Cyprus and averaged their life satisfaction."),
         code('''distances, indices = model.kneighbors(X_new)
-lifesat.iloc[indices[0]]'''),
+neighbours = lifesat.iloc[indices[0]][["GDP per capita (USD)", "Life satisfaction"]]
+print(neighbours.to_string(index=False))
+print("average life satisfaction =", round(neighbours["Life satisfaction"].mean(), 2))'''),
         md("""
 ### `n_neighbors` is a hyperparameter
 `n_neighbors` isn't learned from the data: you set it before training. A setting of the learning algorithm like this is called a **hyperparameter**. Here is what it changes:"""),

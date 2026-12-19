@@ -119,6 +119,10 @@ table.data th{font-weight:600;color:var(--ink-2)}
 .rmsebox ol{font-size:.52em;margin:0 0 4px 1.2em;padding:0} .rmsebox li{margin:3px 0}
 .rmsebox .hint{color:var(--ink-2)}
 .rmsebox .verdict{font-size:.54em;margin:4px 0 0;padding-top:6px;border-top:1px solid var(--rule)}
+.knnsteps{display:flex;flex-direction:column;gap:8px}
+.kstep{display:flex;gap:10px;background:var(--panel);padding:10px 12px;font-size:.58em;border-left:3px solid var(--accent)}
+.kstep .n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-weight:600}
+.kstep .kv{margin-top:4px} .kstep .hint{color:var(--ink-2);margin-top:2px}
 /* ---- tour additions ---- */
 .stepper{display:flex;gap:6px;margin:0 0 12px}
 .st{font:inherit;font-size:.56em;font-weight:600;flex:1;border:2px solid var(--rule);background:#fff;color:var(--ink-2);padding:8px 10px;border-radius:4px;cursor:pointer;text-align:left}
@@ -327,20 +331,23 @@ print(model.predict(X_new))  <span class="cm"># [[6.30]]</span></pre>
 <!-- 9 KNN -->
 <section>
   <div class="sheet">
-    <h2>Predict from the most similar countries</h2>
+    <h2>k-nearest neighbours</h2>
+    <p class="small" style="margin:-8px 0 8px">Predict a new country from the most similar countries in the data.</p>
     <div class="cols wide-left">
       <div>
-        <div class="ctl"><label for="kS">k = <b id="kV">3</b></label><input type="range" id="kS" min="1" max="15" value="3"></div>
-        <svg id="knnSvg" class="fitchart" viewBox="0 0 640 380" role="img" aria-label="k-nearest neighbours regression. Click to choose a GDP."></svg>
+        <div class="ctl"><label for="kS" style="min-width:0">How many neighbours? k = <b id="kV">3</b></label><input type="range" id="kS" min="1" max="6" value="3" style="width:160px">
+          <button id="kCurve" aria-pressed="false">Show prediction for every GDP</button></div>
+        <svg id="knnSvg" class="fitchart" viewBox="0 0 640 380" role="img" aria-label="k-nearest neighbours: click to choose a new country's GDP"></svg>
       </div>
-      <div>
-        <p><strong>Click the chart</strong> to choose a new country's GDP.</p>
-        <div class="readout" id="knnOut" aria-live="polite"></div>
-        <p class="small" style="margin-top:12px">k-nearest neighbours stores the training countries and averages the k with the closest GDP. There are no parameters: the data <em>is</em> the model.</p>
+      <div class="knnsteps" aria-live="polite">
+        <div class="kstep"><span class="n">1</span><div><b>A new country</b> that is not in the data.<div id="ks1" class="kv"></div><div class="hint">Click the chart to choose another GDP.</div></div></div>
+        <div class="kstep"><span class="n">2</span><div><b>Find the <span id="ksk">3</span> countries with the closest GDP</b> (orange, inside the band).<div id="ks2" class="kv"></div></div></div>
+        <div class="kstep"><span class="n">3</span><div><b>Average their life satisfaction.</b> That average is the prediction.<div id="ks3" class="kv"></div></div></div>
+        <p class="small" style="margin:8px 0 0;font-size:.56em">No line, no θ: the model simply remembers all training countries and compares. That is <b>instance-based</b> learning.</p>
       </div>
     </div>
   </div>
-  <aside class="notes">Starts at Cyprus with k = 3, the book's example: prediction 6.33, close to the linear model's 6.30. Then show k = 1 (jumpy) and k = 15 (flat).</aside>
+  <aside class="notes">The book's example: Cyprus (GDP $37,655) with k = 3 gives 6.33, close to the linear model's 6.30. Go through the three steps on the right in order. Then change k: k = 1 copies a single country, k = 6 averages more and smooths out. Finally press "Show prediction for every GDP" to see the whole k-NN model as a staircase.</aside>
 </section>
 
 
@@ -625,7 +632,7 @@ model = KNeighborsRegressor(n_neighbors=3)</pre>
 <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/notes/notes.js"></script>
 <script>
-const D = {"part": [["Russia", 26456.4, 5.8], ["Greece", 27287.1, 5.4], ["Turkey", 28385.0, 5.5], ["Latvia", 29932.5, 5.9], ["Hungary", 31007.8, 5.6], ["Portugal", 32181.2, 5.4], ["Poland", 32238.2, 6.1], ["Estonia", 35638.4, 5.7], ["Spain", 36215.4, 6.3], ["Slovenia", 36547.7, 5.9], ["Lithuania", 36732.0, 5.9], ["Israel", 38341.3, 7.2], ["Italy", 38992.1, 6.0], ["United Kingdom", 41627.1, 6.8], ["France", 42025.6, 6.5], ["New Zealand", 42404.4, 7.3], ["Canada", 45856.6, 7.4], ["Finland", 47260.8, 7.6], ["Belgium", 48210.0, 6.9], ["Australia", 48697.8, 7.3], ["Sweden", 50683.3, 7.3], ["Germany", 50922.4, 7.0], ["Austria", 51935.6, 7.1], ["Iceland", 52279.7, 7.5], ["Netherlands", 54209.6, 7.4], ["Denmark", 55938.2, 7.6], ["United States", 60235.7, 6.9]], "full": [["South Africa", 11466.2, 4.7], ["Colombia", 13441.5, 6.3], ["Brazil", 14064.0, 6.4], ["Mexico", 17887.8, 6.5], ["Chile", 23324.5, 6.5], ["Russia", 26456.4, 5.8], ["Greece", 27287.1, 5.4], ["Turkey", 28385.0, 5.5], ["Latvia", 29932.5, 5.9], ["Hungary", 31007.8, 5.6], ["Portugal", 32181.2, 5.4], ["Poland", 32238.2, 6.1], ["Estonia", 35638.4, 5.7], ["Spain", 36215.4, 6.3], ["Slovenia", 36547.7, 5.9], ["Lithuania", 36732.0, 5.9], ["Israel", 38341.3, 7.2], ["Italy", 38992.1, 6.0], ["United Kingdom", 41627.1, 6.8], ["France", 42025.6, 6.5], ["New Zealand", 42404.4, 7.3], ["Canada", 45856.6, 7.4], ["Finland", 47260.8, 7.6], ["Belgium", 48210.0, 6.9], ["Australia", 48697.8, 7.3], ["Sweden", 50683.3, 7.3], ["Germany", 50922.4, 7.0], ["Austria", 51935.6, 7.1], ["Iceland", 52279.7, 7.5], ["Netherlands", 54209.6, 7.4], ["Denmark", 55938.2, 7.6], ["United States", 60235.7, 6.9], ["Norway", 63585.9, 7.6], ["Switzerland", 68393.3, 7.5], ["Ireland", 89689.0, 7.0], ["Luxembourg", 110261.2, 6.9]], "guess": [{"country": "Greece", "gdp": 27287, "ls": 5.4, "pred": 5.63}, {"country": "Israel", "gdp": 38341, "ls": 7.2, "pred": 6.31}, {"country": "Denmark", "gdp": 55938, "ls": 7.6, "pred": 7.53}]};
+const D = {"part": [["Russia", 26456.4, 5.8], ["Greece", 27287.1, 5.4], ["Turkey", 28385.0, 5.5], ["Latvia", 29932.5, 5.9], ["Hungary", 31007.8, 5.6], ["Portugal", 32181.2, 5.4], ["Poland", 32238.2, 6.1], ["Estonia", 35638.4, 5.7], ["Spain", 36215.4, 6.3], ["Slovenia", 36547.7, 5.9], ["Lithuania", 36732.0, 5.9], ["", 38341.3, 7.2], ["Italy", 38992.1, 6.0], ["United Kingdom", 41627.1, 6.8], ["France", 42025.6, 6.5], ["New Zealand", 42404.4, 7.3], ["Canada", 45856.6, 7.4], ["Finland", 47260.8, 7.6], ["Belgium", 48210.0, 6.9], ["Australia", 48697.8, 7.3], ["Sweden", 50683.3, 7.3], ["Germany", 50922.4, 7.0], ["Austria", 51935.6, 7.1], ["Iceland", 52279.7, 7.5], ["Netherlands", 54209.6, 7.4], ["Denmark", 55938.2, 7.6], ["United States", 60235.7, 6.9]], "full": [["South Africa", 11466.2, 4.7], ["Colombia", 13441.5, 6.3], ["Brazil", 14064.0, 6.4], ["Mexico", 17887.8, 6.5], ["Chile", 23324.5, 6.5], ["Russia", 26456.4, 5.8], ["Greece", 27287.1, 5.4], ["Turkey", 28385.0, 5.5], ["Latvia", 29932.5, 5.9], ["Hungary", 31007.8, 5.6], ["Portugal", 32181.2, 5.4], ["Poland", 32238.2, 6.1], ["Estonia", 35638.4, 5.7], ["Spain", 36215.4, 6.3], ["Slovenia", 36547.7, 5.9], ["Lithuania", 36732.0, 5.9], ["", 38341.3, 7.2], ["Italy", 38992.1, 6.0], ["United Kingdom", 41627.1, 6.8], ["France", 42025.6, 6.5], ["New Zealand", 42404.4, 7.3], ["Canada", 45856.6, 7.4], ["Finland", 47260.8, 7.6], ["Belgium", 48210.0, 6.9], ["Australia", 48697.8, 7.3], ["Sweden", 50683.3, 7.3], ["Germany", 50922.4, 7.0], ["Austria", 51935.6, 7.1], ["Iceland", 52279.7, 7.5], ["Netherlands", 54209.6, 7.4], ["Denmark", 55938.2, 7.6], ["United States", 60235.7, 6.9], ["Norway", 63585.9, 7.6], ["Switzerland", 68393.3, 7.5], ["Ireland", 89689.0, 7.0], ["Luxembourg", 110261.2, 6.9]]};
 const NS = "http://www.w3.org/2000/svg";
 const C = {a:"#257de0", b:"#f47230", acc:"#6741d9", ink:"#16233f", ink2:"#55607a"};
 function el(tag, attrs={}, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
@@ -687,8 +694,8 @@ function svgX(svg,e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clie
       el("line",{x1:x(sel[1]),x2:x(sel[1]),y1:y(sel[2]),y2:y(f(sel[1])),stroke:C.b,"stroke-width":3.5},selG);
       el("circle",{cx:x(sel[1]),cy:y(sel[2]),r:9,fill:"none",stroke:C.b,"stroke-width":3},selG);
       const lx=x(sel[1])+(x(sel[1])>470?-10:10), t=el("text",{x:lx,y:(y(sel[2])+y(f(sel[1])))/2+5,"text-anchor":x(sel[1])>470?"end":"start","font-size":14,"font-weight":600,fill:C.ink,stroke:"#fff","stroke-width":4,"paint-order":"stroke"},selG);
-      t.textContent=`${sel[0]}: error ${e>=0?"+":"−"}${Math.abs(e).toFixed(2)}`;
-      document.getElementById("errOne").innerHTML=`${sel[0]}: ${sel[2].toFixed(2)} − ${f(sel[1]).toFixed(2)} = <b>${e>=0?"+":"−"}${Math.abs(e).toFixed(2)}</b> → squared <b>${(e*e).toFixed(3)}</b>`; }
+      const nm=sel[0]||"This country"; t.textContent=`${nm}: error ${e>=0?"+":"−"}${Math.abs(e).toFixed(2)}`;
+      document.getElementById("errOne").innerHTML=`${nm}: ${sel[2].toFixed(2)} − ${f(sel[1]).toFixed(2)} = <b>${e>=0?"+":"−"}${Math.abs(e).toFixed(2)}</b> → squared <b>${(e*e).toFixed(3)}</b>`; }
     const mse=P.reduce((a,p)=>a+(f(p[1])-p[2])**2,0)/P.length, c=Math.sqrt(mse);
     document.getElementById("t0v").textContent=t0.toFixed(2);
     document.getElementById("t1v").textContent=(+s1.value).toFixed(2)+"×10⁻⁵";
@@ -711,24 +718,32 @@ function svgX(svg,e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clie
   const s=document.getElementById("knnSvg"), w=640,h=380,m={l:50,r:16,t:12,b:46}, P=D.part;
   const x=scale(23500,62500,m.l,w-m.r), y=scale(4,9,h-m.b,m.t), xi=v=>23500+(v-m.l)/(w-m.r-m.l)*39000;
   axes(s,x,y,[25000,35000,45000,55000],[4,5,6,7,8,9],w,h,m,"GDP per capita (USD)","Life satisfaction",k$);
-  const curve=el("path",{fill:"none",stroke:C.acc,"stroke-width":3},s), ptsG=el("g",{},s), selG=el("g",{},s);
+  const bandG=el("g",{},s), curve=el("path",{fill:"none",stroke:C.acc,"stroke-width":2.5,"stroke-opacity":.6,opacity:0},s), ptsG=el("g",{},s), selG=el("g",{},s);
   const hit=el("rect",{x:m.l,y:m.t,width:w-m.l-m.r,height:h-m.t-m.b,fill:"transparent",style:"cursor:crosshair"},s);
-  const kS=document.getElementById("kS"); let g=37655.2, named=false;
+  const kS=document.getElementById("kS"), cb=document.getElementById("kCurve"); let g=37655.2, isCyprus=true;
   const near=(v,k)=>P.map(p=>[Math.abs(p[1]-v),p]).sort((a,b)=>a[0]-b[0]).slice(0,k).map(d=>d[1]);
   const pred=(v,k)=>near(v,k).reduce((a,p)=>a+p[2],0)/k;
+  const fmt=v=>"$"+Math.round(v).toLocaleString("en");
   function render(){
-    const k=+kS.value; document.getElementById("kV").textContent=k;
+    const k=+kS.value; document.getElementById("kV").textContent=k; document.getElementById("ksk").textContent=k;
     let d=""; for(let v=23500;v<=62500;v+=100){ d+=(v===23500?"M":"L")+x(v).toFixed(1)+" "+y(pred(v,k)).toFixed(1); } curve.setAttribute("d",d);
-    const nb=near(g,k), set=new Set(nb); ptsG.innerHTML="";
-    P.forEach(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:set.has(p)?7:5,fill:set.has(p)?C.b:C.a,stroke:"#fff","stroke-width":1.5},ptsG));
-    const pr=pred(g,k); selG.innerHTML="";
-    el("line",{x1:x(g),x2:x(g),y1:m.t,y2:h-m.b,stroke:C.ink2,"stroke-width":1.2,"stroke-dasharray":"5 4"},selG);
-    el("circle",{cx:x(g),cy:y(pr),r:8,fill:"#fff",stroke:C.acc,"stroke-width":3},selG);
-    const names=nb.slice(0,6).map(p=>p[0]).join(", ")+(k>6?"…":"");
-    document.getElementById("knnOut").innerHTML=`${named?"New country":"Cyprus"}: GDP <b>$${Math.round(g).toLocaleString("en")}</b><br>${k} nearest (orange): ${names}<br>Average life satisfaction = prediction: <b>${pr.toFixed(2)}</b>`;
+    const nb=near(g,k), set=new Set(nb), lo=Math.min(g,...nb.map(p=>p[1])), hi=Math.max(g,...nb.map(p=>p[1])), pr=pred(g,k);
+    bandG.innerHTML=""; el("rect",{x:x(lo)-8,y:m.t,width:x(hi)-x(lo)+16,height:h-m.t-m.b,fill:"rgba(244,114,48,.10)",stroke:"rgba(244,114,48,.45)","stroke-dasharray":"4 4"},bandG);
+    ptsG.innerHTML=""; P.forEach(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:set.has(p)?8:5,fill:set.has(p)?C.b:"#b8c0cf",stroke:"#fff","stroke-width":1.5},ptsG));
+    selG.innerHTML="";
+    el("line",{x1:x(g),x2:x(g),y1:h-m.b,y2:y(pr),stroke:C.ink,"stroke-width":1.5,"stroke-dasharray":"5 4"},selG);
+    el("line",{x1:x(lo)-8,x2:x(hi)+8,y1:y(pr),y2:y(pr),stroke:C.acc,"stroke-width":2.5},selG);
+    el("circle",{cx:x(g),cy:y(pr),r:10,fill:C.acc,stroke:"#fff","stroke-width":3},selG);
+    const lab=el("text",{x:x(g)+(x(g)>470?-14:14),y:y(pr)-14,"text-anchor":x(g)>470?"end":"start","font-size":15,"font-weight":600,fill:C.acc,stroke:"#fff","stroke-width":4,"paint-order":"stroke"},selG);
+    lab.textContent=`prediction ${pr.toFixed(2)}`;
+    document.getElementById("ks1").innerHTML=`${isCyprus?"Cyprus":"New country"}: GDP <b>${fmt(g)}</b>`;
+    document.getElementById("ks2").innerHTML=nb.slice().sort((a,b)=>a[1]-b[1]).map(p=>`GDP ${fmt(p[1])} → life satisfaction <b>${p[2].toFixed(1)}</b>`).join("<br>");
+    document.getElementById("ks3").innerHTML= k<=6 ? `(${nb.map(p=>p[2].toFixed(1)).join(" + ")}) / ${k} = <b>${pr.toFixed(2)}</b>` : `average of ${k} values = <b>${pr.toFixed(2)}</b>`;
   }
-  hit.addEventListener("click",e=>{ g=Math.max(23500,Math.min(62500,xi(svgX(s,e)))); named=true; render(); });
-  kS.oninput=render; render();
+  hit.addEventListener("click",e=>{ g=Math.max(23500,Math.min(62500,xi(svgX(s,e)))); isCyprus=false; render(); });
+  kS.oninput=render;
+  cb.onclick=()=>{ const on=cb.getAttribute("aria-pressed")!=="true"; cb.setAttribute("aria-pressed",on?"true":"false"); curve.setAttribute("opacity",on?1:0); };
+  render();
 })();
 
 /* ---------- non-representative data ---------- */
