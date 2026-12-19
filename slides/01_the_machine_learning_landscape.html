@@ -114,6 +114,11 @@ table.data th{font-weight:600;color:var(--ink-2)}
 .reveal .slide-number{top:10px;bottom:auto;right:14px;background:transparent;color:var(--ink-2);font-family:var(--body);font-size:14px}
 @media (prefers-reduced-motion: reduce){#titleCanvas{display:none}}
 
+.rmsebox{background:var(--panel);border-top:3px solid var(--accent);padding:10px 14px;margin-top:6px}
+.rmsebox h3{font-size:.62em;margin:0 0 4px}
+.rmsebox ol{font-size:.52em;margin:0 0 4px 1.2em;padding:0} .rmsebox li{margin:3px 0}
+.rmsebox .hint{color:var(--ink-2)}
+.rmsebox .verdict{font-size:.54em;margin:4px 0 0;padding-top:6px;border-top:1px solid var(--rule)}
 /* ---- tour additions ---- */
 .stepper{display:flex;gap:6px;margin:0 0 12px}
 .st{font:inherit;font-size:.56em;font-weight:600;flex:1;border:2px solid var(--rule);background:#fff;color:var(--ink-2);padding:8px 10px;border-radius:4px;cursor:pointer;text-align:left}
@@ -264,16 +269,26 @@ ol.steps-ol{margin:0 0 10px 1.2em;padding:0} ol.steps-ol li{margin:2px 0}
     <div class="cols wide-left">
       <div><p class="small" style="margin:0 0 6px">Same recipe, but now the label is a number: each country's life satisfaction. You are the learning algorithm: fit the line.</p><svg id="lineSvg" class="fitchart" viewBox="0 0 640 410" role="img" aria-label="Life satisfaction against GDP per capita, with an adjustable line"></svg></div>
       <div>
-        <p class="formula" style="font-size:.74em">life satisfaction = <b id="t0v"></b> + <b id="t1v"></b> × GDP</p>
+        <p class="formula" style="font-size:.7em;margin-bottom:4px">life satisfaction = <b id="t0v"></b> + <b id="t1v"></b> × GDP</p>
         <div class="ctl"><label for="t0">θ₀ intercept</label><input type="range" id="t0" min="0" max="10" step="0.02" value="6.5"></div>
         <div class="ctl"><label for="t1">θ₁ slope</label><input type="range" id="t1" min="-10" max="12" step="0.05" value="0"></div>
-        <div class="readout" aria-live="polite">Cost (RMSE): <b id="costV" style="font-size:1.25em"></b><br><span id="bestV" class="small"></span></div>
-        <div class="ctl" style="margin-top:10px"><button id="fitBtn">Let the algorithm fit</button><button id="resetBtn">Reset</button></div>
-        <p class="small" id="predV"></p>
+        <div class="ctl" style="margin-top:2px"><button id="fitBtn">Let the algorithm fit</button><button id="resetBtn">Reset</button></div>
+        <div class="rmsebox" aria-live="polite">
+          <h3>How bad is this line? The cost: RMSE</h3>
+          <ol>
+            <li><b>Error</b> for each country = actual − predicted (grey lines).<br><span id="errOne" class="hint">Click a country to see its error.</span></li>
+            <li><b>Square</b> each error: negatives disappear, big misses count more.</li>
+            <li><b>Average</b> the squares (mean squared error): <b id="mseV"></b></li>
+            <li><b>Square root</b>, back to the original units: <b id="costV"></b></li>
+          </ol>
+          <p class="verdict" id="rmseWords"></p>
+        </div>
+        <p class="small" id="bestV" style="margin:6px 0 0;font-size:.56em"></p>
+        <p class="small" id="predV" style="margin:0;font-size:.56em"></p>
       </div>
     </div>
   </div>
-  <aside class="notes">Ask a volunteer to drive the sliders and minimise the cost. The grey lines are the errors the cost adds up. Then press "Let the algorithm fit": it jumps to the minimum. The book's best fit is θ₀ = 3.75 and θ₁ = 6.78 × 10⁻⁵, and its prediction for Cyprus is 6.30.</aside>
+  <aside class="notes">Ask a volunteer to drive the sliders and minimise the cost. Walk through RMSE once with a single country: click it, read its error, then explain that RMSE squares all 27 errors, averages them and takes the square root, so the result is back in life-satisfaction points: "the line typically misses by about this much". Lower is better; 0 would mean a perfect fit. Then press "Let the algorithm fit": it jumps to the minimum. The book's best fit is θ₀ = 3.75 and θ₁ = 6.78 × 10⁻⁵, and its prediction for Cyprus is 6.30.</aside>
 </section>
 
 
@@ -658,17 +673,30 @@ function svgX(svg,e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clie
   P.forEach(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:6,fill:C.a,stroke:"#fff","stroke-width":1.5},s));
   const line=el("line",{stroke:C.acc,"stroke-width":4,"clip-path":cp},s), cyG=el("g",{},s);
   const o=ols(P), best=rmse(P,v=>o.t0+o.t1*v), s0=document.getElementById("t0"), s1=document.getElementById("t1");
+  let sel=null;
+  const hitG=el("g",{},s);
+  P.forEach(p=>{ const hc=el("circle",{cx:x(p[1]),cy:y(p[2]),r:12,fill:"transparent",style:"cursor:pointer"},hitG); hc.addEventListener("click",()=>{ sel=p; render(); }); });
+  const selG=el("g",{},s);
   function render(){
     const t0=+s0.value, t1=+s1.value*1e-5, f=v=>t0+t1*v;
     line.setAttribute("x1",x(23500)); line.setAttribute("x2",x(62500)); line.setAttribute("y1",y(f(23500))); line.setAttribute("y2",y(f(62500)));
     res.innerHTML=""; P.forEach(p=>el("line",{x1:x(p[1]),x2:x(p[1]),y1:y(p[2]),y2:y(f(p[1])),stroke:"#9aa3b5","stroke-width":1.2},res));
-    const cy=37655.2; cyG.innerHTML=""; el("circle",{cx:x(cy),cy:y(f(cy)),r:8,fill:"#fff",stroke:C.b,"stroke-width":3},cyG);
-    const c=rmse(P,f);
+    const cy=37655.2; cyG.innerHTML=""; el("circle",{cx:x(cy),cy:y(f(cy)),r:8,fill:"#fff",stroke:C.ink,"stroke-width":3},cyG);
+    selG.innerHTML="";
+    if(sel){ const e=sel[2]-f(sel[1]);
+      el("line",{x1:x(sel[1]),x2:x(sel[1]),y1:y(sel[2]),y2:y(f(sel[1])),stroke:C.b,"stroke-width":3.5},selG);
+      el("circle",{cx:x(sel[1]),cy:y(sel[2]),r:9,fill:"none",stroke:C.b,"stroke-width":3},selG);
+      const lx=x(sel[1])+(x(sel[1])>470?-10:10), t=el("text",{x:lx,y:(y(sel[2])+y(f(sel[1])))/2+5,"text-anchor":x(sel[1])>470?"end":"start","font-size":14,"font-weight":600,fill:C.ink,stroke:"#fff","stroke-width":4,"paint-order":"stroke"},selG);
+      t.textContent=`${sel[0]}: error ${e>=0?"+":"−"}${Math.abs(e).toFixed(2)}`;
+      document.getElementById("errOne").innerHTML=`${sel[0]}: ${sel[2].toFixed(2)} − ${f(sel[1]).toFixed(2)} = <b>${e>=0?"+":"−"}${Math.abs(e).toFixed(2)}</b> → squared <b>${(e*e).toFixed(3)}</b>`; }
+    const mse=P.reduce((a,p)=>a+(f(p[1])-p[2])**2,0)/P.length, c=Math.sqrt(mse);
     document.getElementById("t0v").textContent=t0.toFixed(2);
     document.getElementById("t1v").textContent=(+s1.value).toFixed(2)+"×10⁻⁵";
-    document.getElementById("costV").textContent=c.toFixed(3);
-    document.getElementById("bestV").textContent= c-best<0.002 ? "That's the minimum: the best possible line." : `The best possible line scores ${best.toFixed(3)}.`;
-    document.getElementById("predV").innerHTML=`Prediction for Cyprus (GDP $37,655, open circle): <b>${f(cy).toFixed(2)}</b>`;
+    document.getElementById("mseV").textContent=mse.toFixed(3);
+    document.getElementById("costV").textContent="RMSE = "+c.toFixed(3);
+    document.getElementById("rmseWords").innerHTML=`In words: this line typically misses a country's life satisfaction by about <b>${c.toFixed(2)} points</b> (on a 0–10 scale).`;
+    document.getElementById("bestV").innerHTML= c-best<0.002 ? "That's the minimum: no straight line can do better." : `Training finds the line with the lowest RMSE: <b>${best.toFixed(3)}</b>.`;
+    document.getElementById("predV").innerHTML=`Prediction for Cyprus (white circle on the line): <b>${f(cy).toFixed(2)}</b>`;
   }
   s0.oninput=render; s1.oninput=render; let an=null;
   function animateTo(a0,a1){ cancelAnimationFrame(an); const f0=+s0.value,f1=+s1.value,st=performance.now();
