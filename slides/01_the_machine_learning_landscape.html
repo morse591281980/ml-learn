@@ -113,6 +113,33 @@ table.data th{font-weight:600;color:var(--ink-2)}
 .reveal .progress{color:var(--accent);height:4px}
 .reveal .slide-number{top:10px;bottom:auto;right:14px;background:transparent;color:var(--ink-2);font-family:var(--body);font-size:14px}
 @media (prefers-reduced-motion: reduce){#titleCanvas{display:none}}
+
+/* ---- tour additions ---- */
+.stepper{display:flex;gap:6px;margin:0 0 12px}
+.st{font:inherit;font-size:.56em;font-weight:600;flex:1;border:2px solid var(--rule);background:#fff;color:var(--ink-2);padding:8px 10px;border-radius:4px;cursor:pointer;text-align:left}
+.st .n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--rule);color:var(--ink);margin-right:8px;font-size:.9em}
+.st.done{border-color:var(--accent);color:var(--ink)} .st.done .n{background:var(--accent);color:#fff}
+.st[aria-selected="true"]{border-color:var(--accent);background:var(--accent);color:#fff} .st[aria-selected="true"] .n{background:#fff;color:var(--accent)}
+.st:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stage{position:relative;height:430px}
+.pane{position:absolute;inset:0;opacity:0;transform:translateX(24px);transition:opacity .35s ease,transform .35s ease;pointer-events:none}
+.pane.on{opacity:1;transform:none;pointer-events:auto}
+@media (prefers-reduced-motion: reduce){.pane{transition:none;transform:none}}
+.stepnav{margin:0 0 0 8px;flex:none;font-size:.56em}
+.stepnav button{padding:6px 12px}
+.stepnav button:disabled{opacity:.35;cursor:default}
+.mailgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mail{font:inherit;font-size:.5em;text-align:left;background:#fff;border:1.5px solid var(--rule);border-left:5px solid var(--rule);padding:8px 10px;border-radius:4px;min-height:46px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;color:var(--ink)}
+button.mail{cursor:pointer} button.mail:hover{border-color:var(--accent)} button.mail:focus-visible{outline:3px solid var(--accent)}
+.mail.spam{border-left-color:var(--s-b)} .mail.ham{border-left-color:var(--s-a)}
+.chip{display:inline-block;font-size:.85em;font-weight:600;padding:1px 8px;border-radius:3px;color:#fff;align-self:flex-start}
+.chip.spam{background:var(--s-b)} .chip.ham{background:var(--s-a)}
+.tablewrap{max-height:290px;overflow:auto}
+table.feat{font-size:.5em} table.feat td,table.feat th{padding:4px 10px}
+table.feat th span{font-weight:400;color:var(--ink-2)}
+table.feat .fx{background:rgba(37,125,224,.10);text-align:center} table.feat .fy{background:rgba(244,114,48,.16);text-align:center;font-weight:600}
+ol.steps-ol{margin:0 0 10px 1.2em;padding:0} ol.steps-ol li{margin:2px 0}
+.sw{display:inline-block;width:14px;height:14px;vertical-align:middle;margin-right:4px;border-radius:2px}
 </style>
 </head>
 <body>
@@ -128,17 +155,6 @@ table.data th{font-weight:600;color:var(--ink-2)}
   <aside class="notes">Today students train, tune, break and test a model, and leave with the whole vocabulary of Chapter 1. We play first, then name what we did. The animation shows a line learning to fit the chapter's dataset. Press S for notes, F for full screen, Esc for an overview.</aside>
 </section>
 
-<!-- 2 WARM-UP -->
-<section>
-  <div class="sheet">
-    <h2>Warm-up: does money make people happier?</h2>
-    <p>Life satisfaction is a 0–10 score from the OECD. Guess it for three countries, knowing only their GDP per capita.</p>
-    <div class="cols three" id="guessCards"></div>
-    <div class="ctl" style="margin-top:14px"><button id="revealGuess">Show the answers</button></div>
-    <div class="readout" id="guessOut" aria-live="polite">Who will be closer: you, or a straight line fitted to 26 other countries?</div>
-  </div>
-  <aside class="notes">Collect a few guesses for each country. The model shown was trained on the other 26 countries in the book's dataset (leave-one-out), so it never saw the country it predicts. It does well for Denmark and Greece and misses Israel: GDP explains part of life satisfaction, not all of it.</aside>
-</section>
 
 <!-- 3 WHAT IS ML -->
 <section>
@@ -162,6 +178,7 @@ table.data th{font-weight:600;color:var(--ink-2)}
   <aside class="notes">This is the book's spam-filter example. Arthur Samuel's older definition: the field that lets computers learn without being explicitly programmed. Training set, training instances (samples), model: introduce the words here.</aside>
 </section>
 
+
 <!-- 4 WHY + APPLICATIONS -->
 <section>
   <div class="sheet">
@@ -182,17 +199,70 @@ table.data th{font-weight:600;color:var(--ink-2)}
   <aside class="notes">Géron lists these applications and the four reasons to use ML. Point out the course map: highlighted tiles are what we will cover.</aside>
 </section>
 
-<!-- 5 DIVIDER -->
+
+<!-- SUP DIVIDER -->
 <section class="divider">
-  <div class="sheet"><div class="rule"></div><h2>Train a model by hand</h2><p>Model-based learning: the book's first worked example</p></div>
+  <div class="sheet"><div class="rule"></div><h2>Supervised learning</h2><p>The training data comes with the answers</p></div>
+</section>
+
+<!-- SUP STEPPER -->
+<section>
+  <div class="sheet">
+    <h2>Supervised learning, step by step</h2>
+    <p class="small" style="margin:-8px 0 10px">The book's first example: a spam filter.</p>
+    <div class="stepper" role="tablist" aria-label="Steps of supervised learning">
+      <button class="st" data-step="0" role="tab"><span class="n">1</span>Collect data</button>
+      <button class="st" data-step="1" role="tab"><span class="n">2</span>Label it</button>
+      <button class="st" data-step="2" role="tab"><span class="n">3</span>Features and labels</button>
+      <button class="st" data-step="3" role="tab"><span class="n">4</span>Train</button>
+      <button class="st" data-step="4" role="tab"><span class="n">5</span>Predict</button>
+      <span class="ctl stepnav"><button id="stepBack">Back</button><button id="stepNext">Next step</button></span>
+    </div>
+    <div class="stage">
+      <div class="pane" data-pane="0">
+        <p class="small">We start with raw examples: 16 emails. Nobody has said yet which ones are spam.</p>
+        <div class="mailgrid" id="mailGrid0"></div>
+      </div>
+      <div class="pane" data-pane="1">
+        <p class="small"><strong>Click each email</strong> to label it <span class="chip spam">spam</span> or <span class="chip ham">not spam</span>. A human provides the answers: that is what makes it <em>supervised</em>.</p>
+        <div class="mailgrid" id="mailGrid1"></div>
+        <div class="ctl" style="margin-top:8px"><button id="autoLabel">Label the rest for me</button><span id="labCount" class="small"></span></div>
+      </div>
+      <div class="pane" data-pane="2">
+        <p class="small">A model can't read. We turn each email into numbers, the <strong>features (X)</strong>, and keep your answer as the <strong>label (y)</strong>.</p>
+        <div class="tablewrap"><table class="data feat" id="featTable"></table></div>
+      </div>
+      <div class="pane" data-pane="3">
+        <div class="cols wide-left">
+          <svg id="spamSvg" class="fitchart" viewBox="0 0 600 360" role="img" aria-label="Emails plotted by their two features, with the model's decision boundary"></svg>
+          <div>
+            <p class="small">Each dot is one labelled email. The model (logistic regression) looks for the boundary that best separates your labels.</p>
+            <div class="ctl"><button id="trainBtn">Train the model</button></div>
+            <div class="readout" id="trainOut" aria-live="polite">Not trained yet.</div>
+          </div>
+        </div>
+      </div>
+      <div class="pane" data-pane="4">
+        <div class="cols wide-left">
+          <svg id="spamSvg2" class="fitchart" viewBox="0 0 600 360" role="img" aria-label="New emails placed on the trained model"></svg>
+          <div>
+            <p class="small">New emails arrive. The trained model has never seen them, so it uses what it learned from your labels.</p>
+            <div class="ctl"><button id="nextMail">Next new email</button></div>
+            <div class="readout" id="predOut" aria-live="polite">Press the button.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">This is the book's spam-filter example, built step by step. Let the class do the labelling (step 2): one volunteer clicks while the room shouts. Deliberately mislabel one email to show that the model learns whatever the labels say: the labels are the teacher. Vocabulary: training set, instance, feature, label, target, model, prediction.</aside>
 </section>
 
 <!-- 6 FIT A LINE -->
 <section>
   <div class="sheet">
-    <h2>You are the learning algorithm</h2>
+    <h2>Regression: when the label is a number</h2>
     <div class="cols wide-left">
-      <div><svg id="lineSvg" class="fitchart" viewBox="0 0 640 410" role="img" aria-label="Life satisfaction against GDP per capita, with an adjustable line"></svg></div>
+      <div><p class="small" style="margin:0 0 6px">Same recipe, but now the label is a number: each country's life satisfaction. You are the learning algorithm: fit the line.</p><svg id="lineSvg" class="fitchart" viewBox="0 0 640 410" role="img" aria-label="Life satisfaction against GDP per capita, with an adjustable line"></svg></div>
       <div>
         <p class="formula" style="font-size:.74em">life satisfaction = <b id="t0v"></b> + <b id="t1v"></b> × GDP</p>
         <div class="ctl"><label for="t0">θ₀ intercept</label><input type="range" id="t0" min="0" max="10" step="0.02" value="6.5"></div>
@@ -205,6 +275,7 @@ table.data th{font-weight:600;color:var(--ink-2)}
   </div>
   <aside class="notes">Ask a volunteer to drive the sliders and minimise the cost. The grey lines are the errors the cost adds up. Then press "Let the algorithm fit": it jumps to the minimum. The book's best fit is θ₀ = 3.75 and θ₁ = 6.78 × 10⁻⁵, and its prediction for Cyprus is 6.30.</aside>
 </section>
+
 
 <!-- 7 WHAT YOU JUST DID -->
 <section>
@@ -237,10 +308,6 @@ print(model.predict(X_new))  <span class="cm"># [[6.30]]</span></pre>
   <aside class="notes">X holds the features (one row per country), y the labels. The notebook runs exactly this code.</aside>
 </section>
 
-<!-- 8 DIVIDER -->
-<section class="divider">
-  <div class="sheet"><div class="rule"></div><h2>A model with no formula</h2><p>Instance-based learning and hyperparameters</p></div>
-</section>
 
 <!-- 9 KNN -->
 <section>
@@ -260,6 +327,7 @@ print(model.predict(X_new))  <span class="cm"># [[6.30]]</span></pre>
   </div>
   <aside class="notes">Starts at Cyprus with k = 3, the book's example: prediction 6.33, close to the linear model's 6.30. Then show k = 1 (jumpy) and k = 15 (flat).</aside>
 </section>
+
 
 <!-- 10 MODEL VS INSTANCE -->
 <section>
@@ -282,10 +350,134 @@ model = KNeighborsRegressor(n_neighbors=3)</pre>
   <aside class="notes">How do we choose k, or any hyperparameter? Not by looking at the training data. That leads to the next part: what goes wrong.</aside>
 </section>
 
+
+<!-- UNSUP DIVIDER -->
+<section class="divider">
+  <div class="sheet"><div class="rule"></div><h2>Learning without labels</h2><p>Unsupervised, semi-supervised and self-supervised learning</p></div>
+</section>
+
+<!-- CLUSTERING -->
+<section>
+  <div class="sheet">
+    <h2>Unsupervised: finding groups nobody labelled</h2>
+    <div class="cols wide-left">
+      <div>
+        <div class="ctl"><label for="kmK" style="min-width:0">k = <b id="kmKv">3</b></label><input type="range" id="kmK" min="2" max="5" value="3" style="width:140px">
+          <button id="kmStep">One step</button><button id="kmRun">Run</button><button id="kmReset">Reset</button></div>
+        <svg id="kmSvg" class="fitchart" viewBox="0 0 600 370" role="img" aria-label="k-means clustering of blog visitors"></svg>
+      </div>
+      <div>
+        <p class="small">The book's example: a blog's visitors, described by two features. There are <strong>no labels</strong>. The algorithm (k-means) groups similar visitors on its own:</p>
+        <ol class="small steps-ol"><li>place k centres at random</li><li>assign each visitor to the nearest centre</li><li>move each centre to the middle of its group</li><li>repeat until nothing changes</li></ol>
+        <div class="readout" id="kmOut" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Book, Chapter 1: clustering detects groups of similar visitors, e.g. comic-book fans who read in the evening and sci-fi fans who visit at weekends. The algorithm finds the groups; it doesn't name them. Try k = 2 and k = 5: k is a hyperparameter here too. Covered properly in Chapter 9 (Session 5).</aside>
+</section>
+
+<!-- ANOMALY -->
+<section>
+  <div class="sheet">
+    <h2>Unsupervised: spotting the unusual</h2>
+    <div class="cols wide-left">
+      <div>
+        <div class="ctl"><label for="anTh">Sensitivity: <b id="anThv"></b></label><input type="range" id="anTh" min="1" max="100" value="45"><button id="anClear">Clear added</button></div>
+        <svg id="anSvg" class="fitchart" viewBox="0 0 600 370" role="img" aria-label="Normal transactions and flagged anomalies. Click to add a transaction."></svg>
+      </div>
+      <div>
+        <p class="small">The model only ever sees <strong>normal</strong> credit-card transactions. It learns what "normal" looks like, and flags anything far from it.</p>
+        <p class="small"><strong>Click the chart</strong> to add a new transaction.</p>
+        <div class="readout" id="anOut" aria-live="polite">Click to add a transaction.</div>
+        <p class="small" style="margin-top:10px">Related unsupervised tasks in the book: <strong>dimensionality reduction</strong> (simplify data, plot it in 2-D) and <strong>association rule learning</strong> (people who buy barbecue sauce also buy steak).</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Anomaly detection: fraud, manufacturing defects, removing outliers before training. Novelty detection is similar but assumes the training data is clean. Make the sensitivity high and the model flags more and more legitimate transactions: a trade-off between missed fraud and false alarms.</aside>
+</section>
+
+<!-- SEMI-SUPERVISED -->
+<section>
+  <div class="sheet">
+    <h2>Semi-supervised: a few labels go a long way</h2>
+    <div class="cols wide-left">
+      <div>
+        <div class="ctl"><button id="ssSpread">Spread the labels</button><button id="ssReset">Reset</button></div>
+        <svg id="ssSvg" class="fitchart" viewBox="0 0 600 370" role="img" aria-label="Unlabelled photos in two groups. Click one photo in each group to name it."></svg>
+      </div>
+      <div>
+        <p class="small">The book's example: a photo app has found that the same two people appear in many photos (clustering, unsupervised). It needs just <strong>one name per person</strong>.</p>
+        <p class="small"><strong>Click one photo in each group</strong> to name it, then spread the labels.</p>
+        <div class="readout" id="ssOut" aria-live="polite">0 of 2 people named.</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Most semi-supervised algorithms combine unsupervised and supervised parts: cluster first, then label each cluster from its few labelled members. Labelling is often the slowest, most expensive part of a project, which is why this matters.</aside>
+</section>
+
+<!-- SELF-SUPERVISED -->
+<section>
+  <div class="sheet">
+    <h2>Self-supervised: the data labels itself</h2>
+    <div class="cols wide-left">
+      <div>
+        <div class="ctl"><label for="ssMask">Hide a part: position</label><input type="range" id="ssMask" min="8" max="82" value="40"><button id="ssPredict">Predict the hidden part</button></div>
+        <svg id="selfSvg" class="fitchart" viewBox="0 0 600 340" role="img" aria-label="A signal with a hidden segment that the model must fill in"></svg>
+      </div>
+      <div>
+        <p class="small">Take <strong>unlabelled</strong> data, hide a piece of it, and train a model to fill the gap. The hidden piece <em>is</em> the label, so no human labelling is needed.</p>
+        <div class="readout" id="selfOut" aria-live="polite">Move the hidden window, then predict.</div>
+        <p class="small" style="margin-top:10px">The book's example: mask parts of millions of images and train a model to restore them. A model that can do that has learned what images look like, and can then be fine-tuned on a small labelled task. This is how large pre-trained models are built.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The demo fills the gap with a simple curve fitted to the visible neighbourhood, an illustration of the idea rather than a neural network. Transfer: knowledge from the self-supervised task is reused for the real task (Session 7, transfer learning).</aside>
+</section>
+
+<!-- RL -->
+<section>
+  <div class="sheet">
+    <h2>Reinforcement learning: learning by trial and reward</h2>
+    <div class="cols wide-left">
+      <div>
+        <div class="ctl"><button id="rl1">Train 1 episode</button><button id="rl50">Train 50 episodes</button><button id="rlRun">Run the policy</button><button id="rlReset">Reset</button></div>
+        <svg id="rlSvg" class="fitchart" viewBox="0 0 600 380" role="img" aria-label="A grid world with an agent, a goal and traps"></svg>
+      </div>
+      <div>
+        <p class="small">No dataset at all. An <strong>agent</strong> acts in an <strong>environment</strong> and gets <strong>rewards</strong>: +10 at the goal, −10 in a trap, −1 per step.</p>
+        <p class="small">By trial and error it learns a <strong>policy</strong>: which move is best from each square (arrows).</p>
+        <div class="readout" id="rlOut" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The book's examples: walking robots and DeepMind's AlphaGo, which learned its policy from millions of games. The demo uses Q-learning. Early episodes wander and fall into traps; after about 50 episodes the arrows show a safe path. Not covered further in this course (Chapter 18).</aside>
+</section>
+
+<!-- BATCH VS ONLINE -->
+<section>
+  <div class="sheet">
+    <h2>Batch or online: does it keep learning?</h2>
+    <div class="cols wide-left">
+      <div>
+        <div class="ctl"><button id="boPlay">Play</button><button id="boReset">Reset</button><label for="boLr">Online learning rate</label><input type="range" id="boLr" min="1" max="100" value="30" style="width:140px"></div>
+        <svg id="boSvg" class="fitchart" viewBox="0 0 600 360" role="img" aria-label="Data arriving over time while the pattern drifts"></svg>
+      </div>
+      <div>
+        <p class="small">New data keeps arriving, and the pattern slowly <strong>drifts</strong> upwards.</p>
+        <p class="small"><span class="sw" style="background:var(--ink)"></span> <strong>Batch</strong>: trained once on the first data, then frozen. It must be retrained to catch up.<br>
+          <span class="sw" style="background:var(--accent)"></span> <strong>Online</strong>: updated with every new point. A high learning rate adapts fast but is jumpy and forgets quickly.</p>
+        <div class="readout" id="boOut" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Batch (offline) learning: train on all available data, deploy, retrain from scratch periodically. Online learning: feed data incrementally, one instance or mini-batch at a time; useful for fast-changing data or data too large for memory (out-of-core). Risk: bad data quietly degrades an online model, so monitoring matters.</aside>
+</section>
+
 <!-- 11 DIVIDER -->
 <section class="divider">
   <div class="sheet"><div class="rule"></div><h2>What can go wrong</h2><p>Bad data, and bad models</p></div>
 </section>
+
 
 <!-- 12 NON-REPRESENTATIVE DATA -->
 <section>
@@ -306,6 +498,7 @@ model = KNeighborsRegressor(n_neighbors=3)</pre>
   <aside class="notes">The book's famous sampling-bias example: the Literary Digest poll of the 1936 US election. It surveyed 10 million people, but its mailing lists favoured wealthier voters, and it predicted the wrong winner. Size doesn't fix bias.</aside>
 </section>
 
+
 <!-- 13 OVERFITTING -->
 <section>
   <div class="sheet">
@@ -324,6 +517,7 @@ model = KNeighborsRegressor(n_neighbors=3)</pre>
   </div>
   <aside class="notes">Degree 10 is the book's overfitting figure. Training error keeps falling while the error on left-out countries explodes. The book's analogy: one taxi driver in a foreign country rips you off, and you conclude that all taxi drivers there are thieves. Also mention the book's "w" example: countries with a w in their name (New Zealand, Norway, Sweden, Switzerland) score high, a pattern that is pure chance but that a complex model could learn.</aside>
 </section>
+
 
 <!-- 14 REGULARISATION -->
 <section>
@@ -344,6 +538,7 @@ model = KNeighborsRegressor(n_neighbors=3)</pre>
   <aside class="notes">This is the book's Ridge example (alpha up to 10^9.5). The regularisation strength is a hyperparameter: it is set before training and stays fixed during training.</aside>
 </section>
 
+
 <!-- 15 TESTING AND VALIDATING -->
 <section>
   <div class="sheet">
@@ -363,6 +558,7 @@ model = KNeighborsRegressor(n_neighbors=3)</pre>
   </div>
   <aside class="notes">Tuning hyperparameters on the test set makes the test score optimistic: the model has been adapted to that particular set. Hence the separate validation set (holdout validation).</aside>
 </section>
+
 
 <!-- 16 DATA MISMATCH -->
 <section>
@@ -385,73 +581,29 @@ model = KNeighborsRegressor(n_neighbors=3)</pre>
   <aside class="notes">Validation and test sets must be as representative as possible of production data. The train-dev set tells you which of the two problems you have.</aside>
 </section>
 
+
 <!-- 17 MAP -->
 <section>
   <div class="sheet">
-    <h2>The map of machine learning</h2>
-    <p class="small">Three questions classify any ML system. Today's models are marked.</p>
-    <h3>How is it supervised during training?</h3>
+    <h2>Recap: the map of machine learning</h2>
+    <p class="small">Three questions classify any ML system. Today we saw each one at the surface; later sessions go deep.</p>
+    <h3>1. How is it supervised during training?</h3>
     <div class="mapgrid">
-      <div class="mapc on"><h3>Supervised</h3><p>Every example has its label: spam filter, house prices</p><span class="today">today</span></div>
-      <div class="mapc"><h3>Unsupervised</h3><p>No labels: group a blog's visitors into clusters</p></div>
-      <div class="mapc"><h3>Semi-supervised</h3><p>A few labels: name one face, the app tags it in every photo</p></div>
-      <div class="mapc"><h3>Self-supervised</h3><p>Labels made from the data: mask part of an image, predict it</p></div>
-      <div class="mapc"><h3>Reinforcement</h3><p>An agent acts and gets rewards: AlphaGo, walking robots</p></div>
+      <div class="mapc on"><h3>Supervised</h3><p>Every example has its label: spam filter, house prices</p></div>
+      <div class="mapc on"><h3>Unsupervised</h3><p>No labels: group a blog's visitors into clusters</p></div>
+      <div class="mapc on"><h3>Semi-supervised</h3><p>A few labels: name one face, the app tags it in every photo</p></div>
+      <div class="mapc on"><h3>Self-supervised</h3><p>Labels made from the data: mask part of an image, predict it</p></div>
+      <div class="mapc on"><h3>Reinforcement</h3><p>An agent acts and gets rewards: AlphaGo, walking robots</p></div>
     </div>
     <div class="cols" style="margin-top:16px">
-      <div><h3>Can it learn on the fly?</h3><div class="pair"><span class="on">Batch: train, then deploy <i class="today">today</i></span><span>Online: learns from each new example</span></div></div>
-      <div><h3>How does it generalise?</h3><div class="pair"><span class="on">Model-based <i class="today">today</i></span><span class="on">Instance-based <i class="today">today</i></span></div></div>
+      <div><h3>2. Can it learn on the fly?</h3><div class="pair"><span class="on">Batch: train, then deploy</span><span class="on">Online: learns from each new example</span></div></div>
+      <div><h3>3. How does it generalise?</h3><div class="pair"><span class="on">Model-based</span><span class="on">Instance-based</span></div></div>
     </div>
   </div>
-  <aside class="notes">All examples are the book's. Online learning suits fast-changing data or data too large for memory (out-of-core learning); its learning rate controls how fast it adapts and how quickly it forgets.</aside>
+  <p class="small" style="margin-top:14px">Next: the Session 1 notebook runs the chapter's code, and Chapter 2 is the reading for Session 2.</p>
+  <aside class="notes">Recap slide. All examples are the book's. Online learning suits fast-changing data or data too large for memory (out-of-core learning); its learning rate controls how fast it adapts and how quickly it forgets.</aside>
 </section>
 
-<!-- 18 QUICK-FIRE -->
-<section>
-  <div class="sheet">
-    <h2>Quick-fire: what went wrong?</h2>
-    <p class="small">Shout the problem, then click to check.</p>
-    <details><summary>A poll of 10 million people, drawn from phone books and club lists, predicts the wrong election winner.</summary><p><b>Sampling bias.</b> Wealthier people were over-represented: a big sample doesn't fix a biased one.</p></details>
-    <details><summary>Your model scores 99% on its training data and 70% on new data.</summary><p><b>Overfitting.</b> Simplify, regularise or get more data.</p></details>
-    <details><summary>Half the measurements in the training set were recorded wrongly.</summary><p><b>Poor-quality data.</b> Clean it: fix or remove the errors and outliers.</p></details>
-    <details><summary>The model predicts happiness from whether a country's name contains a "w".</summary><p><b>Irrelevant features</b> (and overfitting to noise). Feature selection and engineering matter.</p></details>
-    <details><summary>A straight line can't even fit the training data.</summary><p><b>Underfitting.</b> Use a more powerful model or better features.</p></details>
-    <details><summary>Great on held-out web photos, poor on phone photos.</summary><p><b>Data mismatch.</b> Validation and test data must look like real use.</p></details>
-  </div>
-  <aside class="notes">These cover all of the book's main challenges: insufficient or non-representative data, poor quality, irrelevant features, overfitting, underfitting, plus data mismatch.</aside>
-</section>
-
-<!-- 19 NFL + STEPPING BACK -->
-<section>
-  <div class="sheet plain">
-    <h2>No free lunch, and stepping back</h2>
-    <div class="cols">
-      <p><strong>No Free Lunch</strong> (Wolpert, 1996): without assumptions about the data, no model is guaranteed to be better than another. In practice, you make reasonable assumptions and evaluate a few reasonable models.</p>
-      <div class="box">
-        <h3>Chapter 1 in five lines</h3>
-        <ul class="small">
-          <li>ML improves at a task by learning from data, not hand-written rules</li>
-          <li>Model-based learners fit parameters by minimising a cost</li>
-          <li>Instance-based learners compare with stored examples</li>
-          <li>Too complex overfits; too simple underfits</li>
-          <li>Validation chooses; the test set judges, once</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 20 NEXT -->
-<section>
-  <div class="sheet plain">
-    <h2>Before Session 2</h2>
-    <ul>
-      <li>Run the <a href="https://colab.research.google.com/github/morse591281980/ml-learn/blob/main/notebooks/01_the_machine_learning_landscape.ipynb" target="_blank" rel="noopener">Session 1 notebook in Colab</a>: the chapter's code, step by step</li>
-      <li>Read <strong>Géron, Chapter 2</strong>: an end-to-end machine learning project</li>
-    </ul>
-    <p class="small" style="margin-top:24px">Next time: the California housing dataset, data preparation, pipelines, cross-validation and fine-tuning.</p>
-  </div>
-</section>
 
 </div></div>
 
@@ -495,20 +647,6 @@ function svgX(svg,e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clie
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-})();
-
-/* ---------- warm-up ---------- */
-(function(){
-  const box=document.getElementById("guessCards");
-  D.guess.forEach(g=>{ const d=document.createElement("div"); d.className="box guess";
-    d.innerHTML=`<h3>${g.country}</h3><p class="gdp">GDP per capita: <b>$${g.gdp.toLocaleString("en")}</b></p>
-      <p class="small">Your guess: ____ / 10</p>
-      <div class="answer" hidden><span>Actual <b>${g.ls.toFixed(1)}</b></span><span>Model <b>${g.pred.toFixed(1)}</b></span></div>`; box.appendChild(d); });
-  const btn=document.getElementById("revealGuess");
-  btn.onclick=()=>{ const show=btn.getAttribute("aria-pressed")!=="true";
-    box.querySelectorAll(".answer").forEach(a=>a.hidden=!show); btn.setAttribute("aria-pressed",show?"true":"false");
-    btn.textContent=show?"Hide the answers":"Show the answers";
-    document.getElementById("guessOut").innerHTML=show?"The model is a straight line fitted to the other 26 countries. Close for Greece and Denmark, off for Israel: GDP explains part of life satisfaction, not all of it.":"Who will be closer: you, or a straight line fitted to 26 other countries?"; };
 })();
 
 /* ---------- fit a line by hand ---------- */
@@ -637,6 +775,228 @@ function svgX(svg,e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clie
     rl.setAttribute("x1",x(0)); rl.setAttribute("x2",x(115000)); rl.setAttribute("y1",y(t0)); rl.setAttribute("y2",y(t0+t1*115000));
     document.getElementById("alV").textContent = v===0 ? "none" : "α = 10^"+(7+v/100*3).toFixed(1); }
   sl.oninput=render; render();
+})();
+
+
+/* ================= shared small helpers for the new slides ================= */
+function rng(seed){ let s=seed>>>0||1; return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+function gauss(r){ let u=0,v=0; while(!u) u=r(); v=r(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+const CAT=["#257de0","#f47230","#00b894","#e64980","#fab005"];
+function plotFrame(svg,w,h,m,xd,yd,xlab,ylab,xt,yt){ const x=scale(xd[0],xd[1],m.l,w-m.r), y=scale(yd[0],yd[1],h-m.b,m.t); axes(svg,x,y,xt||[],yt||[],w,h,m,xlab,ylab); return {x,y}; }
+
+/* ================= supervised stepper: spam filter ================= */
+(function(){
+  const SPAMMY=["free","win","won","cheap","offer","prize","claim","urgent","earn","$$$","now","click","act","winner","congratulations","off"];
+  const MAILS=[
+    ["WIN a FREE phone now!!!",1],["Meeting moved to 3 pm",0],["Cheap watches, 90% OFF, act now!",1],["Lunch tomorrow?",0],
+    ["You WON a prize, claim it now!!",1],["Draft report attached",0],["URGENT: claim your reward",1],["Photos from the weekend",0],
+    ["Earn $$$ from home, click here!",1],["Your train ticket receipt",0],["Free credit check, click now",1],["Can you review my slides?",0],
+    ["Limited offer: free gift!!!",1],["Reminder: dentist on Friday",0],["Congratulations WINNER!!",1],["Are you free for a call later?",0]];
+  const NEW=[["FREE holiday, claim now!!!",1],["Agenda for Monday's meeting",0],["You have WON, click here!",1],["Free parking at the conference",0],["Last chance: 50% off now!",1]];
+  function feats(t){ const w=t.toLowerCase().replace(/[^a-z$ ]/g," ").split(/\s+/).filter(Boolean);
+    const spam=w.filter(x=>SPAMMY.includes(x)).length + (t.match(/\$\$\$/)?1:0)*0;
+    const loud=(t.match(/!/g)||[]).length + t.split(/\s+/).filter(x=>x.length>2 && x===x.toUpperCase() && /[A-Z]/.test(x)).length;
+    return [spam,loud]; }
+  const mails=MAILS.map(([t,truth],i)=>({t,truth,label:null,f:feats(t),i}));
+  const newMails=NEW.map(([t,truth])=>({t,truth,f:feats(t)}));
+  let step=0, model=null, nextIdx=0;
+  const steps=[...document.querySelectorAll(".st")], panes=[...document.querySelectorAll(".pane")];
+  function show(k){ step=Math.max(0,Math.min(4,k));
+    steps.forEach((b,i)=>{ b.setAttribute("aria-selected",i===step?"true":"false"); b.classList.toggle("done",i<step); });
+    panes.forEach((p,i)=>p.classList.toggle("on",i===step));
+    document.getElementById("stepBack").disabled=step===0;
+    document.getElementById("stepNext").textContent= step===4?"Start again":"Next step";
+    if(step===2) renderTable(); if(step===3) renderScatter("spamSvg",false); if(step===4){ if(!model) train(true); renderScatter("spamSvg2",true); } }
+  steps.forEach((b,i)=>b.onclick=()=>show(i));
+  document.getElementById("stepBack").onclick=()=>show(step-1);
+  document.getElementById("stepNext").onclick=()=>{ if(step===4){ mails.forEach(m=>m.label=null); model=null; nextIdx=0; renderGrids(); document.getElementById("trainOut").textContent="Not trained yet."; document.getElementById("predOut").textContent="Press the button."; show(0);} else { if(step===1) autoLabel(); show(step+1);} };
+  function card(m,clickable){ const d=document.createElement(clickable?"button":"div"); d.className="mail"+(m.label===1?" spam":m.label===0?" ham":"");
+    d.innerHTML=`<span class="subj">${m.t}</span>${m.label===null?"":`<span class="chip ${m.label?"spam":"ham"}">${m.label?"spam":"not spam"}</span>`}`;
+    if(clickable){ d.onclick=()=>{ m.label = m.label===null?1:m.label===1?0:null; model=null; renderGrids(); }; d.setAttribute("aria-label",`${m.t}: ${m.label===null?"not labelled":m.label?"spam":"not spam"}`);} return d; }
+  function renderGrids(){ const g0=document.getElementById("mailGrid0"), g1=document.getElementById("mailGrid1"); g0.innerHTML=""; g1.innerHTML="";
+    mails.forEach(m=>{ g0.appendChild(card({...m,label:null},false)); g1.appendChild(card(m,true)); });
+    const n=mails.filter(m=>m.label!==null).length; document.getElementById("labCount").textContent=`${n} of ${mails.length} labelled`; }
+  function autoLabel(){ mails.forEach(m=>{ if(m.label===null) m.label=m.truth; }); renderGrids(); }
+  document.getElementById("autoLabel").onclick=autoLabel;
+  function renderTable(){ autoLabel(); const t=document.getElementById("featTable");
+    t.innerHTML=`<tr><th>Email</th><th class="fx">spammy words<br><span>feature 1</span></th><th class="fx">"!" and CAPS<br><span>feature 2</span></th><th class="fy">spam?<br><span>label</span></th></tr>`+
+      mails.map(m=>`<tr><td>${m.t}</td><td class="fx">${m.f[0]}</td><td class="fx">${m.f[1]}</td><td class="fy">${m.label?1:0}</td></tr>`).join(""); }
+  function train(silent){ autoLabel(); let w=[0,0,0]; const X=mails.map(m=>[1,m.f[0],m.f[1]]), Y=mails.map(m=>m.label);
+    const hist=[]; for(let it=0;it<400;it++){ const g=[0,0,0]; X.forEach((x,i)=>{ const p=1/(1+Math.exp(-(w[0]+w[1]*x[1]+w[2]*x[2]))); for(let j=0;j<3;j++) g[j]+=(p-Y[i])*x[j]; });
+      for(let j=0;j<3;j++) w[j]-=0.15*g[j]/X.length; if(it%40===0||it===399) hist.push([...w]); }
+    model={w,hist}; return model; }
+  const pr=(w,f)=>1/(1+Math.exp(-(w[0]+w[1]*f[0]+w[2]*f[1])));
+  function renderScatter(id,withNew){ const s=document.getElementById(id); s.innerHTML=""; const W=600,H=360,m={l:50,r:16,t:12,b:46};
+    const {x,y}=plotFrame(s,W,H,m,[-0.5,5.5],[-0.5,7.5],"feature 1: spammy words","feature 2: \"!\" and CAPS",[0,1,2,3,4,5],[0,2,4,6]);
+    const cp=clipRect(s,id+"Clip",m,W,H), bnd=el("line",{stroke:C.acc,"stroke-width":3,"stroke-dasharray":"8 5","clip-path":cp,opacity:0},s);
+    const r=rng(7); mails.forEach(mm=>{ const jx=(r()-.5)*.35, jy=(r()-.5)*.35, cx=x(mm.f[0]+jx), cy=y(mm.f[1]+jy);
+      if(mm.label) el("path",{d:`M${cx} ${cy-8} L${cx+7} ${cy+5} L${cx-7} ${cy+5} Z`,fill:C.b,stroke:"#fff","stroke-width":1.5},s); else el("circle",{cx,cy,r:6.5,fill:C.a,stroke:"#fff","stroke-width":1.5},s); });
+    const leg=el("g",{},s); el("circle",{cx:m.l+14,cy:m.t+14,r:6,fill:C.a},leg); el("text",{x:m.l+26,y:m.t+19,"font-size":13,fill:C.ink},leg).textContent="not spam";
+    el("path",{d:`M${m.l+104} ${m.t+7} L${m.l+111} ${m.t+20} L${m.l+97} ${m.t+20} Z`,fill:C.b},leg); el("text",{x:m.l+118,y:m.t+19,"font-size":13,fill:C.ink},leg).textContent="spam";
+    function drawB(w){ bnd.setAttribute("opacity",1); const yAt=xx=>-(w[0]+w[1]*xx)/w[2]; bnd.setAttribute("x1",x(-0.5)); bnd.setAttribute("x2",x(5.5)); bnd.setAttribute("y1",y(yAt(-0.5))); bnd.setAttribute("y2",y(yAt(5.5))); }
+    if(model) drawB(model.w);
+    if(id==="spamSvg"){ document.getElementById("trainBtn").onclick=()=>{ train(); let k=0; const acc=()=>mails.filter(mm=>(pr(model.w,mm.f)>=.5?1:0)===mm.label).length;
+        (function anim(){ drawB(model.hist[k]); document.getElementById("trainOut").innerHTML=`Training… iteration ${k*40}`; k++; if(k<model.hist.length) setTimeout(anim,140);
+          else document.getElementById("trainOut").innerHTML=`Trained. The boundary separates your labels: <b>${acc()} of ${mails.length}</b> training emails on the correct side. Above and right of the line = spam.`; })(); }; }
+    if(withNew){ const g=el("g",{},s); s._newG=g; s._xy={x,y}; }
+  }
+  document.getElementById("nextMail").onclick=()=>{ const s=document.getElementById("spamSvg2"); if(!s._newG) return; const nm=newMails[nextIdx%newMails.length]; nextIdx++;
+    const {x,y}=s._xy, p=pr(model.w,nm.f), cx=x(nm.f[0]), cy=y(nm.f[1]);
+    s._newG.innerHTML=""; el("circle",{cx,cy,r:13,fill:"none",stroke:C.acc,"stroke-width":3},s._newG); el("circle",{cx,cy,r:4,fill:C.acc},s._newG);
+    document.getElementById("predOut").innerHTML=`“${nm.t}”<br>Features: ${nm.f[0]} spammy, ${nm.f[1]} "!"/CAPS<br>Prediction: <b>${p>=.5?"spam":"not spam"}</b> (spam probability ${Math.round(p*100)}%)`; };
+  renderGrids(); show(0);
+})();
+
+/* ================= k-means ================= */
+(function(){
+  const s=document.getElementById("kmSvg"), W=600,H=370,m={l:50,r:16,t:12,b:46};
+  const {x,y}=plotFrame(s,W,H,m,[0,10],[0,10],"time on the blog (minutes)","pages read",[0,2,4,6,8,10],[0,2,4,6,8,10]);
+  const r=rng(11), P=[]; [[2.5,7.2],[7.2,7.6],[5,2.6],[8.2,3.2]].forEach(([cx,cy],gi)=>{ const n=gi===3?18:32; for(let i=0;i<n;i++) P.push({x:cx+gauss(r)*.9,y:cy+gauss(r)*.8,c:-1}); });
+  const ptsG=el("g",{},s), cenG=el("g",{},s); let C_=[], phase=0, timer=null;
+  const kS=document.getElementById("kmK"), out=document.getElementById("kmOut");
+  function reset(){ const k=+kS.value, r2=rng(3+k); C_=[...Array(k)].map(()=>({x:1+r2()*8,y:1+r2()*8})); P.forEach(p=>p.c=-1); phase=0; clearInterval(timer); timer=null; document.getElementById("kmRun").textContent="Run"; draw("Centres placed at random. Press One step."); }
+  function draw(msg){ ptsG.innerHTML=""; P.forEach(p=>el("circle",{cx:x(p.x),cy:y(p.y),r:5.5,fill:p.c<0?"#b8c0cf":CAT[p.c],stroke:"#fff","stroke-width":1.2},ptsG));
+    cenG.innerHTML=""; C_.forEach((c,i)=>{ const cx=x(c.x),cy=y(c.y); el("circle",{cx,cy,r:13,fill:"#fff",stroke:CAT[i],"stroke-width":4},cenG); el("path",{d:`M${cx-6} ${cy-6} L${cx+6} ${cy+6} M${cx+6} ${cy-6} L${cx-6} ${cy+6}`,stroke:C.ink,"stroke-width":2.5},cenG); });
+    out.innerHTML=msg; }
+  function stepOnce(){ if(phase===0){ let changed=0; P.forEach(p=>{ let b=0,bd=1e9; C_.forEach((c,i)=>{ const d=(p.x-c.x)**2+(p.y-c.y)**2; if(d<bd){bd=d;b=i;} }); if(p.c!==b) changed++; p.c=b; });
+      phase=1; draw(`<b>Assign:</b> each visitor joins the nearest centre (${changed} changed group).`); return changed; }
+    else { let moved=0; C_.forEach((c,i)=>{ const mem=P.filter(p=>p.c===i); if(mem.length){ const nx=mem.reduce((a,p)=>a+p.x,0)/mem.length, ny=mem.reduce((a,p)=>a+p.y,0)/mem.length; moved+=Math.hypot(nx-c.x,ny-c.y); c.x=nx; c.y=ny; } });
+      phase=0; draw(moved<1e-3?"<b>Converged.</b> The centres no longer move: these are the clusters.":`<b>Update:</b> each centre moves to the middle of its group.`); return moved; } }
+  document.getElementById("kmStep").onclick=()=>stepOnce();
+  document.getElementById("kmRun").onclick=()=>{ if(timer){ clearInterval(timer); timer=null; document.getElementById("kmRun").textContent="Run"; return; }
+    document.getElementById("kmRun").textContent="Pause"; timer=setInterval(()=>{ const v=stepOnce(); if(phase===0 && v<1e-3){ clearInterval(timer); timer=null; document.getElementById("kmRun").textContent="Run"; } },650); };
+  document.getElementById("kmReset").onclick=reset; kS.oninput=()=>{ document.getElementById("kmKv").textContent=kS.value; reset(); }; reset();
+})();
+
+/* ================= anomaly detection ================= */
+(function(){
+  const s=document.getElementById("anSvg"), W=600,H=370,m={l:50,r:16,t:12,b:46};
+  const {x,y}=plotFrame(s,W,H,m,[0,24],[0,400],"hour of the day","amount (€)",[0,6,12,18,24],[0,100,200,300,400]);
+  const xi=v=>(v-m.l)/(W-m.r-m.l)*24, yi=v=>(H-m.b-v)/(H-m.b-m.t)*400;
+  const r=rng(5), N=[]; for(let i=0;i<90;i++){ const h=8+r()*13.5; N.push([h, Math.max(5, 55+gauss(r)*28+ (h>17?25:0))]); }
+  N.push([12.5,170],[19,190],[9,140]);
+  const added=[]; const g=el("g",{},s), ag=el("g",{},s);
+  const hit=el("rect",{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:"transparent",style:"cursor:crosshair"},s);
+  const th=document.getElementById("anTh");
+  const score=p=>{ const d=N.map(q=>Math.hypot((p[0]-q[0])/2.5,(p[1]-q[1])/35)).sort((a,b)=>a-b); return (d[0]+d[1]+d[2]+d[3]+d[4])/5; };
+  const limit=()=>3.2-(+th.value/100)*2.6;
+  function draw(){ g.innerHTML=""; N.forEach(p=>el("circle",{cx:x(p[0]),cy:y(p[1]),r:4.5,fill:C.a,"fill-opacity":.75,stroke:"#fff","stroke-width":1},g));
+    ag.innerHTML=""; let last=null; added.forEach(p=>{ const sc=score(p), bad=sc>limit(); last={p,sc,bad};
+      el("circle",{cx:x(p[0]),cy:y(p[1]),r:7,fill:bad?C.b:"#fff",stroke:bad?C.b:C.acc,"stroke-width":3},ag); if(bad) el("circle",{cx:x(p[0]),cy:y(p[1]),r:14,fill:"none",stroke:C.b,"stroke-width":2,"stroke-dasharray":"4 3"},ag); });
+    document.getElementById("anThv").textContent= +th.value<34?"low":+th.value<67?"medium":"high";
+    const nb=added.filter(p=>score(p)>limit()).length;
+    document.getElementById("anOut").innerHTML= last ? `Last transaction: €${Math.round(last.p[1])} at ${String(Math.floor(last.p[0])).padStart(2,"0")}:${String(Math.round((last.p[0]%1)*60)).padStart(2,"0")}: <b>${last.bad?"flagged as unusual":"looks normal"}</b><br>${nb} of ${added.length} added transactions flagged.` : "Click to add a transaction."; }
+  hit.addEventListener("click",e=>{ const pt=s.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const q=pt.matrixTransform(s.getScreenCTM().inverse()); added.push([Math.max(0,Math.min(24,xi(q.x))),Math.max(0,Math.min(400,yi(q.y)))]); draw(); });
+  th.oninput=draw; document.getElementById("anClear").onclick=()=>{ added.length=0; draw(); }; draw();
+})();
+
+/* ================= semi-supervised label spreading ================= */
+(function(){
+  const s=document.getElementById("ssSvg"), W=600,H=370,m={l:20,r:20,t:20,b:20};
+  const x=scale(0,10,m.l,W-m.r), y=scale(0,10,H-m.b,m.t);
+  const r=rng(21), P=[]; for(let i=0;i<24;i++) P.push({x:2.4+gauss(r)*0.85,y:5.4+gauss(r)*1.5,lab:-1}); for(let i=0;i<24;i++) P.push({x:7.6+gauss(r)*0.85,y:4.8+gauss(r)*1.5,lab:-1});
+  const names=["Alice","Bob"], g=el("g",{},s); let named=0, timer=null;
+  function face(p,i){ const gg=el("g",{style:"cursor:pointer"},g), cx=x(p.x), cy=y(p.y), col=p.lab<0?"#b8c0cf":CAT[p.lab===0?0:1];
+    el("rect",{x:cx-11,y:cy-11,width:22,height:22,rx:4,fill:col,stroke:p.seed?C.ink:"#fff","stroke-width":p.seed?3:1.5},gg);
+    el("circle",{cx,cy:cy-2,r:4,fill:"#fff","fill-opacity":.85},gg); el("path",{d:`M${cx-6} ${cy+8} Q${cx} ${cy+1} ${cx+6} ${cy+8}`,fill:"#fff","fill-opacity":.85},gg);
+    if(p.seed){ const t=el("text",{x:cx,y:cy-17,"text-anchor":"middle","font-size":14,"font-weight":600,fill:C.ink},gg); t.textContent=names[p.lab]; }
+    gg.addEventListener("click",()=>{ if(named<2 && p.lab<0){ p.lab=named; p.seed=true; named++; draw(); } }); }
+  function draw(){ g.innerHTML=""; P.forEach(face); const n=P.filter(p=>p.lab>=0).length;
+    document.getElementById("ssOut").innerHTML= named<2 ? `${named} of 2 people named. Click a photo in the ${named===0?"left or right":"other"} group.` : `${n} of ${P.length} photos labelled${n===P.length?": the app can now name everyone, from just 2 human labels.":"."}`; }
+  document.getElementById("ssSpread").onclick=()=>{ if(named<2){ document.getElementById("ssOut").innerHTML="Name one photo in each group first."; return; } clearInterval(timer);
+    timer=setInterval(()=>{ const un=P.filter(p=>p.lab<0); if(!un.length){ clearInterval(timer); return; }
+      let best=null; un.forEach(p=>{ P.filter(q=>q.lab>=0).forEach(q=>{ const d=Math.hypot(p.x-q.x,p.y-q.y); if(!best||d<best.d) best={p,q,d}; }); });
+      const wave=un.filter(p=>P.some(q=>q.lab>=0 && Math.hypot(p.x-q.x,p.y-q.y)<best.d+0.9)).map(p=>{ let bq=null,bd=1e9; P.filter(q=>q.lab>=0).forEach(q=>{ const d=Math.hypot(p.x-q.x,p.y-q.y); if(d<bd){bd=d;bq=q;} }); return [p,bq.lab]; });
+      wave.forEach(([p,l])=>p.lab=l); draw(); },320); };
+  document.getElementById("ssReset").onclick=()=>{ clearInterval(timer); P.forEach(p=>{p.lab=-1;p.seed=false;}); named=0; draw(); };
+  draw();
+})();
+
+/* ================= self-supervised masking ================= */
+(function(){
+  const s=document.getElementById("selfSvg"), W=600,H=340,m={l:20,r:20,t:20,b:30};
+  const N=100, sig=[...Array(N)].map((_,i)=>Math.sin(i/7)+0.45*Math.sin(i/3.1+1)+0.25*Math.cos(i/1.9));
+  const x=scale(0,N-1,m.l,W-m.r), y=scale(-2.2,2.2,H-m.b,m.t);
+  const lineG=el("g",{},s), maskG=el("g",{},s), predG=el("g",{},s);
+  const ms=document.getElementById("ssMask"), half=6;
+  const path=(idx,arr)=>idx.map((i,k)=>(k?"L":"M")+x(i).toFixed(1)+" "+y(arr[i]).toFixed(1)).join(" ");
+  function draw(){ const c=+ms.value, a=c-half, b=c+half; lineG.innerHTML=""; maskG.innerHTML=""; predG.innerHTML="";
+    const idx=[...Array(N).keys()];
+    el("path",{d:path(idx.filter(i=>i<=a),sig),fill:"none",stroke:C.ink,"stroke-width":2.5},lineG);
+    el("path",{d:path(idx.filter(i=>i>=b),sig),fill:"none",stroke:C.ink,"stroke-width":2.5},lineG);
+    el("rect",{x:x(a),y:m.t,width:x(b)-x(a),height:H-m.t-m.b,fill:C.panel||"#f5f6fa",stroke:C.acc,"stroke-width":2,"stroke-dasharray":"6 5"},maskG);
+    const t=el("text",{x:(x(a)+x(b))/2,y:(m.t+H-m.b)/2+10,"text-anchor":"middle","font-size":30,fill:C.acc},maskG); t.textContent="?";
+    document.getElementById("selfOut").innerHTML="The model must fill the gap using only the visible signal on both sides."; }
+  document.getElementById("ssPredict").onclick=()=>{ const c=+ms.value, a=c-half, b=c+half;
+    const ctx=[]; for(let i=Math.max(0,a-9);i<=Math.min(N-1,b+9);i++) if(i<=a||i>=b) ctx.push(i);
+    const deg=5, n=deg+1, A=[...Array(n)].map(()=>Array(n).fill(0)), bb=Array(n).fill(0), z=i=>(i-c)/12;
+    ctx.forEach(i=>{ const xs=[...Array(n)].map((_,k)=>z(i)**k); for(let p=0;p<n;p++){ bb[p]+=xs[p]*sig[i]; for(let q=0;q<n;q++) A[p][q]+=xs[p]*xs[q]; } });
+    for(let cc=0;cc<n;cc++){ let pv=cc; for(let r2=cc+1;r2<n;r2++) if(Math.abs(A[r2][cc])>Math.abs(A[pv][cc])) pv=r2; [A[cc],A[pv]]=[A[pv],A[cc]]; [bb[cc],bb[pv]]=[bb[pv],bb[cc]];
+      for(let r2=0;r2<n;r2++){ if(r2===cc) continue; const f=A[r2][cc]/A[cc][cc]; for(let k=cc;k<n;k++) A[r2][k]-=f*A[cc][k]; bb[r2]-=f*bb[cc]; } }
+    const wv=bb.map((v,i)=>v/A[i][i]), f=i=>wv.reduce((acc,wi,k)=>acc+wi*z(i)**k,0);
+    predG.innerHTML=""; const idx=[]; for(let i=a;i<=b;i+=0.25) idx.push(i);
+    el("path",{d:idx.map((i,k)=>(k?"L":"M")+x(i).toFixed(1)+" "+y(f(i)).toFixed(1)).join(" "),fill:"none",stroke:C.acc,"stroke-width":3.5},predG);
+    const truth=[]; for(let i=a;i<=b;i++) truth.push(i);
+    el("path",{d:path(truth,sig),fill:"none",stroke:C.ink,"stroke-width":2,"stroke-dasharray":"4 4","stroke-opacity":.6},predG);
+    const err=Math.sqrt(truth.reduce((acc,i)=>acc+(f(i)-sig[i])**2,0)/truth.length);
+    document.getElementById("selfOut").innerHTML=`Prediction (violet) vs. the hidden truth (dotted). Average error ${err.toFixed(2)}.<br>The "label" came from the data itself: no human was needed.`; };
+  ms.oninput=draw; draw();
+})();
+
+/* ================= reinforcement learning: Q-learning grid world ================= */
+(function(){
+  const s=document.getElementById("rlSvg"), Wd=7, Hd=5, cell=72, ox=(600-Wd*cell)/2, oy=(380-Hd*cell)/2;
+  const START=[0,4], GOAL=[6,0], TRAPS=[[2,1],[3,3],[4,1],[5,3],[2,4]].map(([a,b])=>a+","+b), A=[[0,-1],[1,0],[0,1],[-1,0]];
+  let Q={}, eps=0, lastR=null; const r=rng(9);
+  const key=(c,rw)=>c+","+rw, q=(st)=>Q[st]||(Q[st]=[0,0,0,0]);
+  const isTrap=(c,rw)=>TRAPS.includes(key(c,rw)), isGoal=(c,rw)=>c===GOAL[0]&&rw===GOAL[1];
+  function envStep(c,rw,a){ let nc=Math.max(0,Math.min(Wd-1,c+A[a][0])), nr=Math.max(0,Math.min(Hd-1,rw+A[a][1]));
+    if(isGoal(nc,nr)) return [nc,nr,10,true]; if(isTrap(nc,nr)) return [nc,nr,-10,true]; return [nc,nr,-1,false]; }
+  function episode(){ let [c,rw]=START, tot=0; for(let t=0;t<80;t++){ const st=key(c,rw), qs=q(st);
+      const a = r()<0.2 ? Math.floor(r()*4) : qs.indexOf(Math.max(...qs)); const [nc,nr,rew,done]=envStep(c,rw,a); tot+=rew;
+      const target = rew + (done?0:0.95*Math.max(...q(key(nc,nr)))); qs[a]+=0.5*(target-qs[a]); c=nc; rw=nr; if(done) break; }
+    eps++; lastR=tot; }
+  const G=el("g",{},s), agent=el("circle",{r:16,fill:C.acc,stroke:"#fff","stroke-width":3},s);
+  function draw(){ G.innerHTML="";
+    for(let c=0;c<Wd;c++) for(let rw=0;rw<Hd;rw++){ const X=ox+c*cell, Y=oy+rw*cell, st=key(c,rw), v=Q[st]?Math.max(...Q[st]):0;
+      let fill="#fff"; if(isTrap(c,rw)) fill="#fde2d6"; else if(isGoal(c,rw)) fill="#d3f5ea"; else if(Q[st]) fill=`rgba(103,65,217,${Math.min(.35,Math.max(0,(v+6)/50))})`;
+      el("rect",{x:X,y:Y,width:cell-3,height:cell-3,rx:6,fill,stroke:"#d9dde6"},G);
+      if(isTrap(c,rw)){ el("text",{x:X+cell/2-1.5,y:Y+cell/2+6,"text-anchor":"middle","font-size":15,"font-weight":600,fill:C.b},G).textContent="−10"; }
+      else if(isGoal(c,rw)){ el("text",{x:X+cell/2-1.5,y:Y+cell/2+6,"text-anchor":"middle","font-size":15,"font-weight":600,fill:"#00866b"},G).textContent="+10"; }
+      else if(Q[st] && Q[st].some(v2=>v2!==0)){ const a=Q[st].indexOf(Math.max(...Q[st])), cx=X+cell/2-1.5, cy=Y+cell/2-1.5, dx=A[a][0]*18, dy=A[a][1]*18;
+        el("line",{x1:cx-dx*.6,y1:cy-dy*.6,x2:cx+dx*.6,y2:cy+dy*.6,stroke:C.ink,"stroke-width":3,"marker-end":"url(#rlArrow)"},G); } }
+    const st=el("text",{x:ox+START[0]*cell+6,y:oy+START[1]*cell+16,"font-size":12,fill:C.ink2},G); st.textContent="start";
+    document.getElementById("rlOut").innerHTML = eps ? `Episodes played: <b>${eps}</b><br>Reward in the last episode: <b>${lastR}</b>` : "The agent knows nothing yet. Train it."; }
+  const defs=el("defs",{},s), mk=el("marker",{id:"rlArrow",viewBox:"0 0 10 10",refX:"6",refY:"5",markerWidth:"5",markerHeight:"5",orient:"auto"},defs); el("path",{d:"M0,0 L10,5 L0,10 z",fill:C.ink},mk);
+  const place=(c,rw)=>{ agent.setAttribute("cx",ox+c*cell+cell/2-1.5); agent.setAttribute("cy",oy+rw*cell+cell/2-1.5); };
+  let runT=null;
+  document.getElementById("rl1").onclick=()=>{ episode(); draw(); };
+  document.getElementById("rl50").onclick=()=>{ for(let i=0;i<50;i++) episode(); draw(); };
+  document.getElementById("rlRun").onclick=()=>{ clearInterval(runT); let [c,rw]=START, t=0, tot=0; place(c,rw);
+    runT=setInterval(()=>{ const qs=q(key(c,rw)), a=qs.indexOf(Math.max(...qs)); const [nc,nr,rew,done]=envStep(c,rw,a); tot+=rew; c=nc; rw=nr; place(c,rw); t++;
+      if(done||t>30){ clearInterval(runT); document.getElementById("rlOut").innerHTML=`Episodes played: <b>${eps}</b><br>Following its policy, the agent ${isGoal(c,rw)?"reached the goal":isTrap(c,rw)?"fell into a trap":"got lost"} (reward ${tot}).`; } },260); };
+  document.getElementById("rlReset").onclick=()=>{ clearInterval(runT); Q={}; eps=0; lastR=null; place(...START); draw(); };
+  place(...START); draw();
+})();
+
+/* ================= batch vs online ================= */
+(function(){
+  const s=document.getElementById("boSvg"), W=600,H=360,m={l:50,r:16,t:12,b:46};
+  const {x,y}=plotFrame(s,W,H,m,[0,10],[0,16],"feature","target",[0,2,4,6,8,10],[0,4,8,12,16]);
+  const cp=clipRect(s,"boClip",m,W,H), ptsG=el("g",{},s);
+  const bl=el("line",{stroke:C.ink,"stroke-width":3.5,"clip-path":cp},s), ol=el("line",{stroke:C.acc,"stroke-width":3.5,"clip-path":cp},s);
+  let r, t, pts, batch, on, timer=null; const lr=document.getElementById("boLr"), out=document.getElementById("boOut");
+  function sample(){ const xx=r()*10, drift=Math.min(6,t*0.03); return [xx, 1+0.8*xx+drift+gauss(r)*1.1, t]; }
+  function fitLS(P){ const n=P.length, mx=P.reduce((a,p)=>a+p[0],0)/n, my=P.reduce((a,p)=>a+p[1],0)/n, b1=P.reduce((a,p)=>a+(p[0]-mx)*(p[1]-my),0)/P.reduce((a,p)=>a+(p[0]-mx)**2,0); return [my-b1*mx,b1]; }
+  function reset(){ clearInterval(timer); timer=null; document.getElementById("boPlay").textContent="Play"; r=rng(13); t=0; pts=[]; for(let i=0;i<30;i++){ pts.push(sample()); t++; } batch=fitLS(pts); on=[...batch]; draw(); }
+  function draw(){ ptsG.innerHTML=""; const recent=pts.slice(-70); recent.forEach((p,i)=>el("circle",{cx:x(p[0]),cy:y(p[1]),r:4,fill:C.a,"fill-opacity":0.15+0.75*i/recent.length},ptsG));
+    [[bl,batch],[ol,on]].forEach(([L,w])=>{ L.setAttribute("x1",x(0)); L.setAttribute("x2",x(10)); L.setAttribute("y1",y(w[0])); L.setAttribute("y2",y(w[0]+w[1]*10)); });
+    const last=pts.slice(-30), err=w=>Math.sqrt(last.reduce((a,p)=>a+(w[0]+w[1]*p[0]-p[1])**2,0)/last.length);
+    out.innerHTML=`Points seen: <b>${pts.length}</b><br>Error on the latest data: batch <b>${err(batch).toFixed(2)}</b>, online <b>${err(on).toFixed(2)}</b>`; }
+  function tick(){ const p=sample(); t++; pts.push(p); const eta=0.002*(+lr.value), pred=on[0]+on[1]*p[0], e=pred-p[1];
+    on[0]-=eta*e; on[1]-=eta*e*p[0]/10; draw(); if(pts.length>320){ clearInterval(timer); timer=null; document.getElementById("boPlay").textContent="Play"; } }
+  document.getElementById("boPlay").onclick=()=>{ if(timer){ clearInterval(timer); timer=null; document.getElementById("boPlay").textContent="Play"; } else { timer=setInterval(tick,60); document.getElementById("boPlay").textContent="Pause"; } };
+  document.getElementById("boReset").onclick=reset; reset();
 })();
 
 Reveal.initialize({hash:true,width:1280,height:720,margin:0,center:false,transition:"fade",transitionSpeed:"fast",controls:true,progress:true,slideNumber:"c/t",plugins:[RevealNotes]});
