@@ -1,0 +1,10 @@
+# Local / CI environment. Google Colab already has all of these.
+numpy
+pandas
+matplotlib
+scikit-learn
+tensorflow-cpu
+jupyter
+nbconvert
+nbformat
+ipykernel

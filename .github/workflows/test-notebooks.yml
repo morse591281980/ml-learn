@@ -1,0 +1,33 @@
+name: Test notebooks
+
+# Runs every notebook from top to bottom on each push, so a broken
+# notebook is caught before students open it.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  run-notebooks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install
+        run: |
+          pip install -e .
+          pip install -r requirements.txt
+      - name: Execute notebooks
+        env:
+          TF_CPP_MIN_LOG_LEVEL: "3"
+        run: |
+          for nb in notebooks/*.ipynb solutions/*.ipynb; do
+            echo "::group::$nb"
+            jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=600 --output-dir /tmp/out "$nb"
+            echo "::endgroup::"
+          done
