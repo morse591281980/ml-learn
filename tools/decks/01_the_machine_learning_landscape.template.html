@@ -123,6 +123,8 @@ table.data th{font-weight:600;color:var(--ink-2)}
 .kstep{display:flex;gap:10px;background:var(--panel);padding:10px 12px;font-size:.58em;border-left:3px solid var(--accent)}
 .kstep .n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-weight:600}
 .kstep .kv{margin-top:4px} .kstep .hint{color:var(--ink-2);margin-top:2px}
+[hidden]{display:none !important}
+.modetabs{margin:0 0 6px} .modetabs button{font-size:1em}
 /* ---- tour additions ---- */
 .stepper{display:flex;gap:6px;margin:0 0 12px}
 .st{font:inherit;font-size:.56em;font-weight:600;flex:1;border:2px solid var(--rule);background:#fff;color:var(--ink-2);padding:8px 10px;border-radius:4px;cursor:pointer;text-align:left}
@@ -332,22 +334,37 @@ print(model.predict(X_new))  <span class="cm"># [[6.30]]</span></pre>
 <section>
   <div class="sheet">
     <h2>k-nearest neighbours</h2>
-    <p class="small" style="margin:-8px 0 8px">Predict a new country from the most similar countries in the data.</p>
-    <div class="cols wide-left">
+    <p class="small" style="margin:-8px 0 6px">Supervised: it uses <b>labelled</b> examples and predicts from the k most similar ones.</p>
+    <div class="ctl modetabs" role="tablist" aria-label="What to predict" style="margin-bottom:2px">
+      <button id="kmodeReg" role="tab" aria-selected="true" aria-pressed="true">Predict a number (regression)</button>
+      <button id="kmodeCls" role="tab" aria-selected="false" aria-pressed="false">Predict a category (classification)</button>
+    </div>
+    <div id="knnReg" class="cols wide-left">
       <div>
-        <div class="ctl"><label for="kS" style="min-width:0">How many neighbours? k = <b id="kV">3</b></label><input type="range" id="kS" min="1" max="6" value="3" style="width:160px">
-          <button id="kCurve" aria-pressed="false">Show prediction for every GDP</button></div>
-        <svg id="knnSvg" class="fitchart" viewBox="0 0 640 380" role="img" aria-label="k-nearest neighbours: click to choose a new country's GDP"></svg>
+        <div class="ctl"><label for="kS" style="min-width:0">k = <b id="kV">3</b></label><input type="range" id="kS" min="1" max="6" value="3" style="width:120px">
+          <button id="kCurve" aria-pressed="false">Show predictions for every GDP</button></div>
+        <svg id="knnSvg" class="fitchart" viewBox="0 0 640 370" role="img" aria-label="k-nearest neighbours regression: click to choose a new country's GDP"></svg>
       </div>
       <div class="knnsteps" aria-live="polite">
-        <div class="kstep"><span class="n">1</span><div><b>A new country</b> that is not in the data.<div id="ks1" class="kv"></div><div class="hint">Click the chart to choose another GDP.</div></div></div>
-        <div class="kstep"><span class="n">2</span><div><b>Find the <span id="ksk">3</span> countries with the closest GDP</b> (orange, inside the band).<div id="ks2" class="kv"></div></div></div>
-        <div class="kstep"><span class="n">3</span><div><b>Average their life satisfaction.</b> That average is the prediction.<div id="ks3" class="kv"></div></div></div>
-        <p class="small" style="margin:8px 0 0;font-size:.56em">No line, no θ: the model simply remembers all training countries and compares. That is <b>instance-based</b> learning.</p>
+        <div class="kstep"><span class="n">1</span><div><b>A new country</b>, not in the data.<div id="ks1" class="kv"></div><div class="hint">Click the chart to choose another GDP.</div></div></div>
+        <div class="kstep"><span class="n">2</span><div><b>Find the <span id="ksk">3</span> countries with the closest GDP</b> (orange).<div id="ks2" class="kv"></div></div></div>
+        <div class="kstep"><span class="n">3</span><div><b>Average</b> their life satisfaction = the prediction.<div id="ks3" class="kv"></div></div></div>
+      </div>
+    </div>
+    <div id="knnCls" class="cols wide-left" hidden>
+      <div>
+        <div class="ctl"><label for="kcS" style="min-width:0">k = <b id="kcV">3</b></label><input type="range" id="kcS" min="1" max="7" step="2" value="3" style="width:120px">
+          <button id="kRegions" aria-pressed="false">Show the categories everywhere</button></div>
+        <svg id="knnClsSvg" class="fitchart" viewBox="0 0 640 370" role="img" aria-label="k-nearest neighbours classification of emails: click to place a new email"></svg>
+      </div>
+      <div class="knnsteps" aria-live="polite">
+        <div class="kstep"><span class="n">1</span><div><b>A new email</b>, not yet labelled.<div id="kc1" class="kv"></div><div class="hint">Click the chart to place another email.</div></div></div>
+        <div class="kstep"><span class="n">2</span><div><b>Find the <span id="kck">3</span> most similar labelled emails</b> (connected by lines).<div id="kc2" class="kv"></div></div></div>
+        <div class="kstep"><span class="n">3</span><div><b>Majority vote</b>: the most common label wins.<div id="kc3" class="kv"></div></div></div>
       </div>
     </div>
   </div>
-  <aside class="notes">The book's example: Cyprus (GDP $37,655) with k = 3 gives 6.33, close to the linear model's 6.30. Go through the three steps on the right in order. Then change k: k = 1 copies a single country, k = 6 averages more and smooths out. Finally press "Show prediction for every GDP" to see the whole k-NN model as a staircase.</aside>
+  <aside class="notes">k-NN is supervised: every training example has a label. Regression mode is the book's example: Cyprus (GDP $37,655) with k = 3 gives 6.33, the average of its three neighbours. Classification mode reuses the spam emails from slide 5: a new email is labelled by a vote of its k nearest labelled emails (the book uses KNeighborsClassifier this way in Chapter 3). "Show the categories everywhere" colours every point of the chart by the label k-NN would give it. Use an odd k to avoid ties.</aside>
 </section>
 
 
@@ -375,7 +392,36 @@ model = KNeighborsRegressor(n_neighbors=3)</pre>
 
 <!-- UNSUP DIVIDER -->
 <section class="divider">
-  <div class="sheet"><div class="rule"></div><h2>Learning without labels</h2><p>Unsupervised, semi-supervised and self-supervised learning</p></div>
+  <div class="sheet"><div class="rule"></div><h2>Learning without labels</h2><p>So far every example came with its answer. Now the answers are missing.</p></div>
+</section>
+
+<!-- BRIDGE -->
+<section>
+  <div class="sheet">
+    <h2>k-NN and k-means: same letter, different jobs</h2>
+    <div class="cols">
+      <div class="box a">
+        <h3>k-nearest neighbours (supervised)</h3>
+        <svg id="brKnn" viewBox="0 0 420 170" width="100%" role="img" aria-label="Labelled points and a new point classified by its neighbours"></svg>
+        <ul class="small">
+          <li>The data <b>has labels</b>.</li>
+          <li>k = number of <b>neighbours</b> to ask.</li>
+          <li>Gives a <b>new example</b> a known label or number.</li>
+        </ul>
+      </div>
+      <div class="box acc">
+        <h3>k-means clustering (unsupervised)</h3>
+        <svg id="brKm" viewBox="0 0 420 170" width="100%" role="img" aria-label="Unlabelled points grouped into clusters"></svg>
+        <ul class="small">
+          <li>The data <b>has no labels</b>.</li>
+          <li>k = number of <b>groups</b> to find.</li>
+          <li><b>Discovers</b> groups in the data; nobody names them.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="small" style="margin-top:12px">Everything so far was supervised: each example came with its answer. From here on, the answers are missing.</p>
+  </div>
+  <aside class="notes">A common confusion: k-NN is a supervised predictor; k-means is an unsupervised clustering algorithm. In scikit-learn: KNeighborsClassifier / KNeighborsRegressor (Chapters 1 and 3) versus KMeans (Chapter 9).</aside>
 </section>
 
 <!-- CLUSTERING -->
@@ -715,7 +761,7 @@ function svgX(svg,e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clie
 
 /* ---------- k-nearest neighbours ---------- */
 (function(){
-  const s=document.getElementById("knnSvg"), w=640,h=380,m={l:50,r:16,t:12,b:46}, P=D.part;
+  const s=document.getElementById("knnSvg"), w=640,h=370,m={l:50,r:16,t:12,b:46}, P=D.part;
   const x=scale(23500,62500,m.l,w-m.r), y=scale(4,9,h-m.b,m.t), xi=v=>23500+(v-m.l)/(w-m.r-m.l)*39000;
   axes(s,x,y,[25000,35000,45000,55000],[4,5,6,7,8,9],w,h,m,"GDP per capita (USD)","Life satisfaction",k$);
   const bandG=el("g",{},s), curve=el("path",{fill:"none",stroke:C.acc,"stroke-width":2.5,"stroke-opacity":.6,opacity:0},s), ptsG=el("g",{},s), selG=el("g",{},s);
@@ -1040,6 +1086,60 @@ function plotFrame(svg,w,h,m,xd,yd,xlab,ylab,xt,yt){ const x=scale(xd[0],xd[1],m
     on[0]-=eta*e; on[1]-=eta*e*p[0]/10; draw(); if(pts.length>320){ clearInterval(timer); timer=null; document.getElementById("boPlay").textContent="Play"; } }
   document.getElementById("boPlay").onclick=()=>{ if(timer){ clearInterval(timer); timer=null; document.getElementById("boPlay").textContent="Play"; } else { timer=setInterval(tick,60); document.getElementById("boPlay").textContent="Pause"; } };
   document.getElementById("boReset").onclick=reset; reset();
+})();
+
+
+/* ---------- k-NN classification mode + tabs ---------- */
+(function(){
+  const bR=document.getElementById("kmodeReg"), bC=document.getElementById("kmodeCls"), pR=document.getElementById("knnReg"), pC=document.getElementById("knnCls");
+  function mode(c){ pR.hidden=c; pC.hidden=!c; bR.setAttribute("aria-pressed",c?"false":"true"); bC.setAttribute("aria-pressed",c?"true":"false"); bR.setAttribute("aria-selected",c?"false":"true"); bC.setAttribute("aria-selected",c?"true":"false"); }
+  bR.onclick=()=>mode(false); bC.onclick=()=>mode(true);
+  const MAIL=[["WIN a FREE phone now!!!",3,5,1],["Meeting moved to 3 pm",0,0,0],["Cheap watches, 90% OFF, act now!",4,2,1],["Lunch tomorrow?",0,0,0],
+    ["You WON a prize, claim it now!!",4,3,1],["Draft report attached",0,0,0],["URGENT: claim your reward",2,1,1],["Photos from the weekend",0,0,0],
+    ["Earn $$$ from home, click here!",3,1,1],["Your train ticket receipt",0,0,0],["Free credit check, click now",3,0,1],["Can you review my slides?",0,1,0],
+    ["Limited offer: free gift!!!",2,3,1],["Reminder: dentist on Friday",0,0,0],["Congratulations WINNER!!",2,3,1],["Are you free for a call later?",1,0,0],
+    ["Free lunch in the kitchen!",1,1,0],["Team photo: SMILE!",0,2,0],["Click to confirm your order",1,0,0],["Act now: last seats!!",2,2,1]];
+  const r=rng(31), P=MAIL.map(m=>({t:m[0],x:m[1]+(r()-.5)*.7,y:m[2]+(r()-.5)*.7,lab:m[3]}));
+  const s=document.getElementById("knnClsSvg"), w=640,h=370,m={l:50,r:16,t:12,b:46};
+  const X=scale(-0.6,5,m.l,w-m.r), Y=scale(-0.6,6,h-m.b,m.t), xi=v=>-0.6+(v-m.l)/(w-m.r-m.l)*5.6, yi=v=>-0.6+(h-m.b-v)/(h-m.b-m.t)*6.6;
+  axes(s,X,Y,[0,1,2,3,4,5],[0,2,4,6],w,h,m,"feature 1: spammy words","feature 2: \"!\" and CAPS");
+  const regG=el("g",{opacity:0},s), linkG=el("g",{},s), ptG=el("g",{},s), newG=el("g",{},s);
+  const hit=el("rect",{x:m.l,y:m.t,width:w-m.l-m.r,height:h-m.t-m.b,fill:"transparent",style:"cursor:crosshair"},s);
+  const kS=document.getElementById("kcS"), rb=document.getElementById("kRegions"); let q={x:2.2,y:1.6};
+  const near=(a,k)=>P.map(p=>[Math.hypot(p.x-a.x,p.y-a.y),p]).sort((u,v)=>u[0]-v[0]).slice(0,k).map(d=>d[1]);
+  const vote=(a,k)=>{ const nb=near(a,k), sp=nb.filter(p=>p.lab===1).length; return {nb,sp,ham:k-sp,lab:sp>k-sp?1:0}; };
+  function marker(g,px,py,lab,big){ const rr=big?8:6.5; if(lab) el("path",{d:`M${px} ${py-rr-1} L${px+rr} ${py+rr-1} L${px-rr} ${py+rr-1} Z`,fill:C.b,stroke:"#fff","stroke-width":1.5},g); else el("circle",{cx:px,cy:py,r:rr,fill:C.a,stroke:"#fff","stroke-width":1.5},g); }
+  function regions(){ regG.innerHTML=""; const k=+kS.value, nx=34, ny=22; for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){ const cx=-0.6+(i+.5)/nx*5.6, cy=-0.6+(j+.5)/ny*6.6;
+      el("rect",{x:X(-0.6+i/nx*5.6),y:Y(-0.6+(j+1)/ny*6.6),width:(w-m.l-m.r)/nx+0.5,height:(h-m.t-m.b)/ny+0.5,fill:vote({x:cx,y:cy},k).lab?"rgba(244,114,48,.16)":"rgba(37,125,224,.12)"},regG); } }
+  function render(){ const k=+kS.value; document.getElementById("kcV").textContent=k; document.getElementById("kck").textContent=k;
+    const v=vote(q,k), set=new Set(v.nb);
+    linkG.innerHTML=""; v.nb.forEach(p=>el("line",{x1:X(q.x),y1:Y(q.y),x2:X(p.x),y2:Y(p.y),stroke:p.lab?C.b:C.a,"stroke-width":2.5},linkG));
+    ptG.innerHTML=""; P.forEach(p=>{ const g=el("g",{opacity:set.has(p)?1:.45},ptG); marker(g,X(p.x),Y(p.y),p.lab,set.has(p)); });
+    newG.innerHTML=""; el("circle",{cx:X(q.x),cy:Y(q.y),r:12,fill:"#fff",stroke:v.lab?C.b:C.a,"stroke-width":4},newG);
+    el("text",{x:X(q.x),y:Y(q.y)+5,"text-anchor":"middle","font-size":14,"font-weight":700,fill:C.ink},newG).textContent="?";
+    const leg=el("g",{},newG); el("circle",{cx:m.l+14,cy:m.t+12,r:6,fill:C.a},leg); el("text",{x:m.l+26,y:m.t+17,"font-size":13,fill:C.ink},leg).textContent="not spam";
+    el("path",{d:`M${m.l+104} ${m.t+5} L${m.l+111} ${m.t+18} L${m.l+97} ${m.t+18} Z`,fill:C.b},leg); el("text",{x:m.l+118,y:m.t+17,"font-size":13,fill:C.ink},leg).textContent="spam";
+    document.getElementById("kc1").innerHTML=`${q.x.toFixed(1)} spammy words, ${q.y.toFixed(1)} "!"/CAPS`;
+    document.getElementById("kc2").innerHTML=v.nb.map(p=>`“${p.t}” → <b>${p.lab?"spam":"not spam"}</b>`).join("<br>");
+    document.getElementById("kc3").innerHTML=`${v.sp} spam vs ${v.ham} not spam → <b style="color:${v.lab?C.b:C.a}">${v.lab?"spam":"not spam"}</b>`;
+    if(rb.getAttribute("aria-pressed")==="true") regions(); }
+  hit.addEventListener("click",e=>{ const pt=s.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const c=pt.matrixTransform(s.getScreenCTM().inverse()); q={x:Math.max(-0.5,Math.min(4.9,xi(c.x))),y:Math.max(-0.5,Math.min(5.9,yi(c.y)))}; render(); });
+  kS.oninput=render;
+  rb.onclick=()=>{ const on=rb.getAttribute("aria-pressed")!=="true"; rb.setAttribute("aria-pressed",on?"true":"false"); regG.setAttribute("opacity",on?1:0); if(on) regions(); };
+  render();
+})();
+
+/* ---------- bridge slide drawings ---------- */
+(function(){
+  const r=rng(41), pts=[]; [[90,60],[150,120],[300,70]].forEach(([cx,cy],g)=>{ for(let i=0;i<12;i++) pts.push([cx+gauss(r)*22,cy+gauss(r)*16,g]); });
+  const a=document.getElementById("brKnn"), labOf=g=>g===2?1:0;
+  const nq=[205,95], nb=pts.map(p=>[Math.hypot(p[0]-nq[0],p[1]-nq[1]),p]).sort((u,v)=>u[0]-v[0]).slice(0,3).map(d=>d[1]);
+  nb.forEach(p=>el("line",{x1:nq[0],y1:nq[1],x2:p[0],y2:p[1],stroke:C.ink2,"stroke-width":1.5},a));
+  pts.forEach(p=>{ const lab=labOf(p[2]); if(lab) el("path",{d:`M${p[0]} ${p[1]-6} L${p[0]+5.5} ${p[1]+4} L${p[0]-5.5} ${p[1]+4} Z`,fill:C.b},a); else el("circle",{cx:p[0],cy:p[1],r:5,fill:C.a},a); });
+  el("circle",{cx:nq[0],cy:nq[1],r:10,fill:"#fff",stroke:C.ink,"stroke-width":3},a); el("text",{x:nq[0],y:nq[1]+5,"text-anchor":"middle","font-size":13,"font-weight":700,fill:C.ink},a).textContent="?";
+  const b=document.getElementById("brKm"), cen=[[90,60],[150,120],[300,70]];
+  pts.forEach(p=>el("circle",{cx:p[0]+0,cy:p[1],r:5,fill:CAT[[0,2,3][p[2]]]},b));
+  cen.forEach((c,i)=>{ el("circle",{cx:c[0],cy:c[1],r:10,fill:"#fff",stroke:CAT[[0,2,3][i]],"stroke-width":3},b); el("path",{d:`M${c[0]-5} ${c[1]-5} L${c[0]+5} ${c[1]+5} M${c[0]+5} ${c[1]-5} L${c[0]-5} ${c[1]+5}`,stroke:C.ink,"stroke-width":2},b); });
 })();
 
 Reveal.initialize({hash:true,width:1280,height:720,margin:0,center:false,transition:"fade",transitionSpeed:"fast",controls:true,progress:true,slideNumber:"c/t",plugins:[RevealNotes]});
