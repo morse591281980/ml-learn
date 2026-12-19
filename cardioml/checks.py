@@ -33,10 +33,41 @@ def _n_low_ef(a):
 _EXERCISES["s00_n_low_ef"] = (_n_low_ef, "Sum the column lvef_lte_45_flag (1 = EF <= 45%), or filter rows.")
 
 
+_NOT_STARTED = "✏️ Replace the ... with your answer, then run this cell again."
+
+
+def _is_untouched(answer) -> bool:
+    """True if the student hasn't replaced the ``...`` placeholder yet.
+
+    Catches ``x = ...`` and functions whose body is still only ``...``.
+    """
+    if answer is Ellipsis:
+        return True
+    if callable(answer):
+        import ast
+        import inspect
+        import textwrap
+        try:
+            tree = ast.parse(textwrap.dedent(inspect.getsource(answer)))
+        except (OSError, TypeError, SyntaxError):
+            return False   # source not available: let the normal check decide
+        fn = next((n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))), None)
+        if fn is None:
+            return False
+        body = [s for s in fn.body
+                if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant) and isinstance(s.value.value, str))]
+        return (len(body) == 1 and isinstance(body[0], ast.Expr)
+                and isinstance(body[0].value, ast.Constant) and body[0].value.value is Ellipsis)
+    return False
+
+
 def check(name: str, answer) -> None:
     """Check an exercise answer and print friendly feedback."""
     if name not in _EXERCISES:
         print(f"Unknown exercise '{name}'. Check the spelling in the notebook.")
+        return
+    if _is_untouched(answer):
+        print(_NOT_STARTED)
         return
     validator, hint = _EXERCISES[name]
     try:
