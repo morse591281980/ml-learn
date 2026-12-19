@@ -25,7 +25,7 @@ SETUP = '''#@title ▶️ Run this cell first: it installs the course tools (abo
 import sys
 IN_COLAB = "google.colab" in sys.modules
 if IN_COLAB:
-    !pip -q install "git+https://github.com/morse591281980/ml-learn.git"
+    !pip -q install --force-reinstall --no-deps "git+https://github.com/morse591281980/ml-learn.git"
 
 import numpy as np
 import pandas as pd
