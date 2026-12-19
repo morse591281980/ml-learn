@@ -20,7 +20,7 @@
 ### 2. Turn on the collaboration features (repository → Settings)
 * **General → Features → Discussions** ✅. This is the course Q&A forum. Create categories: *Q&A*, *Announcements*, *Show your work*.
 * **Actions** are on by default. The workflow in `.github/workflows/test-notebooks.yml` runs every notebook on each push, so you know a change didn't break anything.
-* Optional: **Pages → Deploy from branch `main` / root**. This gives the README a public web address.
+* **Pages → Deploy from branch `main` / root** (once the repo is public). This puts the slide decks online at `https://morse591281980.github.io/ml-learn/slides/...`.
 
 ### 3. Check Colab
 Open `README.md` on GitHub and click the Session 00 badge. It should open in Colab and the first cell should install `cardioml` and print **✅ Ready**.

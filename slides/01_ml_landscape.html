@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 01 · The Machine Learning landscape</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-condensed@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-condensed@5/700.css">
+<style>
+/* ---------- tokens ---------- */
+:root{
+  --paper:#ffffff;
+  --grid-minor:#fbe4e4;
+  --grid-major:#f4c4c4;
+  --ink:#16233f;          /* navy ink: all text */
+  --ink-2:#55607a;        /* secondary text */
+  --trace:#c4122f;        /* ECG trace red: the one accent */
+  --s-neg:#257de0;        /* series: no disease (blue)   */
+  --s-pos:#f47230;        /* series: disease (orange)    */
+  --s-3:#00b894;          /* third series (aqua)         */
+  --panel:#f6f7fa;
+  --rule:#d9dde6;
+  --display:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+}
+/* ECG paper: 1 mm minor and 5 mm major lines */
+.reveal-viewport{
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid-major) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-major) 1px,transparent 1px),
+    linear-gradient(var(--grid-minor) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-minor) 1px,transparent 1px);
+  background-size:60px 60px,60px 60px,12px 12px,12px 12px;
+}
+.reveal{font-family:var(--body);font-size:30px;color:var(--ink);line-height:1.38}
+.reveal .slides{text-align:left}
+.reveal .slides section{height:100%;padding:0}
+.reveal h1,.reveal h2,.reveal h3{font-family:var(--display);color:var(--ink);text-transform:none;letter-spacing:-.01em;margin:0 0 .45em}
+.reveal h1{font-size:2.6em;font-weight:700;line-height:1.02}
+.reveal h2{font-size:1.6em;font-weight:700;line-height:1.08;max-width:32ch}
+.reveal h3{font-size:1em;font-weight:600;margin-bottom:.3em}
+.reveal p{margin:0 0 .6em;max-width:34em}
+.reveal ul{margin:0 0 .5em 1.1em}
+.reveal li{margin:.18em 0}
+.reveal strong{font-weight:600}
+.reveal a{color:var(--trace);text-decoration:underline;text-underline-offset:3px}
+.reveal .small{font-size:.72em;color:var(--ink-2)}
+.reveal .lede{font-size:1.15em;max-width:26em}
+/* content sits on a white card so the grid never fights the text */
+.sheet{background:rgba(255,255,255,.94);border-left:4px solid var(--trace);padding:34px 44px;position:absolute;inset:40px 40px 52px 40px;box-sizing:border-box}
+.sheet.plain{border-left-color:var(--ink)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.cols.wide-left{grid-template-columns:1.35fr 1fr}
+.cols.three{grid-template-columns:repeat(3,1fr);gap:28px}
+.box{background:var(--panel);padding:18px 22px;border-top:3px solid var(--ink)}
+.box.neg{border-top-color:var(--s-neg)} .box.pos{border-top-color:var(--s-pos)} .box.trace{border-top-color:var(--trace)}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+.tag{display:inline-block;font-size:.62em;font-weight:600;padding:2px 10px;border-radius:3px;background:var(--ink);color:#fff;vertical-align:middle}
+.tag.neg{background:var(--s-neg)} .tag.pos{background:var(--s-pos)}
+.notebook-link{position:absolute;left:44px;bottom:14px;font-size:.5em;color:var(--ink-2)}
+.notebook-link a{color:var(--ink-2)}
+.footer-mark{position:absolute;left:44px;bottom:12px;font-size:.5em;color:var(--ink-2)}
+/* title + divider slides */
+.title-slide .sheet{inset:0;border-left:none;background:transparent;padding:70px 80px}
+.title-slide h1{font-size:3.4em;max-width:12ch;background:rgba(255,255,255,.9);display:inline;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 .12em}
+.title-slide .meta{margin-top:1.1em;font-size:.8em;color:var(--ink-2);background:rgba(255,255,255,.9);display:inline-block;padding:4px 10px}
+.trace-canvas{position:absolute;left:0;width:100%;pointer-events:none}
+.divider .sheet{inset:0;background:transparent;border:none;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 80px}
+.divider h2{font-size:2.5em;max-width:16ch;background:rgba(255,255,255,.92);padding:0 .15em;display:inline;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.divider p{margin-top:1em;background:rgba(255,255,255,.92);display:inline-block;padding:4px 10px}
+/* data table */
+table.data{border-collapse:collapse;font-size:.62em;width:100%}
+table.data th,table.data td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+table.data th{font-weight:600;color:var(--ink-2);vertical-align:bottom}
+table.data td:first-child,table.data th:first-child{text-align:left}
+table.data .feat{background:rgba(37,125,224,.08)}
+table.data .lab{background:rgba(244,114,48,.13)}
+table.data .id{color:var(--ink-2)}
+table.data tr.hl td{outline:2px solid var(--trace);outline-offset:-2px}
+.legend-row{display:flex;gap:26px;font-size:.62em;margin-top:12px;flex-wrap:wrap}
+.legend-row span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:18px;height:14px;display:inline-block}
+/* buttons and controls */
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.62em;margin:8px 0 12px}
+.ctl button{font:inherit;font-weight:600;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:6px 14px;border-radius:4px;cursor:pointer}
+.ctl button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.ctl button:focus-visible,.ctl input:focus-visible,.reveal .reveal-btn:focus-visible{outline:3px solid var(--trace);outline-offset:2px}
+.ctl input[type=range]{width:220px;accent-color:var(--trace)}
+.readout{font-size:.7em;background:var(--panel);padding:14px 18px;min-height:3.2em}
+.readout b{font-weight:600}
+svg text{font-family:var(--body)}
+.axis line,.axis path{stroke:#9aa3b5}
+.axis text{fill:var(--ink-2);font-size:13px}
+.gridline{stroke:#e6e9f0}
+/* reveal-on-click answers */
+details{background:var(--panel);margin:10px 0;padding:12px 18px;font-size:.82em}
+details summary{cursor:pointer;font-weight:600}
+details p{margin:.5em 0 0}
+.big-number{font-family:var(--display);font-weight:700;font-size:2.4em;line-height:1;color:var(--ink)}
+/* flow diagrams */
+.flow{display:flex;align-items:center;gap:14px;font-size:.66em;margin:10px 0 16px}
+.flow .node{border:2px solid var(--ink);background:#fff;padding:10px 14px;text-align:center;min-width:6.5em}
+.flow .node.hot{border-color:var(--trace);color:var(--trace);font-weight:600}
+.flow .arr{color:var(--ink-2);font-size:1.4em}
+.reveal .controls{color:var(--trace)}
+.reveal .progress{color:var(--trace);height:4px}
+.reveal .slide-number{top:10px;bottom:auto;right:14px;background:transparent;color:var(--ink-2);font-family:var(--body);font-size:14px}
+.cols.three .box p{font-size:.85em}
+svg.fitchart{display:block;max-height:400px;width:100%}
+@media (prefers-reduced-motion: reduce){.trace-canvas{display:none}}
+</style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- 1 TITLE -->
+<section class="title-slide" data-state="title">
+  <canvas class="trace-canvas" id="titleTrace" style="top:430px;height:200px"></canvas>
+  <div class="sheet">
+    <h1>What is machine learning?</h1><br>
+    <div class="meta">Machine Learning for Cardiology PhD Students<br>Session 1 of 8, with Géron Chapter 1</div>
+  </div>
+  <aside class="notes">Welcome. Today has no maths and no code to write. The goal is a vocabulary: by the end, students can read the methods section of an AI-ECG paper and know what every term means. Press S for these speaker notes. Use the arrow keys to move.</aside>
+</section>
+
+<!-- 2 THE QUESTION -->
+<section>
+  <div class="sheet">
+    <h2>Can a 10-second ECG tell us what the echo will show?</h2>
+    <div class="flow" aria-label="ECG goes into a model, which predicts echo findings">
+      <div class="node">12-lead ECG<br><span class="small">cheap, everywhere</span></div><div class="arr">→</div>
+      <div class="node hot">model</div><div class="arr">→</div>
+      <div class="node">echo finding<br><span class="small">LVEF ≤ 45%, LVH, valve disease…</span></div>
+    </div>
+    <p class="lede">Columbia's <strong>EchoNext</strong> learned this from about 1.2 million ECG–echo pairs, and found structural heart disease that readers of the ECG had missed.</p>
+    <p>This course teaches the machine learning behind studies like that one, so you can run, read and judge them.</p>
+  </div>
+  <div class="footer-mark">Poterucha et al., Nature 2025</div>
+  <aside class="notes">Hook: opportunistic screening. A cheap, everywhere test (ECG) predicting an expensive one (echo). EchoNext: 1,245,273 ECG–echo pairs, 8 hospitals. We will return to this paper at the end of today and map every term to it.</aside>
+</section>
+
+<!-- 3 RULES VS LEARNING -->
+<section>
+  <div class="sheet">
+    <h2>Two ways to build a low-EF detector</h2>
+    <div class="cols">
+      <div class="box">
+        <h3>Write the rules yourself</h3>
+        <svg viewBox="0 0 440 210" width="100%" role="img" aria-label="Rules written by an expert go into a program">
+          <rect x="10" y="20" width="190" height="78" fill="#fff" stroke="#16233f" stroke-width="2"/>
+          <text x="22" y="46" font-size="15" fill="#16233f">if QRS &gt; 120 ms</text>
+          <text x="22" y="68" font-size="15" fill="#16233f">and HR &gt; 100</text>
+          <text x="22" y="90" font-size="15" fill="#16233f">→ flag low EF</text>
+          <text x="105" y="125" font-size="14" fill="#55607a" text-anchor="middle">rules from an expert</text>
+          <path d="M205 59 H250" stroke="#55607a" stroke-width="2" marker-end="url(#ah)"/>
+          <rect x="255" y="30" width="170" height="58" fill="#fff" stroke="#16233f" stroke-width="2"/>
+          <text x="340" y="65" font-size="16" fill="#16233f" text-anchor="middle">program</text>
+          <text x="10" y="175" font-size="15" fill="#55607a">Brittle: every exception</text>
+          <text x="10" y="197" font-size="15" fill="#55607a">needs another rule.</text>
+          <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#55607a"/></marker></defs>
+        </svg>
+      </div>
+      <div class="box trace">
+        <h3>Learn the rules from examples</h3>
+        <svg viewBox="0 0 440 210" width="100%" role="img" aria-label="Many labelled ECG-echo pairs go into a learning algorithm, which produces a model">
+          <g fill="#fff" stroke="#16233f" stroke-width="2">
+            <rect x="10" y="20" width="150" height="70"/><rect x="18" y="28" width="150" height="70"/><rect x="26" y="36" width="150" height="70"/>
+          </g>
+          <path d="M34 74 h22 l6 -16 l6 30 l6 -24 l5 10 h30 l5 -7 l5 7 h30" fill="none" stroke="#c4122f" stroke-width="2"/>
+          <text x="101" y="128" font-size="14" fill="#55607a" text-anchor="middle">ECG + echo result, × thousands</text>
+          <path d="M182 71 H222" stroke="#55607a" stroke-width="2" marker-end="url(#ah)"/>
+          <rect x="226" y="42" width="96" height="58" fill="#fff" stroke="#c4122f" stroke-width="2"/>
+          <text x="274" y="76" font-size="15" fill="#c4122f" text-anchor="middle">learning</text>
+          <path d="M325 71 H350" stroke="#55607a" stroke-width="2" marker-end="url(#ah)"/>
+          <rect x="354" y="42" width="78" height="58" fill="#fff" stroke="#16233f" stroke-width="2"/>
+          <text x="393" y="76" font-size="15" fill="#16233f" text-anchor="middle">model</text>
+          <text x="10" y="175" font-size="15" fill="#55607a">Finds patterns no one wrote down,</text>
+          <text x="10" y="197" font-size="15" fill="#55607a">and adapts when given new data.</text>
+        </svg>
+      </div>
+    </div>
+    <p class="small">Géron's example is a spam filter. Ours is the same idea with ECGs.</p>
+  </div>
+  <aside class="notes">Ask the room: what rules would you write to detect low EF on an ECG? They will name a few (QRS width, Q waves, low voltage) and quickly see the list never ends. Machine learning writes the rules from examples instead.</aside>
+</section>
+
+<!-- 4 DEFINITION -->
+<section>
+  <div class="sheet">
+    <h2>A working definition</h2>
+    <p class="lede">A program <strong>learns</strong> when its <strong>performance</strong> on a <strong>task</strong> improves with <strong>experience</strong>.</p>
+    <p class="small" style="margin-bottom:22px">After Tom Mitchell (1997), quoted in Géron, Chapter 1.</p>
+    <div class="cols three">
+      <div class="box"><h3>Task</h3><p>Detect LVEF ≤ 45% from a 12-lead ECG.</p></div>
+      <div class="box"><h3>Experience</h3><p>Thousands of ECGs, each paired with an echo done within a year.</p></div>
+      <div class="box"><h3>Performance</h3><p>How well it separates patients with and without low EF: sensitivity, specificity, AUROC.</p></div>
+    </div>
+    <p class="small" style="margin-top:20px">Every ML paper can be summarised in these three words. Try it on the next paper you read.</p>
+  </div>
+  <aside class="notes">Make students say T, E and P out loud for an example from their own PhD topic. AUROC will be explained properly in Session 3; for now it is "a score of how well the model separates the two groups, 0.5 = coin flip, 1.0 = perfect".</aside>
+</section>
+
+<!-- 5 WHEN TO USE ML -->
+<section>
+  <div class="sheet">
+    <h2>When is machine learning worth it?</h2>
+    <div class="cols">
+      <div>
+        <div class="box" style="margin-bottom:16px"><h3>The rules would be long and fragile</h3><p class="small">Valve disease from an ECG: no clinician can write that rule list.</p></div>
+        <div class="box"><h3>No good traditional solution exists</h3><p class="small">Screening for structural heart disease without an echo machine.</p></div>
+      </div>
+      <div>
+        <div class="box" style="margin-bottom:16px"><h3>The world keeps changing</h3><p class="small">New ECG machines, new populations: a learned model can be retrained.</p></div>
+        <div class="box"><h3>You want insight from lots of data</h3><p class="small">Which ECG patterns go with which echo phenotypes? Look at what the model uses.</p></div>
+      </div>
+    </div>
+    <p style="margin-top:18px"><strong>Not worth it</strong> when a simple, explainable rule already works, such as QTc = QT ÷ √RR.</p>
+  </div>
+  <aside class="notes">Géron lists four situations. The counter-example matters for clinicians: don't use ML where a formula or guideline already does the job.</aside>
+</section>
+
+<!-- 6 DIVIDER -->
+<section class="divider">
+  <canvas class="trace-canvas divider-trace" style="top:520px;height:140px"></canvas>
+  <div class="sheet"><h2>Kinds of machine learning</h2><br><p>How the system is taught, and how it generalises</p></div>
+</section>
+
+<!-- 7 ANATOMY OF A DATASET -->
+<section>
+  <div class="sheet">
+    <h2>The anatomy of a dataset</h2>
+    <p>Each <strong>row</strong> is one ECG, called an <em>instance</em>. The model sees the <strong>features</strong> and must predict the <strong>label</strong>.</p>
+    <table class="data" id="anatomy"></table>
+    <div class="legend-row">
+      <span><i class="sw" style="background:rgba(37,125,224,.25)"></i>Features (X): what the model sees, measured on the ECG</span>
+      <span><i class="sw" style="background:rgba(244,114,48,.35)"></i>Label (y): what it must predict, measured on the echo</span>
+    </div>
+    <p class="small" style="margin-top:12px">Synthetic course data, as loaded in the notebook. A missing PR (–) means it couldn't be measured, e.g. in AF.</p>
+  </div>
+  <div class="notebook-link">In the notebook: <code>load_cohort()</code></div>
+  <aside class="notes">Point at one row and read it aloud as a patient. The words instance, feature, label, X and y appear in every paper and every chapter of the book. Ask: which column would you never be allowed to give the model? (LVEF, because the label is computed from it: that would be cheating, which we call leakage.)</aside>
+</section>
+
+<!-- 8 SUPERVISED: CLASSIFICATION VS REGRESSION -->
+<section>
+  <div class="sheet">
+    <h2>Supervised learning: the labels are given</h2>
+    <p>The same ECGs can carry two kinds of label.</p>
+    <div class="cols">
+      <div class="box">
+        <h3>Classification: a category</h3>
+        <p class="small">Is LVEF ≤ 45%? <span class="tag pos">yes</span> or <span class="tag neg">no</span></p>
+        <svg id="clsSvg" viewBox="0 0 460 190" width="100%" role="img" aria-label="Dot strip of QRS duration for patients with and without low EF"></svg>
+      </div>
+      <div class="box">
+        <h3>Regression: a number</h3>
+        <p class="small">What is the LVEF, in %?</p>
+        <svg id="regSvg" viewBox="0 0 460 190" width="100%" role="img" aria-label="Scatter of LVEF against QRS duration"></svg>
+      </div>
+    </div>
+    <p class="small" style="margin-top:10px">Every training ECG comes with its answer, here from the echo. Collecting those answers is often the most expensive part of a study.</p>
+  </div>
+  <aside class="notes">Most AI-ECG work is supervised classification. Point out the overlap in both plots: QRS alone separates poorly, which is why models combine many features (and later, the raw waveform).</aside>
+</section>
+
+<!-- 9 UNSUPERVISED + SELF-SUPERVISED -->
+<section>
+  <div class="sheet">
+    <h2>Learning without labels</h2>
+    <div class="cols">
+      <div class="box">
+        <h3>Unsupervised: find structure</h3>
+        <p class="small">No answers are given. The algorithm groups similar patients, which can suggest phenotypes worth studying.</p>
+        <svg viewBox="0 0 420 170" width="100%" role="img" aria-label="Three clusters of patients">
+          <g id="clusters"></g>
+        </svg>
+      </div>
+      <div class="box">
+        <h3>Self-supervised: invent the labels</h3>
+        <p class="small">Hide part of each ECG and train the model to fill it in. Millions of unlabeled ECGs teach it what ECGs look like; a few thousand labeled ones then teach the actual task.</p>
+        <svg viewBox="0 10 420 185" width="100%" role="img" aria-label="An ECG trace with a hidden segment the model must predict">
+          <path id="ssTrace" fill="none" stroke="#16233f" stroke-width="2"/>
+          <rect x="170" y="30" width="90" height="120" fill="#fff" stroke="#c4122f" stroke-width="2" stroke-dasharray="6 5"/>
+          <text x="215" y="96" font-size="34" text-anchor="middle" fill="#c4122f">?</text>
+          <text x="215" y="180" font-size="14" text-anchor="middle" fill="#55607a">the model predicts the hidden part</text>
+        </svg>
+      </div>
+    </div>
+    <p class="small" style="margin-top:10px">This is how ECG "foundation models" are pre-trained.</p>
+  </div>
+  <aside class="notes">Reinforcement learning (trial and reward) is rare in ECG research, so we skip it. Géron also covers semi-supervised learning: a few labels plus many unlabeled examples. Self-supervised is the modern version and powers large pre-trained models.</aside>
+</section>
+
+<!-- 10 BATCH VS ONLINE -->
+<section>
+  <div class="sheet">
+    <h2>Does it keep learning after deployment?</h2>
+    <div class="cols">
+      <div class="box neg">
+        <h3>Batch (offline) learning</h3>
+        <p>Train once on all the data, freeze the model, deploy it.</p>
+        <p class="small">Almost every clinical AI model, including EchoNext. To update it, you retrain and re-validate.</p>
+      </div>
+      <div class="box pos">
+        <h3>Online learning</h3>
+        <p>Keeps learning from each new case as it arrives.</p>
+        <p class="small">Useful when data changes fast, but risky in medicine: a burst of bad data quietly degrades the model.</p>
+      </div>
+    </div>
+    <p style="margin-top:20px">For your PhD: expect <strong>batch learning</strong>, plus a plan to check whether performance drifts over time.</p>
+  </div>
+  <aside class="notes">Regulators largely expect locked models; updates go through change control. Drift monitoring is how batch models stay safe.</aside>
+</section>
+
+<!-- 11 INSTANCE VS MODEL-BASED (interactive) -->
+<section>
+  <div class="sheet">
+    <h2>Two ways to generalise to a new patient</h2>
+    <div class="cols wide-left">
+      <div>
+        <div class="ctl" role="group" aria-label="Choose the approach">
+          <button id="modeKnn" aria-pressed="true">Nearest neighbours</button>
+          <button id="modeLr" aria-pressed="false">A learned line</button>
+          <span id="kRow" style="display:inline-flex;gap:8px;align-items:center;margin-left:10px"><label for="kSlider">k = <b id="kVal">7</b></label><input type="range" id="kSlider" min="1" max="25" value="7" style="width:150px"></span>
+        </div>
+        <svg id="knnSvg" class="fitchart" viewBox="0 0 640 420" role="img" aria-label="Scatter of QRS duration against heart rate. Click to place a new patient."></svg>
+      </div>
+      <div>
+        <p><strong>Click anywhere on the chart</strong> to add a new patient.</p>
+        <div class="readout" id="knnOut" aria-live="polite">No patient yet. Click the chart.</div>
+        <div class="legend-row" style="flex-direction:column;gap:8px">
+          <span><svg width="18" height="18"><circle cx="9" cy="9" r="6" fill="#257de0"/></svg>LVEF &gt; 45%</span>
+          <span><svg width="18" height="18"><path d="M9 2 L16 15 L2 15 Z" fill="#f47230"/></svg>LVEF ≤ 45%</span>
+        </div>
+        <p class="small" style="margin-top:16px"><strong>Instance-based</strong> keeps all the examples and asks: what did the most similar patients have?<br><strong>Model-based</strong> fits a rule (here a line) to the data, then throws the examples away.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Let students call out positions: "QRS 150, HR 110". Show that k = 1 flips with tiny moves (noisy), while a larger k is smoother. Then switch to the model: a single line, the same answer every time. Note the heavy overlap: two features are not enough, which motivates using all 12 leads later.</aside>
+</section>
+
+<!-- 12 DIVIDER -->
+<section class="divider">
+  <canvas class="trace-canvas divider-trace" style="top:520px;height:140px"></canvas>
+  <div class="sheet"><h2>What can go wrong</h2><br><p>Bad data, and bad models</p></div>
+</section>
+
+<!-- 13 CHALLENGES OVERVIEW -->
+<section>
+  <div class="sheet">
+    <h2>The main challenges</h2>
+    <div class="cols">
+      <div class="box trace">
+        <h3>Bad data</h3>
+        <ul>
+          <li><strong>Too little:</strong> rare diseases have few positive cases</li>
+          <li><strong>Not representative:</strong> trained on one population, used on another</li>
+          <li><strong>Poor quality:</strong> noisy tracings, wrong labels, missing values</li>
+          <li><strong>Irrelevant features:</strong> the model latches onto the wrong signal</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Bad model</h3>
+        <ul>
+          <li><strong>Overfitting:</strong> memorises the training data, fails on new patients</li>
+          <li><strong>Underfitting:</strong> too simple to capture the pattern</li>
+        </ul>
+        <p class="small" style="margin-top:14px">Géron's point: more and better data often beats a cleverer algorithm.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Ask for a clinical example of each. Classic irrelevant-feature story: a model that "detects" disease from the hospital's ECG machine type, because sicker patients were recorded on the ICU machine.</aside>
+</section>
+
+<!-- 14 SAMPLING BIAS -->
+<section>
+  <div class="sheet">
+    <h2>Not representative: the same model, a different population</h2>
+    <div class="cols">
+      <div>
+        <svg id="prevSvg" viewBox="0 0 470 270" width="100%" role="img" aria-label="Share of ECGs with LVEF at or below 45 percent by care setting"></svg>
+        <p class="small">Synthetic course data: share of ECGs with LVEF ≤ 45%.</p>
+      </div>
+      <div>
+        <p>Train on <strong>inpatients</strong>, where low EF is common, then use the model for <strong>outpatient screening</strong>, where it is rarer.</p>
+        <p>The model has learned a sicker world. Expect more false alarms and a lower positive predictive value, even if nothing in the code changed.</p>
+        <p class="small">Always ask of a paper: <strong>who was in the training data, and who will the model be used on?</strong></p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">This is sampling bias, Géron's "nonrepresentative training data". In cardiology it also covers sex, ethnicity, age and ECG machine vendor. EchoNext's authors stressed their diverse training population for this reason.</aside>
+</section>
+
+<!-- 15 OVERFITTING (interactive) -->
+<section>
+  <div class="sheet">
+    <h2>Overfitting: memorising instead of learning</h2>
+    <div class="cols wide-left">
+      <div>
+        <div class="ctl"><label for="degSlider">Model flexibility (polynomial degree): <b id="degVal">1</b></label><input type="range" id="degSlider" min="1" max="12" value="1"></div>
+        <svg id="ofSvg" class="fitchart" viewBox="0 0 640 400" role="img" aria-label="A curve fitted to 14 training patients, predicting LVEF from QRS duration"></svg>
+      </div>
+      <div>
+        <p>14 training patients (dark dots). We fit a curve predicting <strong>LVEF from QRS duration</strong>, then test it on 300 new patients (faint dots).</p>
+        <svg id="errSvg" viewBox="0 0 400 170" width="100%" role="img" aria-label="Average error on training and test patients"></svg>
+        <div class="readout" id="ofOut" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Drag the slider slowly. Training error always falls. Test error falls a little, then explodes: the curve threads every training dot and becomes nonsense between them. That gap between training and test error is the signature of overfitting. Clinical analogy: a student who memorised last year's exam answers.</aside>
+</section>
+
+<!-- 16 DIVIDER -->
+<section class="divider">
+  <canvas class="trace-canvas divider-trace" style="top:520px;height:140px"></canvas>
+  <div class="sheet"><h2>Testing and validating</h2><br><p>How we know a model works on patients it has never seen</p></div>
+</section>
+
+<!-- 17 TRAIN / VAL / TEST -->
+<section>
+  <div class="sheet">
+    <h2>Split the data before you start</h2>
+    <svg viewBox="0 0 1100 130" width="100%" role="img" aria-label="Data split: 70 percent training, 15 percent validation, 15 percent test">
+      <rect x="0" y="20" width="766" height="64" fill="#257de0"/>
+      <rect x="770" y="20" width="161" height="64" fill="#00b894"/>
+      <rect x="935" y="20" width="165" height="64" fill="#16233f"/>
+      <text x="20" y="60" fill="#fff" font-size="22" font-weight="600">Training 70%</text>
+      <text x="782" y="60" fill="#16233f" font-size="19" font-weight="600">Validation 15%</text>
+      <text x="950" y="60" fill="#fff" font-size="19" font-weight="600">Test 15%</text>
+    </svg>
+    <div class="cols three" style="margin-top:10px">
+      <div class="box neg"><h3>Training</h3><p class="small">The model learns from these. Like studying with the textbook.</p></div>
+      <div class="box" style="border-top-color:#00b894"><h3>Validation</h3><p class="small">Used to compare models and choose settings (hyperparameters). Like practice exams.</p></div>
+      <div class="box"><h3>Test</h3><p class="small">Locked away, used <strong>once</strong> at the very end. The real exam: it estimates performance on new patients.</p></div>
+    </div>
+    <p class="small" style="margin-top:14px">Peek at the test set while tuning and it stops being a fair exam. Cross-validation (Session 2) makes better use of small datasets.</p>
+  </div>
+  <aside class="notes">The error on new cases is the generalisation error, and the test set estimates it. Hyperparameter = a setting of the learning algorithm itself, like the k in nearest neighbours or the degree of the polynomial we just played with.</aside>
+</section>
+
+<!-- 18 LEAKAGE (interactive) -->
+<section>
+  <div class="sheet">
+    <h2>Split by patient, not by ECG</h2>
+    <div class="ctl" role="group" aria-label="Choose how to split">
+      <button id="splitEcg" aria-pressed="true">Split ECGs at random</button>
+      <button id="splitPat" aria-pressed="false">Split patients at random</button>
+      <button id="splitAgain">Shuffle again</button>
+    </div>
+    <div class="cols">
+      <div><h3>Training</h3><div id="trainBox" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
+      <div><h3>Test</h3><div id="testBox" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
+    </div>
+    <div class="readout" id="leakOut" aria-live="polite" style="margin-top:16px"></div>
+  </div>
+  <aside class="notes">Each tile is one ECG, labelled by patient. Many patients have several ECGs. Split by ECG and the same patient lands on both sides: the model can recognise the person rather than the disease, and the test score looks better than it will be in real life. This is called data leakage, and it is one of the most common errors in published medical ML. The course data is split by patient for exactly this reason.</aside>
+</section>
+
+<!-- 19 INTERNAL VS EXTERNAL -->
+<section>
+  <div class="sheet">
+    <h2>A second hospital is the real test</h2>
+    <div class="cols">
+      <div>
+        <svg id="extSvg" viewBox="0 0 470 280" width="100%" role="img" aria-label="EchoNext AUROC: 0.85 internal test, 0.78 to 0.80 external validation"></svg>
+      </div>
+      <div>
+        <p><strong>Internal test:</strong> held-out patients from the same hospitals as training.</p>
+        <p><strong>External validation:</strong> a different health system, with other machines, populations and habits.</p>
+        <p>A drop is normal. Géron calls the cause <em>data mismatch</em>. Papers without external validation deserve extra caution.</p>
+      </div>
+    </div>
+    <p class="small">EchoNext AUROC reported by Columbia's CRADLE group: internal 0.85, external 0.78–0.80 (shown as 0.79). An AUROC of 0.5 is a coin flip.</p>
+  </div>
+  <aside class="notes">AUROC: 0.5 = coin flip, 1.0 = perfect separation. A 0.06 drop across health systems is typical and still useful. Ask: what could differ between hospitals? Machines, filters, patient mix, how echo was reported.</aside>
+</section>
+
+<!-- 20 NO FREE LUNCH -->
+<section>
+  <div class="sheet plain">
+    <h2>There is no free lunch</h2>
+    <p class="lede">No model is best for every problem. A linear model, a random forest or a deep network can each win, depending on the data.</p>
+    <p>The only way to know is to try sensible candidates and compare them on validation data. That is the workflow of Session 2.</p>
+    <div class="flow" style="margin-top:28px">
+      <div class="node">question</div><div class="arr">→</div><div class="node">data</div><div class="arr">→</div>
+      <div class="node">several models</div><div class="arr">→</div><div class="node">validation</div><div class="arr">→</div><div class="node hot">one test</div>
+    </div>
+  </div>
+  <aside class="notes">Named after Wolpert's theorem (1996). Practical consequence for PhD work: always include a simple baseline model, such as logistic regression on standard ECG measurements, so the fancy model has to prove it adds something.</aside>
+</section>
+
+<!-- 21 CASE STUDY -->
+<section>
+  <div class="sheet">
+    <h2>Read EchoNext with today's vocabulary</h2>
+    <table class="data" style="font-size:.74em">
+      <tr><th style="text-align:left">Term</th><th style="text-align:left">In the EchoNext study</th></tr>
+      <tr><td>Task</td><td style="text-align:left;white-space:normal">Detect structural heart disease from a 12-lead ECG (classification, several labels at once)</td></tr>
+      <tr><td>Experience</td><td style="text-align:left;white-space:normal">≈1.2 million ECG–echo pairs, 8 hospitals; label = echo finding within a year of the ECG</td></tr>
+      <tr><td>Performance</td><td style="text-align:left;white-space:normal">AUROC; compared with cardiologists reading the same ECGs</td></tr>
+      <tr><td>Kind of learning</td><td style="text-align:left;white-space:normal">Supervised, batch, model-based (a deep neural network)</td></tr>
+      <tr><td>Representativeness</td><td style="text-align:left;white-space:normal">Diverse training population; external validation in other health systems</td></tr>
+      <tr><td>Open data</td><td style="text-align:left;white-space:normal">EchoNext-Mini: 100,000 ECGs released on PhysioNet, the model of our course data</td></tr>
+    </table>
+  </div>
+  <aside class="notes">Run this as a short discussion: students fill in each row before you reveal it (use the fragment-free version: just ask first). It shows that a Nature paper is made of exactly the ideas from this one session.</aside>
+</section>
+
+<!-- 22 CHECK YOURSELF -->
+<section>
+  <div class="sheet">
+    <h2>Check yourself</h2>
+    <p class="small">Discuss in pairs, then click to compare.</p>
+    <details><summary>Predicting LVEF in % from the ECG: classification or regression?</summary><p>Regression: the label is a number. Predicting LVEF ≤ 45% (yes/no) would be classification.</p></details>
+    <details><summary>Why can't we report the model's performance on its own training data?</summary><p>It may have memorised those patients (overfitting). Only unseen patients, the test set, show how it generalises.</p></details>
+    <details><summary>A patient has 4 ECGs: 3 end up in training, 1 in test. What's the problem?</summary><p>Data leakage: the model can recognise the patient, so the test score is too optimistic. Split by patient.</p></details>
+    <details><summary>A model trained in an ICU is used to screen GP patients. Which challenge is this?</summary><p>Nonrepresentative training data (sampling bias, data mismatch). Expect more false positives and a lower PPV.</p></details>
+    <details><summary>What is a hyperparameter? Give one example from today.</summary><p>A setting of the learning algorithm, chosen with validation data: k in nearest neighbours, or the polynomial degree.</p></details>
+  </div>
+  <aside class="notes">These mirror Géron's end-of-chapter exercises, translated to cardiology.</aside>
+</section>
+
+<!-- 23 NEXT -->
+<section>
+  <div class="sheet plain">
+    <h2>Before Session 2</h2>
+    <ul>
+      <li>Run the <a href="https://colab.research.google.com/github/morse591281980/ml-learn/blob/main/notebooks/01_ml_landscape.ipynb" target="_blank" rel="noopener">Session 1 notebook in Colab</a> and look at the cohort table yourself</li>
+      <li>Read <strong>Géron, Chapter 2</strong>: an end-to-end ML project. Focus on the ideas, skim the code</li>
+      <li>Write your own PhD project as <strong>task, experience, performance</strong>, in one sentence each</li>
+    </ul>
+    <p style="margin-top:26px" class="small">Next time we build a first complete model, from raw table to tested prediction.</p>
+  </div>
+</section>
+
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/notes/notes.js"></script>
+<script>
+const D = {"knn": [[114, 81, 0], [89, 59, 0], [91, 65, 0], [121, 60, 1], [109, 89, 1], [114, 81, 1], [85, 73, 0], [94, 53, 1], [118, 41, 0], [107, 79, 0], [123, 67, 1], [104, 79, 1], [87, 56, 0], [107, 96, 1], [108, 49, 0], [92, 68, 0], [119, 59, 0], [99, 94, 1], [118, 87, 1], [120, 70, 1], [112, 81, 0], [105, 74, 1], [76, 56, 0], [73, 45, 0], [103, 75, 0], [130, 71, 1], [64, 47, 0], [90, 63, 0], [93, 70, 0], [75, 65, 0], [93, 77, 1], [111, 68, 0], [112, 62, 1], [109, 119, 1], [99, 81, 0], [109, 80, 1], [81, 57, 0], [85, 55, 0], [104, 76, 0], [88, 62, 0], [120, 74, 1], [99, 73, 0], [100, 51, 0], [117, 71, 1], [76, 85, 0], [95, 56, 0], [126, 54, 0], [117, 51, 1], [101, 81, 1], [104, 96, 1], [109, 96, 0], [101, 76, 1], [114, 57, 0], [119, 62, 1], [113, 67, 0], [102, 85, 1], [131, 77, 1], [114, 45, 0], [110, 96, 0], [123, 62, 0], [94, 67, 0], [96, 46, 0], [99, 66, 0], [109, 73, 1], [109, 85, 1], [112, 79, 0], [108, 88, 0], [105, 54, 0], [75, 69, 0], [95, 55, 0], [96, 73, 0], [73, 82, 0], [85, 90, 0], [92, 65, 0], [60, 48, 0], [130, 46, 1], [81, 59, 0], [116, 50, 0], [95, 97, 0], [99, 68, 1], [66, 82, 0], [108, 70, 0], [115, 77, 0], [60, 67, 0], [117, 77, 0], [127, 66, 0], [74, 61, 0], [119, 52, 1], [122, 51, 0], [116, 57, 1], [82, 80, 0], [113, 71, 0], [60, 66, 0], [98, 67, 1], [90, 74, 0], [135, 88, 1], [116, 105, 1], [130, 63, 0], [109, 77, 0], [100, 78, 1], [102, 83, 0], [139, 85, 1], [95, 66, 0], [133, 68, 1], [98, 76, 0], [105, 68, 0], [82, 66, 0], [108, 63, 1], [102, 67, 1], [96, 83, 1], [95, 69, 0], [80, 68, 1], [103, 38, 0], [109, 74, 0], [76, 57, 0], [96, 65, 0], [93, 64, 0], [108, 82, 0], [100, 80, 0], [108, 70, 1], [106, 68, 1], [130, 50, 1], [84, 60, 1], [94, 72, 0], [74, 59, 0], [117, 75, 0], [85, 76, 0], [75, 107, 0], [125, 61, 0], [94, 71, 0], [110, 63, 0], [119, 73, 1], [119, 69, 0], [81, 58, 0], [94, 86, 0], [95, 72, 0], [77, 74, 0], [135, 97, 1], [91, 62, 0], [94, 76, 0], [97, 69, 0], [103, 54, 0], [130, 58, 0], [66, 72, 0], [92, 76, 0], [119, 58, 1], [99, 69, 1], [97, 82, 0], [97, 45, 0], [76, 92, 0], [83, 73, 0], [97, 79, 1], [107, 79, 0], [85, 53, 0], [101, 66, 1], [81, 77, 0], [103, 65, 0], [139, 69, 0], [76, 80, 0], [66, 54, 0], [90, 88, 1], [88, 58, 0], [107, 79, 0], [92, 38, 0], [81, 63, 0], [110, 96, 1], [106, 89, 0], [76, 64, 0], [90, 77, 0], [115, 49, 1], [98, 64, 0], [101, 81, 0], [72, 67, 0], [126, 62, 0], [69, 84, 0], [105, 73, 0], [101, 87, 0], [90, 59, 0], [88, 94, 0], [84, 61, 0], [103, 65, 1], [82, 57, 0], [91, 89, 0], [109, 74, 0], [104, 79, 1], [77, 66, 0], [83, 68, 0], [104, 77, 0], [102, 61, 0], [92, 66, 0], [124, 65, 0], [101, 78, 0], [107, 76, 0], [94, 64, 0], [116, 62, 0], [104, 50, 0], [96, 70, 1], [72, 79, 1], [87, 64, 0], [129, 46, 0], [60, 52, 0], [99, 76, 1], [92, 53, 1], [111, 59, 1], [68, 104, 0], [93, 108, 1], [71, 83, 0], [98, 50, 0], [76, 101, 0], [107, 44, 0], [147, 84, 1], [103, 55, 1], [93, 83, 0], [82, 98, 0], [97, 81, 0], [94, 69, 0], [103, 73, 0], [104, 82, 1], [113, 85, 1], [117, 66, 0], [110, 79, 1], [104, 77, 1], [71, 53, 0], [100, 67, 0], [96, 84, 1], [127, 56, 1], [118, 63, 1], [78, 94, 0], [100, 68, 0], [107, 78, 0], [71, 62, 0], [103, 82, 1], [90, 74, 0], [66, 77, 0], [98, 78, 0], [89, 70, 0], [113, 83, 1], [102, 79, 0], [91, 53, 0], [115, 44, 0], [105, 55, 0], [119, 62, 0], [110, 60, 1], [106, 68, 0], [96, 67, 1], [98, 81, 0], [78, 57, 0], [78, 70, 1], [93, 86, 1], [110, 68, 0], [92, 101, 0], [84, 62, 0], [102, 99, 1], [89, 50, 0], [120, 58, 1], [112, 83, 1], [99, 57, 0], [73, 61, 0], [109, 72, 1], [131, 64, 0]], "lr": {"coef": [0.6933441552839329, 0.40762477949356046], "b": -1.0041319533274626, "mu": [97.36517448008459, 70.8410292562566], "sd": [17.537375958853396, 14.52325164781379]}, "of_train": [[114, 43], [108, 44], [88, 50], [113, 44], [79, 62], [111, 49], [93, 52], [105, 57], [88, 51], [106, 59], [103, 37], [85, 34], [83, 61], [81, 63]], "of_test": [[90, 40], [92, 57], [112, 63], [106, 61], [136, 56], [74, 59], [115, 58], [123, 39], [102, 41], [108, 61], [90, 65], [92, 68], [100, 55], [77, 44], [92, 63], [122, 49], [88, 65], [78, 51], [102, 65], [142, 33], [89, 54], [106, 55], [82, 52], [82, 59], [115, 65], [67, 53], [118, 52], [100, 51], [89, 66], [90, 44], [113, 43], [90, 37], [105, 58], [88, 59], [99, 62], [126, 44], [87, 63], [84, 60], [113, 51], [94, 59], [106, 41], [86, 37], [122, 56], [92, 55], [69, 53], [81, 45], [61, 63], [89, 53], [60, 66], [64, 51], [106, 27], [64, 62], [81, 56], [128, 27], [126, 53], [79, 62], [81, 58], [86, 49], [144, 27], [111, 58], [124, 51], [123, 41], [74, 43], [67, 63], [97, 64], [99, 19], [134, 49], [97, 61], [93, 63], [119, 54], [114, 23], [106, 62], [111, 40], [106, 48], [116, 46], [99, 51], [73, 52], [96, 63], [72, 39], [85, 50], [87, 61], [74, 63], [69, 67], [106, 38], [63, 60], [108, 38], [83, 55], [99, 63], [76, 42], [88, 58], [103, 64], [106, 51], [126, 47], [105, 47], [83, 48], [121, 53], [85, 53], [83, 62], [112, 67], [121, 43], [97, 52], [124, 54], [101, 56], [98, 49], [106, 47], [91, 64], [68, 66], [111, 42], [98, 57], [98, 65], [93, 51], [123, 44], [135, 25], [101, 68], [105, 57], [94, 59], [80, 68], [101, 47], [85, 54], [69, 53], [129, 47], [72, 64], [100, 55], [91, 63], [89, 49], [100, 34], [115, 43], [101, 51], [80, 65], [114, 69], [99, 32], [105, 40], [103, 61], [61, 58], [76, 63], [71, 54], [105, 49], [103, 61], [106, 39], [81, 71], [88, 69], [99, 65], [120, 59], [119, 53], [106, 32], [99, 47], [111, 54], [86, 71], [90, 56], [110, 33], [113, 43], [79, 67], [106, 45], [94, 54], [108, 34], [100, 35], [106, 48], [94, 37], [126, 44], [118, 46], [123, 35], [100, 62], [80, 58], [99, 63], [90, 48], [73, 58], [102, 54], [108, 71], [106, 37], [102, 58], [132, 39], [109, 43], [91, 50], [88, 67], [97, 60], [102, 40], [100, 39], [91, 59], [105, 48], [64, 57], [92, 58], [85, 50], [89, 57], [89, 62], [98, 36], [126, 27], [88, 62], [90, 64], [91, 62], [101, 46], [105, 53], [109, 49], [102, 43], [118, 48], [100, 53], [91, 62], [93, 51], [100, 45], [95, 60], [92, 61], [103, 54], [77, 63], [125, 55], [106, 48], [98, 56], [88, 34], [117, 38], [104, 50], [84, 53], [66, 69], [103, 59], [80, 44], [92, 43], [119, 39], [83, 64], [91, 56], [88, 38], [114, 57], [104, 50], [106, 57], [104, 59], [86, 63], [113, 67], [99, 60], [115, 27], [72, 62], [91, 48], [110, 42], [94, 37], [78, 55], [96, 53], [117, 54], [82, 42], [94, 65], [118, 19], [89, 64], [89, 52], [97, 64], [113, 35], [90, 35], [97, 41], [114, 32], [166, 47], [126, 64], [97, 64], [80, 60], [100, 44], [105, 48], [96, 45], [104, 62], [95, 50], [68, 45], [104, 63], [86, 59], [95, 46], [126, 38], [123, 61], [103, 39], [101, 47], [129, 21], [88, 59], [79, 55], [81, 56], [93, 34], [93, 62], [99, 55], [81, 62], [83, 41], [97, 62], [65, 58], [101, 50], [75, 53], [102, 42], [76, 46], [81, 62], [98, 59], [93, 39], [94, 49], [100, 63], [102, 48], [122, 30], [72, 48], [88, 61], [60, 63], [72, 68], [72, 61], [127, 69], [60, 52], [72, 66], [105, 57], [127, 39], [104, 41], [104, 51], [99, 60], [102, 29], [97, 64], [60, 64], [90, 58], [95, 53], [92, 66]], "rows": [[100866, 513, 63.0, 0, 62.0, null, 121.0, 439.0, 58.0, 0], [101801, 1043, 72.0, 1, 84.0, 210.0, 113.0, 455.0, 40.0, 1], [100129, 76, 72.0, 1, 51.0, 180.0, 102.0, 487.0, 54.0, 0], [105589, 3238, 73.0, 0, 70.0, 164.0, 96.0, 441.0, 52.0, 0], [103182, 1862, 44.0, 0, 89.0, 145.0, 102.0, 475.0, 30.0, 1], [100661, 385, 38.0, 0, 57.0, 157.0, 116.0, 417.0, 48.0, 0]], "prev": 0.291, "n": 6893, "npat": 4000};
+const NS = "http://www.w3.org/2000/svg";
+const C = {neg:"#257de0", pos:"#f47230", s3:"#00b894", ink:"#16233f", ink2:"#55607a", trace:"#c4122f", grid:"#e6e9f0"};
+function el(tag, attrs={}, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function scale(d0,d1,r0,r1){ return v => r0 + (v-d0)/(d1-d0)*(r1-r0); }
+function axes(svg, x, y, xt, yt, w, h, m, xlab, ylab){
+  const g = el("g",{class:"axis"},svg);
+  yt.forEach(t=>{ el("line",{x1:m.l,x2:w-m.r,y1:y(t),y2:y(t),class:"gridline"},g); const tx=el("text",{x:m.l-8,y:y(t)+4,"text-anchor":"end"},g); tx.textContent=t; });
+  xt.forEach(t=>{ const tx=el("text",{x:x(t),y:h-m.b+20,"text-anchor":"middle"},g); tx.textContent=t; });
+  el("line",{x1:m.l,x2:w-m.r,y1:h-m.b,y2:h-m.b},g);
+  if(xlab){ const t=el("text",{x:(m.l+w-m.r)/2,y:h-4,"text-anchor":"middle"},g); t.textContent=xlab; }
+  if(ylab){ const t=el("text",{x:14,y:(m.t+h-m.b)/2,"text-anchor":"middle",transform:`rotate(-90 14 ${(m.t+h-m.b)/2})`},g); t.textContent=ylab; }
+}
+function mark(parent, cx, cy, pos, r=5, extra={}){
+  if(pos){ return el("path",Object.assign({d:`M${cx} ${cy-r-1} L${cx+r+1} ${cy+r} L${cx-r-1} ${cy+r} Z`,fill:C.pos,stroke:"#fff","stroke-width":1.5},extra),parent); }
+  return el("circle",Object.assign({cx,cy,r,fill:C.neg,stroke:"#fff","stroke-width":1.5},extra),parent);
+}
+
+/* ---------- ECG trace generator (shared) ---------- */
+function ecgY(t){ // t in seconds within a beat-repeating signal, returns mV-ish
+  const rr=0.85, ph=((t%rr)+rr)%rr; const g=(mu,s,a)=>a*Math.exp(-0.5*((ph-mu)/s)**2);
+  return g(0.16,0.025,0.15)+g(0.29,0.008,-0.12)+g(0.31,0.011,1.15)+g(0.335,0.010,-0.28)+g(0.56,0.045,0.3);
+}
+function startTrace(canvas, speed=0.5){
+  const ctx=canvas.getContext("2d"); let t0=null;
+  function frame(ts){
+    if(!canvas.isConnected) return;
+    const w=canvas.clientWidth, h=canvas.clientHeight, dpr=window.devicePixelRatio||1;
+    if(canvas.width!==w*dpr){ canvas.width=w*dpr; canvas.height=h*dpr; }
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+    if(t0===null) t0=ts; const head=((ts-t0)/1000*speed*w/3)%(w+80);
+    ctx.lineWidth=2.4; ctx.lineJoin="round"; ctx.strokeStyle=C.trace;
+    ctx.beginPath();
+    for(let x=0;x<=Math.min(head,w);x+=1.5){ const y=h*0.62 - ecgY(x/(w/3)*0.85*1.1)*h*0.42; x===0?ctx.moveTo(x,y):ctx.lineTo(x,y); }
+    ctx.stroke();
+    if(head<w){ const y=h*0.62 - ecgY(head/(w/3)*0.85*1.1)*h*0.42; ctx.fillStyle=C.trace; ctx.beginPath(); ctx.arc(head,y,4.5,0,7); ctx.fill(); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(!reduceMotion){ startTrace(document.getElementById("titleTrace"),0.45); document.querySelectorAll(".divider-trace").forEach(c=>startTrace(c,0.55)); }
+
+/* ---------- anatomy table ---------- */
+(function(){
+  const t=document.getElementById("anatomy");
+  const head=["ECG","patient","age","sex","heart rate","PR","QRS","QTc","LVEF %","LVEF ≤ 45%"];
+  const units=["","","yrs","","bpm","ms","ms","ms","",""];
+  let h="<tr>"+head.map((x,i)=>`<th class="${i<2?'id':i<8?'feat':'lab'}">${x}${units[i]?`<br><span style="font-weight:400">${units[i]}</span>`:""}</th>`).join("")+"</tr>";
+  D.rows.forEach(r=>{ h+="<tr>"+r.map((v,i)=>{ let s = v===null?"–":v; if(i===3) s = v===1?"M":"F"; if(i===9) s = v===1?'<span class="tag pos">yes</span>':'<span class="tag neg">no</span>'; if(typeof s==="number") s=Math.round(s); return `<td class="${i<2?'id':i<8?'feat':'lab'}">${s}</td>`; }).join("")+"</tr>"; });
+  t.innerHTML=h;
+})();
+
+/* ---------- classification / regression mini charts ---------- */
+(function(){
+  const pts=D.of_test.slice(0,220), lab=D.knn.slice(0,220);
+  // classification strip: QRS by group
+  const s=document.getElementById("clsSvg"), w=460,h=210,m={l:60,r:14,t:10,b:42};
+  const x=scale(60,170,m.l,w-m.r);
+  axes(s,x,null,[60,90,120,150],[],w,h,m,"QRS duration (ms)",null);
+  [[0,"LVEF > 45%",55],[1,"LVEF ≤ 45%",120]].forEach(([g,name,yy])=>{
+    const t=el("text",{x:m.l-8,y:yy+4,"text-anchor":"end","font-size":12,fill:C.ink2},s); t.textContent=g?"≤ 45%":"> 45%";
+    lab.filter(p=>p[2]===g).forEach((p,i)=>mark(s,x(p[0]),yy+((i*37)%31-15),g,4));
+  });
+  // regression scatter: LVEF vs QRS
+  const r=document.getElementById("regSvg"), mr={l:48,r:14,t:10,b:42};
+  const xr=scale(60,170,mr.l,w-mr.r), yr=scale(10,80,h-mr.b,mr.t);
+  axes(r,xr,yr,[60,90,120,150],[20,40,60,80],w,h,mr,"QRS duration (ms)","LVEF %");
+  pts.forEach(p=>el("circle",{cx:xr(p[0]),cy:yr(p[1]),r:3.2,fill:C.ink,"fill-opacity":.45},r));
+})();
+
+/* ---------- clusters + self-supervised trace ---------- */
+(function(){
+  const g=document.getElementById("clusters"); let seed=4; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const gauss=()=>{let u=0,v=0;while(!u)u=rnd();v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+  [[100,70,C.neg],[290,60,C.s3],[200,150,C.pos]].forEach(([cx,cy,col])=>{ for(let i=0;i<26;i++) el("circle",{cx:cx+gauss()*24,cy:cy+gauss()*16,r:4,fill:col,stroke:"#fff","stroke-width":1},g); });
+  const p=document.getElementById("ssTrace"); let d="";
+  for(let x=0;x<=420;x+=2){ const y=100-ecgY(x/140*0.85)*70; d+=(x?"L":"M")+x+" "+y.toFixed(1); }
+  p.setAttribute("d",d);
+})();
+
+/* ---------- instance-based vs model-based ---------- */
+(function(){
+  const s=document.getElementById("knnSvg"), w=640,h=420,m={l:58,r:16,t:12,b:46};
+  const x=scale(60,170,m.l,w-m.r), y=scale(40,145,h-m.b,m.t), xi=v=>60+(v-m.l)/(w-m.r-m.l)*110, yi=v=>40+(h-m.b-v)/(h-m.b-m.t)*105;
+  axes(s,x,y,[60,80,100,120,140,160],[40,60,80,100,120,140],w,h,m,"QRS duration (ms)","Heart rate (bpm)");
+  const L=D.lr; const sd=L.sd, mu=L.mu;
+  const prob=(q,hr)=>1/(1+Math.exp(-(L.b+L.coef[0]*(q-mu[0])/sd[0]+L.coef[1]*(hr-mu[1])/sd[1])));
+  // decision line p=0.5: b + c0*(q-mu0)/sd0 + c1*(hr-mu1)/sd1 = 0
+  const hrAt=q=>mu[1]-sd[1]/L.coef[1]*(L.b+L.coef[0]*(q-mu[0])/sd[0]);
+  const kc=el("clipPath",{id:"knnClip"},s); el("rect",{x:m.l,y:m.t,width:w-m.l-m.r,height:h-m.t-m.b},kc);
+  const lrLayer=el("g",{opacity:0,"clip-path":"url(#knnClip)"},s);
+  el("line",{x1:x(60),y1:y(hrAt(60)),x2:x(170),y2:y(hrAt(170)),stroke:C.ink,"stroke-width":2.5,"stroke-dasharray":"8 5"},lrLayer);
+  const lt=el("text",{x:x(64),y:y(hrAt(64))-10,"font-size":13,fill:C.ink},lrLayer); lt.textContent="learned boundary: 50% risk";
+  const ptsG=el("g",{},s);
+  D.knn.forEach(p=>mark(ptsG,x(p[0]),y(p[1]),p[2],4.5));
+  const linkG=el("g",{},s), newG=el("g",{},s);
+  const hit=el("rect",{x:m.l,y:m.t,width:w-m.l-m.r,height:h-m.t-m.b,fill:"transparent",style:"cursor:crosshair"},s);
+  let mode="knn", cur=null; const out=document.getElementById("knnOut"), kS=document.getElementById("kSlider"), kV=document.getElementById("kVal");
+  function render(){
+    linkG.innerHTML=""; newG.innerHTML="";
+    lrLayer.setAttribute("opacity", mode==="lr"?1:0);
+    document.getElementById("kRow").style.visibility = mode==="knn"?"visible":"hidden";
+    if(!cur){ out.innerHTML="No patient yet. Click the chart."; return; }
+    const [q,hr]=cur, k=+kS.value;
+    if(mode==="knn"){
+      const ds=D.knn.map(p=>[Math.hypot((p[0]-q)/sd[0],(p[1]-hr)/sd[1]),p]).sort((a,b)=>a[0]-b[0]).slice(0,k);
+      ds.forEach(([_,p])=>el("line",{x1:x(q),y1:y(hr),x2:x(p[0]),y2:y(p[1]),stroke:p[2]?C.pos:C.neg,"stroke-width":1.6,"stroke-opacity":.8},linkG));
+      const nPos=ds.filter(d=>d[1][2]===1).length;
+      out.innerHTML=`New patient: QRS <b>${Math.round(q)} ms</b>, HR <b>${Math.round(hr)} bpm</b><br>Of the <b>${k}</b> most similar patients, <b>${nPos}</b> had LVEF ≤ 45%.<br>Prediction: <b>${nPos/k>=0.5?"low EF":"not low EF"}</b> (${Math.round(100*nPos/k)}% of neighbours)`;
+    } else {
+      const p=prob(q,hr);
+      out.innerHTML=`New patient: QRS <b>${Math.round(q)} ms</b>, HR <b>${Math.round(hr)} bpm</b><br>The learned line gives a risk of <b>${Math.round(p*100)}%</b> for LVEF ≤ 45%.<br>Prediction: <b>${p>=0.5?"low EF":"not low EF"}</b> (above and right of the line = low EF)`;
+    }
+    el("circle",{cx:x(q),cy:y(hr),r:10,fill:"#fff",stroke:C.trace,"stroke-width":3},newG);
+    el("circle",{cx:x(q),cy:y(hr),r:3,fill:C.trace},newG);
+  }
+  hit.addEventListener("click",e=>{ const pt=s.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const loc=pt.matrixTransform(s.getScreenCTM().inverse()); cur=[xi(loc.x),yi(loc.y)]; render(); });
+  kS.addEventListener("input",()=>{ kV.textContent=kS.value; render(); });
+  const bK=document.getElementById("modeKnn"), bL=document.getElementById("modeLr");
+  bK.onclick=()=>{mode="knn";bK.setAttribute("aria-pressed","true");bL.setAttribute("aria-pressed","false");render();};
+  bL.onclick=()=>{mode="lr";bL.setAttribute("aria-pressed","true");bK.setAttribute("aria-pressed","false");render();};
+  cur=[150,115]; render();
+})();
+
+/* ---------- prevalence by setting ---------- */
+(function(){
+  const s=document.getElementById("prevSvg"), data=[["Inpatients",0.376],["Emergency dept.",0.299],["Outpatients",0.242]];
+  const w=470,m={l:150,r:60,t:16}; const x=scale(0,0.45,m.l,w-m.r);
+  data.forEach(([name,v],i)=>{ const yy=m.t+i*78;
+    const t=el("text",{x:m.l-12,y:yy+34,"text-anchor":"end","font-size":16,fill:C.ink},s); t.textContent=name;
+    el("rect",{x:m.l,y:yy+12,width:x(v)-m.l,height:36,rx:4,fill:i===0?C.ink:C.neg},s);
+    const vt=el("text",{x:x(v)+8,y:yy+36,"font-size":16,fill:C.ink,"font-weight":600},s); vt.textContent=Math.round(v*100)+"%";
+  });
+  const a=el("text",{x:m.l,y:258,"font-size":13,fill:C.ink2},s); a.textContent="train here (dark) … deploy here (blue)";
+})();
+
+/* ---------- overfitting ---------- */
+(function(){
+  const s=document.getElementById("ofSvg"), w=640,h=400,m={l:56,r:16,t:12,b:46};
+  const x=scale(60,170,m.l,w-m.r), y=scale(0,90,h-m.b,m.t);
+  axes(s,x,y,[60,80,100,120,140,160],[0,20,40,60,80],w,h,m,"QRS duration (ms)","LVEF %");
+  const clip=el("clipPath",{id:"ofClip"},s); el("rect",{x:m.l,y:m.t,width:w-m.l-m.r,height:h-m.t-m.b},clip);
+  D.of_test.forEach(p=>el("circle",{cx:x(p[0]),cy:y(p[1]),r:3,fill:C.neg,"fill-opacity":.22},s));
+  const curve=el("path",{fill:"none",stroke:C.trace,"stroke-width":3,"clip-path":"url(#ofClip)"},s);
+  D.of_train.forEach(p=>el("circle",{cx:x(p[0]),cy:y(p[1]),r:6,fill:C.ink,stroke:"#fff","stroke-width":2},s));
+  const sx=v=>(v-115)/55; // scale QRS to about [-1,1]
+  function fit(deg){
+    const n=deg+1, A=[...Array(n)].map(()=>Array(n).fill(0)), b=Array(n).fill(0);
+    D.of_train.forEach(([q,e])=>{ const xs=[...Array(n)].map((_,i)=>sx(q)**i); for(let i=0;i<n;i++){ b[i]+=xs[i]*e; for(let j=0;j<n;j++) A[i][j]+=xs[i]*xs[j]; } });
+    for(let i=0;i<n;i++) A[i][i]+=1e-9;
+    for(let c=0;c<n;c++){ let p=c; for(let r=c+1;r<n;r++) if(Math.abs(A[r][c])>Math.abs(A[p][c])) p=r; [A[c],A[p]]=[A[p],A[c]]; [b[c],b[p]]=[b[p],b[c]];
+      for(let r=0;r<n;r++){ if(r===c) continue; const f=A[r][c]/A[c][c]; for(let k=c;k<n;k++) A[r][k]-=f*A[c][k]; b[r]-=f*b[c]; } }
+    const w_=b.map((v,i)=>v/A[i][i]); return q=>w_.reduce((acc,wi,i)=>acc+wi*sx(q)**i,0);
+  }
+  const rmse=(f,pts)=>Math.sqrt(pts.reduce((a,[q,e])=>a+Math.min((f(q)-e)**2,1e4),0)/pts.length);
+  const es=document.getElementById("errSvg"), out=document.getElementById("ofOut");
+  function render(deg){
+    const f=fit(deg); let d=""; for(let q=60;q<=170;q+=0.5){ d+=(q===60?"M":"L")+x(q).toFixed(1)+" "+y(Math.max(-60,Math.min(150,f(q)))).toFixed(1); }
+    curve.setAttribute("d",d);
+    const tr=rmse(f,D.of_train), te=rmse(f,D.of_test);
+    es.innerHTML=""; const ex=scale(0,40,110,380);
+    [["Training error",tr,C.ink],["Test error",te,C.trace]].forEach(([n,v,col],i)=>{
+      const yy=18+i*62; const t=el("text",{x:100,y:yy+24,"text-anchor":"end","font-size":15,fill:C.ink},es); t.textContent=n;
+      el("rect",{x:110,y:yy+4,width:Math.max(2,ex(Math.min(v,40))-110),height:30,rx:4,fill:col},es);
+      const vt=el("text",{x:Math.min(ex(Math.min(v,40))+8,330),y:yy+25,"font-size":15,"font-weight":600,fill:v>40?"#fff":C.ink},es); vt.textContent=(v>40?"> 40":v.toFixed(1))+" %";
+    });
+    const cap=el("text",{x:110,y:160,"font-size":12,fill:C.ink2},es); cap.textContent="average miss in LVEF percentage points (RMSE)";
+    let verdict = deg<=2 ? "Simple and stable. Training and test errors are close: it generalises, though it can't capture much."
+                : deg<=4 ? "A little more flexible. Test error barely moves: there isn't more pattern to find in QRS alone."
+                : "Overfitting: the curve chases individual training patients. Training error keeps falling while test error climbs.";
+    out.innerHTML=`<b>Degree ${deg}.</b> ${verdict}`;
+    document.getElementById("degVal").textContent=deg;
+  }
+  const sl=document.getElementById("degSlider"); sl.addEventListener("input",()=>render(+sl.value)); render(1);
+})();
+
+/* ---------- leakage ---------- */
+(function(){
+  let seed=11; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const counts=[1,3,2,1,4,1,2,3,1,1,2,4,1,2,1,3,2,1,1,2];
+  const ecgs=[]; counts.forEach((c,i)=>{ for(let j=0;j<c;j++) ecgs.push({p:i+1}); });
+  let byPatient=false;
+  function tile(e,leak){ const d=document.createElement("div"); d.textContent="P"+e.p;
+    d.style.cssText=`font-size:15px;font-weight:600;width:52px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:3px;${leak?"background:#f47230;color:#16233f":"background:#e9ecf2;color:#16233f"}`; return d; }
+  function render(){
+    let train=[],test=[];
+    if(byPatient){ const testPat=new Set(); counts.forEach((_,i)=>{ if(rnd()<0.3) testPat.add(i+1); }); ecgs.forEach(e=>(testPat.has(e.p)?test:train).push(e)); }
+    else { ecgs.forEach(e=>(rnd()<0.3?test:train).push(e)); }
+    const trP=new Set(train.map(e=>e.p)), teP=new Set(test.map(e=>e.p)); const both=[...teP].filter(p=>trP.has(p));
+    const T=document.getElementById("trainBox"), S=document.getElementById("testBox"); T.innerHTML=""; S.innerHTML="";
+    train.sort((a,b)=>a.p-b.p).forEach(e=>T.appendChild(tile(e,both.includes(e.p))));
+    test.sort((a,b)=>a.p-b.p).forEach(e=>S.appendChild(tile(e,both.includes(e.p))));
+    document.getElementById("leakOut").innerHTML = both.length
+      ? `<b>${both.length} of ${teP.size}</b> test patients also appear in training (orange). The model can recognise them, so the test score will be too optimistic.`
+      : `<b>No patient</b> appears on both sides. The test set contains only people the model has never seen.`;
+  }
+  const bE=document.getElementById("splitEcg"), bP=document.getElementById("splitPat");
+  bE.onclick=()=>{byPatient=false;bE.setAttribute("aria-pressed","true");bP.setAttribute("aria-pressed","false");render();};
+  bP.onclick=()=>{byPatient=true;bP.setAttribute("aria-pressed","true");bE.setAttribute("aria-pressed","false");render();};
+  document.getElementById("splitAgain").onclick=render;
+  render();
+})();
+
+/* ---------- internal vs external ---------- */
+(function(){
+  const s=document.getElementById("extSvg"), w=470,h=280,m={l:56,r:16,t:14,b:44};
+  const y=scale(0.5,0.9,h-m.b,m.t);
+  axes(s,v=>v,y,[],[0.5,0.6,0.7,0.8,0.9],w,h,m,null,"AUROC");
+  const bars=[["Internal test",0.85,C.ink],["External",0.79,C.neg]];
+  bars.forEach(([n,v,col],i)=>{ const bx=m.l+50+i*180;
+    el("rect",{x:bx,y:y(v),width:110,height:y(0.5)-y(v),fill:col,rx:4},s);
+    const t=el("text",{x:bx+55,y:y(v)-10,"text-anchor":"middle","font-size":18,"font-weight":600,fill:C.ink},s); t.textContent=v.toFixed(2);
+    const l=el("text",{x:bx+55,y:h-m.b+22,"text-anchor":"middle","font-size":15,fill:C.ink},s); l.textContent=n; });
+})();
+
+Reveal.initialize({hash:true, width:1280, height:720, margin:0, center:false, transition:"fade", transitionSpeed:"fast", controls:true, progress:true, slideNumber:"c/t", plugins:[RevealNotes]});
+</script>
+</body>
+</html>

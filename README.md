@@ -22,7 +22,7 @@ A 10-hour, hands-on introduction to machine learning for medical specialists doi
 | 07 | Convolutional neural networks | Ch. 14 (+15) | 75 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/morse591281980/ml-learn/blob/main/notebooks/07_cnns.ipynb) |
 | 08 | ML in practice and in research | Ch. 2, 19 + extras | 60 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/morse591281980/ml-learn/blob/main/notebooks/08_ml_in_practice.ipynb) |
 
-Slides for each session are in [`slides/`](slides/). Full plan: [`docs/COURSE_PLAN.md`](docs/COURSE_PLAN.md).
+Interactive slides for each session are in [`slides/`](slides/): open them in any browser. Full plan: [`docs/COURSE_PLAN.md`](docs/COURSE_PLAN.md).
 
 ## 🚀 Students: start here
 1. Read the **[Student quickstart](docs/STUDENT_QUICKSTART.md)** (5 minutes).
@@ -56,7 +56,7 @@ Slides for each session are in [`slides/`](slides/). Full plan: [`docs/COURSE_PL
 ## 📁 Repository layout
 ```
 notebooks/   fully worked student notebooks
-slides/      PowerPoint deck per session          docs/       guides for students & instructors
+slides/      interactive HTML deck per session          docs/       guides for students & instructors
 cardioml/    helper package (data, plots, checks) tools/      scripts to (re)build notebooks
 data/        download instructions only - real patient data is NEVER committed
 ```

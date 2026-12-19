@@ -19,7 +19,7 @@
 
 **Left out on purpose:** SVM details (Ch. 5), TensorFlow internals (Ch. 12–13), NLP/transformers (Ch. 16), generative models (Ch. 17), reinforcement learning (Ch. 18).
 
-**Materials per session:** PowerPoint deck (visual-first) · fully worked Colab notebook (run and read, nothing to fill in) · one-page cheat sheet · reading (book chapter + optional cardiology paper).
+**Materials per session:** interactive HTML slide deck (visual-first) · fully worked Colab notebook (run and read, nothing to fill in) · one-page cheat sheet · reading (book chapter + optional cardiology paper).
 
 ## Build status
 | Item | Status |
@@ -27,4 +27,5 @@
 | Repository, helper package, synthetic data, CI, docs | ✅ done |
 | Session 00 notebook (fully worked) | ✅ complete |
 | Sessions 01–08 notebooks | 🟡 structure + working warm-up demo; full content in build phase |
-| Slides, cheat sheets | ⏳ build phase, session by session |
+| Session 01 slides (interactive HTML) | ✅ done |
+| Slides 02–08, cheat sheets | ⏳ build phase, session by session |
