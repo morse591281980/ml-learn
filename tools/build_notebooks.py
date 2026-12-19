@@ -115,21 +115,33 @@ qt_ms = 380                  # QT interval in milliseconds
 print("RR =", rr_interval_s, "s and QT =", qt_ms, "ms")'''),
         md("""
 ### ✏️ Exercise 1.1
-Compute the heart rate (beats per minute) from `rr_interval_s` and store it in `heart_rate`."""),
+Compute the heart rate in beats per minute from the RR interval.
+
+**Formula:** heart rate = 60 ÷ RR interval in seconds. One beat every 0.8 s gives 60 / 0.8 = 75 bpm.
+
+**In Python:** division is `/`, and you can use the variable `rr_interval_s` from the cell above instead of typing 0.8.
+Replace the `...` below with your formula, then press **Shift + Enter**."""),
         ex('''heart_rate = ...   # replace ... with your formula
 check("s00_heart_rate", heart_rate)''',
            '''heart_rate = 60 / rr_interval_s
 check("s00_heart_rate", heart_rate)'''),
         md("""
 ## 2. Functions: reusable formulas
-A **function** takes inputs, does something, and returns a result. Here is the structure:
-```python
-def name(input1, input2):
-    result = ...
-    return result
-```
+A **function** takes inputs, does something, and returns a result. Here is a worked example that computes BMI:"""),
+        code('''def bmi(weight_kg, height_m):
+    return weight_kg / height_m ** 2      # ** means "to the power of"
+
+print(bmi(80, 1.80))                      # use the function'''),
+        md("""
+Note the pattern: `def`, the function name, the inputs in brackets, a colon, then an **indented** line starting with `return`.
+
 ### ✏️ Exercise 2.1
-Write `qtc_bazett(qt_ms, rr_s)` that returns the Bazett-corrected QT: $QTc = \\dfrac{QT}{\\sqrt{RR}}$."""),
+Write a function `qtc_bazett(qt_ms, rr_s)` that returns the Bazett-corrected QT.
+
+**Formula:** QTc = QT ÷ √RR
+
+**In Python:** the square root is `math.sqrt(...)`. So the line you need starts with `return qt_ms / ...`
+Replace the `...` inside the function with your `return` line."""),
         ex('''import math
 
 def qtc_bazett(qt_ms, rr_s):
@@ -144,8 +156,26 @@ def qtc_bazett(qt_ms, rr_s):
 check("s00_qtc_bazett", qtc_bazett)'''),
         md("""
 ## 3. Decisions with `if`
+`if` lets the code choose. Worked example: classify a temperature."""),
+        code('''def classify_temp(temp_c):
+    if temp_c >= 38:
+        return "fever"
+    elif temp_c < 35:          # elif = "else if"
+        return "hypothermia"
+    else:
+        return "normal"
+
+print(classify_temp(39.2), classify_temp(34.0), classify_temp(36.8))'''),
+        md("""
+Each condition ends with a colon, and what happens next is **indented**.
+
 ### ✏️ Exercise 3.1
-Write `classify_rate(hr)` that returns `"tachycardia"` if hr > 100, `"bradycardia"` if hr < 60, otherwise `"normal"`."""),
+Write `classify_rate(hr)` that returns:
+* `"tachycardia"` if hr is above 100,
+* `"bradycardia"` if hr is below 60,
+* `"normal"` otherwise.
+
+Copy the structure of `classify_temp` above and change the numbers and words."""),
         ex('''def classify_rate(hr):
     ...
 
@@ -165,7 +195,8 @@ A **list** holds several values. **NumPy** turns lists into *arrays*: fast, and 
         code('''qrs_list = [88, 96, 104, 120, 112]
 qrs = np.array(qrs_list)
 print("max:", qrs.max(), "| min:", qrs.min(), "| wide QRS (>110 ms)?", qrs > 110)'''),
-        md("### ✏️ Exercise 4.1\nCompute the mean QRS duration and store it in `mean_qrs`."),
+        md("### ✏️ Exercise 4.1\nCompute the mean (average) QRS duration of the array `qrs` and store it in `mean_qrs`.\n\n"
+           "**In Python:** arrays have a built-in `.mean()`, just like the `.max()` and `.min()` used above."),
         ex('''mean_qrs = ...
 check("s00_mean_qrs", mean_qrs)''', '''mean_qrs = qrs.mean()
 check("s00_mean_qrs", mean_qrs)'''),
@@ -185,11 +216,15 @@ A **DataFrame** is a spreadsheet in Python: one row per ECG, one column per vari
         code('''# How common is each echo finding? (mean of a 0/1 column = proportion)
 cohort[cardioml.LABELS].mean().sort_values().plot.barh(color="#2a6fdb", figsize=(7, 3), title="Prevalence of echo findings")
 plt.xlabel("proportion of ECGs");'''),
-        md("### ✏️ Exercise 6.1\nHow many ECGs have LVEF ≤ 45%? Store the number in `n_low_ef`."),
+        md("### ✏️ Exercise 6.1\nHow many ECGs have LVEF ≤ 45%? Store the number in `n_low_ef`.\n\n"
+           "**In Python:** the column `cohort[\"lvef_lte_45_flag\"]` holds 1 for LVEF ≤ 45% and 0 otherwise, "
+           "so adding up the column counts the patients. Use `.sum()`."),
         ex('''n_low_ef = ...
 check("s00_n_low_ef", n_low_ef)''', '''n_low_ef = cohort["lvef_lte_45_flag"].sum()
 check("s00_n_low_ef", n_low_ef)'''),
-        md("### ✏️ Exercise 6.2\nCompute the mean age for each sex (0 = female, 1 = male) with `groupby`."),
+        md("### ✏️ Exercise 6.2\nCompute the mean age for each sex (0 = female, 1 = male) and store it in `mean_age_by_sex`.\n\n"
+           "**In Python:** `groupby` splits the table into groups and then summarises each one. The pattern is\n"
+           "`table.groupby(\"group column\")[\"value column\"].mean()`. Here, the group column is `sex` and the value column is `age_at_ecg`."),
         ex('''mean_age_by_sex = ...
 check("s00_mean_age_by_sex", mean_age_by_sex)''',
            '''mean_age_by_sex = cohort.groupby("sex")["age_at_ecg"].mean()
