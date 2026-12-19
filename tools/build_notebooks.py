@@ -4,6 +4,8 @@
 
 Why generate notebooks from Python? One place to edit, consistent headers,
 setup cells and Colab badges in every notebook, and clean git diffs.
+Each session follows the matching chapter of Géron, Hands-On Machine Learning
+with Scikit-Learn, Keras & TensorFlow (3rd ed.), using the book's own datasets.
 """
 from __future__ import annotations
 
@@ -14,6 +16,7 @@ import nbformat as nbf
 ROOT = Path(__file__).resolve().parents[1]
 OWNER = "morse591281980"      # replaced by tools/set_github_owner.py
 REPO = "ml-learn"
+COURSE = "Hands-On Machine Learning: a 10-hour course"
 
 
 def badge(path: str) -> str:
@@ -21,26 +24,30 @@ def badge(path: str) -> str:
     return f"[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)]({url})"
 
 
-SETUP = '''#@title ▶️ Run this cell first: it installs the course tools (about 20 s)
+SETUP = '''#@title ▶️ Run this cell first
 import sys
-IN_COLAB = "google.colab" in sys.modules
-if IN_COLAB:
-    !pip -q install --force-reinstall --no-deps "git+https://github.com/morse591281980/ml-learn.git"
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
-import cardioml
-from cardioml import load_cohort, load_waveforms, plot_12lead, plot_lead, check
+import sklearn
 
-plt.rcParams.update({"figure.dpi": 110, "axes.spines.top": False, "axes.spines.right": False})
-print("✅ Ready. cardioml version", cardioml.__version__, "| running in", "Colab" if IN_COLAB else "local Jupyter")'''
+# the book's plot settings
+plt.rc("font", size=12)
+plt.rc("axes", labelsize=14, titlesize=14)
+plt.rc("legend", fontsize=12)
+plt.rc("xtick", labelsize=10)
+plt.rc("ytick", labelsize=10)
+
+np.random.seed(42)  # make the outputs the same on every run
+IN_COLAB = "google.colab" in sys.modules
+print("✅ Ready | scikit-learn", sklearn.__version__, "| running in", "Colab" if IN_COLAB else "local Jupyter")'''
 
 FOOTER = """---
 ### 🧭 Where to go next
 * Questions? Post them in the course repository's **Discussions** tab (no question is too basic).
 * Save your work: **File → Save a copy in Drive** (otherwise your changes are lost when you close the tab).
-* ⚠️ The data in this notebook is **synthetic** (computer-generated, EchoNext-shaped). It is for learning the methods only."""
+* The book's own notebooks, with every code example: [github.com/ageron/handson-ml3](https://github.com/ageron/handson-ml3)."""
 
 
 def md(s):
@@ -57,7 +64,7 @@ def header(num, title, chapters, minutes, objectives, path):
 {badge(path)}
 
 # Session {num}: {title}
-**Machine Learning for Cardiology PhD Students** · Reference: Géron, *Hands-On Machine Learning with Scikit-Learn, Keras & TensorFlow* (3rd ed.), **{chapters}** · ⏱ {minutes}
+**{COURSE}** · Reference: Géron, *Hands-On Machine Learning with Scikit-Learn, Keras & TensorFlow* (3rd ed.), **{chapters}** · ⏱ {minutes}
 
 ### 🎯 By the end of this session you can
 {obj}
@@ -66,6 +73,8 @@ def header(num, title, chapters, minutes, objectives, path):
 
 def save(cells, rel):
     nb = nbf.v4.new_notebook()
+    for i, c in enumerate(cells):
+        c["id"] = f"cell-{i:03d}"          # stable ids: clean git diffs
     nb["cells"] = cells
     nb["metadata"] = {
         "colab": {"provenance": [], "toc_visible": True},
@@ -79,21 +88,16 @@ def save(cells, rel):
 
 
 # =============================================================================
-# Session 00 - Setup & Python primer (complete)
+# Session 00 - Setup & Python primer (fully worked)
 # =============================================================================
 def session00():
-    """Fully worked: students only run cells and read. Nothing to fill in."""
     rel = "notebooks/00_setup_and_python_primer.ipynb"
-
-    def ex(sol):
-        return code(sol)
-
     cells = [
-        header("00", "Setup & a gentle Python primer", "Preface + online tools", "~60 min, at home, before Session 1", [
+        header("00", "Setup & a gentle Python primer", "Preface + the book's online tutorials", "~60 min, at home, before Session 1", [
             "Open, run and save a Colab notebook.",
-            "Use Python variables, lists, functions and `if` statements with clinical numbers.",
-            "Handle an ECG signal as a NumPy array and plot it.",
-            "Explore a cohort table with pandas (filter, count, group).",
+            "Read Python variables, functions and `if` statements.",
+            "Work with numbers in NumPy arrays.",
+            "Explore a table with pandas and plot it.",
             "Confirm your environment is ready for the rest of the course.",
         ], rel),
         md("""
@@ -102,123 +106,86 @@ A notebook is a sequence of **cells**:
 * **Text cells** (like this one) explain things.
 * **Code cells** (grey boxes) contain Python. Click a code cell and press **Shift + Enter** to run it. The output appears below it.
 
-Run cells **from top to bottom**. If something behaves strangely: **Runtime → Restart and run all**.
+Every cell in this notebook is complete: **run them in order and read the explanations**. There is nothing to fill in.
+If something behaves strangely: **Runtime → Restart and run all**.
 
-> 💾 **Important:** this notebook opened from GitHub. To keep your work, choose **File → Save a copy in Drive** now.
+> 💾 To keep your own copy, choose **File → Save a copy in Drive**.
 
 👉 Run the setup cell below."""),
         code(SETUP),
         md("""
-## 1. Python as a clinical calculator
-Python can do arithmetic. A **variable** is a named box that stores a value."""),
-        code('''rr_interval_s = 0.8          # RR interval in seconds (text after # is a comment, Python ignores it)
-qt_ms = 380                  # QT interval in milliseconds
-print("RR =", rr_interval_s, "s and QT =", qt_ms, "ms")'''),
+## 1. Python as a calculator
+Python does arithmetic. A **variable** is a named box that stores a value."""),
+        code('''temperature_c = 21.5          # a temperature in degrees Celsius (text after # is a comment)
+price = 12.0                  # a price in euros
+quantity = 3
+print("Temperature:", temperature_c, "°C | total price:", price * quantity, "€")'''),
         md("""
-### ▶️ Example 1.1: heart rate from the RR interval
-
-**Formula:** heart rate = 60 ÷ RR interval in seconds. One beat every 0.8 s gives 60 / 0.8 = 75 bpm.
-
-**In Python:** division is `/`, and we use the variable `rr_interval_s` from the cell above instead of typing 0.8.
-Run the cell below with **Shift + Enter**."""),
-        ex('''heart_rate = 60 / rr_interval_s
-print("Heart rate:", heart_rate, "bpm")'''),
+### Example 1.1: converting Celsius to Fahrenheit
+**Formula:** °F = °C × 9 / 5 + 32. In Python, `*` multiplies and `/` divides."""),
+        code('''temperature_f = temperature_c * 9 / 5 + 32
+print(temperature_c, "°C is", temperature_f, "°F")'''),
         md("""
 ## 2. Functions: reusable formulas
-A **function** takes inputs, does something, and returns a result. Here is a worked example that computes BMI:"""),
-        code('''def bmi(weight_kg, height_m):
-    return weight_kg / height_m ** 2      # ** means "to the power of"
+A **function** takes inputs, does something, and returns a result:"""),
+        code('''def celsius_to_fahrenheit(celsius):
+    return celsius * 9 / 5 + 32
 
-print("BMI:", round(bmi(80, 1.80), 1))    # use the function: 80 kg, 1.80 m'''),
+print(celsius_to_fahrenheit(0), celsius_to_fahrenheit(100))'''),
         md("""
 Note the pattern: `def`, the function name, the inputs in brackets, a colon, then an **indented** line starting with `return`.
 
-### ▶️ Example 2.1: a QTc function (Bazett)
+### Example 2.1: percentage change
+**Formula:** change = (new − old) ÷ old × 100."""),
+        code('''def percent_change(old, new):
+    return (new - old) / old * 100
 
-**Formula:** QTc = QT ÷ √RR
-
-**In Python:** the square root is `math.sqrt(...)`."""),
-        ex('''import math
-
-def qtc_bazett(qt_ms, rr_s):
-    return qt_ms / math.sqrt(rr_s)
-
-print("QTc:", round(qtc_bazett(qt_ms, rr_interval_s)), "ms")   # QT 380 ms, RR 0.8 s'''),
+print(f"{percent_change(80, 92):.1f} %")    # f-strings format numbers: .1f = one decimal'''),
         md("""
 ## 3. Decisions with `if`
-`if` lets the code choose. Worked example: classify a temperature."""),
-        code('''def classify_temp(temp_c):
-    if temp_c >= 38:
-        return "fever"
-    elif temp_c < 35:          # elif = "else if"
-        return "hypothermia"
+`if` lets the code choose. Each condition ends with a colon, and what happens next is **indented**."""),
+        code('''def describe_temperature(celsius):
+    if celsius >= 25:
+        return "hot"
+    elif celsius < 10:          # elif = "else if"
+        return "cold"
     else:
-        return "normal"
+        return "mild"
 
-print(classify_temp(39.2), classify_temp(34.0), classify_temp(36.8))'''),
-        md("""
-Each condition ends with a colon, and what happens next is **indented**.
-
-### ▶️ Example 3.1: classifying heart rate
-`classify_rate(hr)` returns:
-* `"tachycardia"` if hr is above 100,
-* `"bradycardia"` if hr is below 60,
-* `"normal"` otherwise.
-
-Same structure as `classify_temp` above, with different numbers and words."""),
-        ex('''def classify_rate(hr):
-    if hr > 100:
-        return "tachycardia"
-    elif hr < 60:
-        return "bradycardia"
-    else:
-        return "normal"
-
-print(classify_rate(120), classify_rate(45), classify_rate(72))'''),
+print(describe_temperature(30), describe_temperature(5), describe_temperature(18))'''),
         md("""
 ## 4. Lists and NumPy arrays
-A **list** holds several values. **NumPy** turns lists into *arrays*: fast, and with built-in maths. In ML, **all data becomes arrays of numbers**."""),
-        code('''qrs_list = [88, 96, 104, 120, 112]
-qrs = np.array(qrs_list)
-print("max:", qrs.max(), "| min:", qrs.min(), "| wide QRS (>110 ms)?", qrs > 110)'''),
-        md("### ▶️ Example 4.1: the mean QRS duration\n"
-           "Arrays have a built-in `.mean()`, just like the `.max()` and `.min()` used above."),
-        ex('''mean_qrs = qrs.mean()
-print("Mean QRS duration:", mean_qrs, "ms")'''),
+A **list** holds several values. **NumPy** turns lists into *arrays*: fast, and with built-in maths. In machine learning, **all data becomes arrays of numbers**."""),
+        code('''temperatures = np.array([12.5, 15.0, 21.5, 19.0, 8.0, 24.5, 17.0])   # one week
+print("mean:", temperatures.mean(), "| max:", temperatures.max(), "| min:", temperatures.min())
+print("days above 18 °C:", temperatures > 18)
+print("how many:", (temperatures > 18).sum())'''),
         md("""
-## 5. An ECG is just an array
-Our ECGs are 10 seconds at 250 samples per second, for 12 leads, so each ECG is an array of shape **(2500, 12)**: 2500 rows (time) × 12 columns (leads). A batch of N ECGs has shape **(N, 2500, 12)**. That is exactly what a neural network will receive in Session 7."""),
-        code('''cohort = load_cohort()                       # the cohort table (synthetic)
-waves = load_waveforms(cohort.head(3))       # waveforms for the first 3 ECGs
-print("waves.shape =", waves.shape, "→ (number of ECGs, time samples, leads)")
-plot_lead(waves[0], lead="II");'''),
-        code('''plot_12lead(waves[0], title=f"ECG {cohort.ecg_id[0]}  |  age {cohort.age_at_ecg[0]:.0f}, LVEF {cohort.lvef[0]:.0f}%");'''),
+An array has a **shape**. A table of 7 rows and 2 columns has shape `(7, 2)`. scikit-learn expects the features `X` as a 2-D array: one row per example, one column per feature."""),
+        code('''X = np.array([[1, 10], [2, 20], [3, 30]])
+print(X.shape, "-> 3 rows (examples), 2 columns (features)")'''),
         md("""
-## 6. pandas: the cohort table
-A **DataFrame** is a spreadsheet in Python: one row per ECG, one column per variable. The last columns are **echo-derived labels** (1 = finding present). These are what our models will learn to predict from the ECG."""),
-        code('''cohort.head()'''),
-        code('''cohort.describe().round(1)'''),
-        code('''# How common is each echo finding? (mean of a 0/1 column = proportion)
-cohort[cardioml.LABELS].mean().sort_values().plot.barh(color="#2a6fdb", figsize=(7, 3), title="Prevalence of echo findings")
-plt.xlabel("proportion of ECGs");'''),
-        md("### ▶️ Example 6.1: how many ECGs have LVEF ≤ 45%?\n"
-           "The column `cohort[\"lvef_lte_45_flag\"]` holds 1 for LVEF ≤ 45% and 0 otherwise, "
-           "so adding up the column with `.sum()` counts them."),
-        ex('''n_low_ef = cohort["lvef_lte_45_flag"].sum()
-print("ECGs with LVEF <= 45%:", n_low_ef, "out of", len(cohort))'''),
-        md("### ▶️ Example 6.2: mean age for each sex (0 = female, 1 = male)\n"
-           "`groupby` splits the table into groups and then summarises each one. The pattern is\n"
-           "`table.groupby(\"group column\")[\"value column\"].mean()`. Here the group column is `sex` and the value column is `age_at_ecg`."),
-        ex('''mean_age_by_sex = cohort.groupby("sex")["age_at_ecg"].mean()
-print(mean_age_by_sex.round(1))'''),
-        code('''# One picture worth looking at: does QRS duration differ with low EF?
-cohort.boxplot(column="qrs_duration", by="lvef_lte_45_flag", figsize=(5, 4))
-plt.suptitle(""); plt.title("QRS duration by LVEF ≤ 45%"); plt.xlabel("LVEF ≤ 45% (0 = no, 1 = yes)"); plt.ylabel("QRS (ms)");'''),
+## 5. pandas: tables of data
+A **DataFrame** is a spreadsheet in Python. We load the dataset used in Chapter 1 of the book: life satisfaction and GDP per capita for 36 countries."""),
+        code('''data_root = "https://github.com/ageron/data/raw/main/"
+countries = pd.read_csv(data_root + "lifesat/lifesat_full.csv")
+countries.head()'''),
+        code('''countries.describe().round(2)'''),
+        md("### Example 5.1: sorting and filtering"),
+        code('''# the five richest countries
+countries.sort_values("GDP per capita (USD)", ascending=False).head(5)'''),
+        code('''# countries with life satisfaction of 7.5 or more
+countries[countries["Life satisfaction"] >= 7.5]'''),
+        md("### Example 5.2: grouping\n`groupby` splits the table into groups and summarises each one. Here: average life satisfaction for countries above and below a GDP of $40,000."),
+        code('''countries["GDP above 40k"] = countries["GDP per capita (USD)"] > 40_000
+countries.groupby("GDP above 40k")["Life satisfaction"].mean().round(2)'''),
+        md("## 6. A first plot\nThe question Chapter 1 asks: *does money make people happier?*"),
+        code('''countries.plot(kind="scatter", grid=True, x="GDP per capita (USD)", y="Life satisfaction")
+plt.show()'''),
         md("""
-> 💡 **This is the core idea of the whole course.** The ECG contains information about the echo findings. Machine learning finds and combines such patterns automatically, across many variables (and later, across the raw waveform)."""),
+> 💡 **This is the core idea of the course.** There is a pattern in the data, but it isn't a simple rule. Machine learning finds and uses such patterns automatically. In Session 1 we train our first model on exactly this data."""),
         md("## 7. Environment check"),
-        code('''import sklearn
-print("scikit-learn:", sklearn.__version__)
+        code('''print("scikit-learn:", sklearn.__version__)
 try:
     import tensorflow as tf
     print("TensorFlow:", tf.__version__, "| GPU available:", bool(tf.config.list_physical_devices("GPU")))
@@ -230,171 +197,80 @@ except ImportError:
 
 
 # =============================================================================
-# Sessions 01-08 - structured notebooks (core content to be completed per session)
+# Sessions 02-08 - structure from the book (full content in each build phase)
 # =============================================================================
 SESSIONS = [
     dict(num="02", slug="end_to_end_project", title="An end-to-end Machine Learning project", ch="Chapter 2", t="75 min",
-         obj=["Frame an ML problem (task, input, label, performance measure).",
-              "Create a stratified train/test split and explain why.",
-              "Explore and visualise data to find useful features.",
-              "Prepare data with scikit-learn pipelines: imputation, scaling, encoding.",
-              "Train, cross-validate and fine-tune a model with grid search."],
-         sections=["Look at the big picture: framing the problem", "Get the data",
-                   "Create a test set (and lock it away)", "Explore and visualise",
-                   "Prepare the data: missing values, scaling, pipelines",
-                   "Select and train a model", "Cross-validation", "Fine-tune with grid search",
-                   "Evaluate on the test set"],
-         demo='''cohort = load_cohort()
-# Missing values are real-world mess: PR interval / atrial rate are missing when there are no P waves (AF)
-cohort[cardioml.TABULAR_FEATURES].isna().mean().round(3).plot.bar(title="Fraction missing per feature", color="#d64545")
-plt.ylabel("fraction missing");'''),
+         obj=["Frame a problem and choose a performance measure.",
+              "Create a test set, including stratified sampling.",
+              "Explore and visualise the data to gain insights.",
+              "Prepare data with scikit-learn: cleaning, encoding, scaling, custom transformers and pipelines.",
+              "Train models, evaluate them with cross-validation and fine-tune them with grid search."],
+         data="California housing (the book's dataset)",
+         sections=["Look at the big picture", "Get the data", "Create a test set",
+                   "Explore and visualise the data", "Prepare the data for ML algorithms",
+                   "Select and train a model", "Fine-tune your model", "Launch, monitor and maintain your system"]),
     dict(num="03", slug="classification", title="Classification", ch="Chapter 3", t="75 min",
          obj=["Train a binary classifier.",
-              "Read a confusion matrix and translate precision / recall into PPV / sensitivity.",
-              "Choose a decision threshold using the precision/recall trade-off.",
-              "Draw and interpret a ROC curve and AUROC.",
-              "Extend to multiclass and multilabel classification."],
-         sections=["Training a binary classifier", "Measuring performance with cross-validation",
-                   "Confusion matrix", "Precision and recall (= PPV and sensitivity)",
-                   "The precision/recall trade-off and choosing a threshold", "The ROC curve",
-                   "Multiclass classification", "Multilabel classification (several echo findings at once)",
-                   "Error analysis"],
-         demo='''from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import make_pipeline
-from sklearn.impute import SimpleImputer
-from sklearn.preprocessing import StandardScaler
-from cardioml import plot_confusion_clinical, plot_roc
-
-cohort = load_cohort()
-train, test = cohort[cohort.split == "train"], cohort[cohort.split == "test"]
-X_cols, y_col = cardioml.TABULAR_FEATURES, "lvef_lte_45_flag"
-model = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression(max_iter=1000))
-model.fit(train[X_cols], train[y_col])
-scores = model.predict_proba(test[X_cols])[:, 1]
-
-fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-plot_confusion_clinical(test[y_col], scores >= 0.5, labels=("LVEF > 45%", "LVEF ≤ 45%"), ax=axes[0])
-plot_roc(test[y_col], scores, label="logistic regression", ax=axes[1]); plt.tight_layout()'''),
-    dict(num="04", slug="training_models", title="How models are trained", ch="Chapter 4", t="75 min",
-         obj=["Fit a linear regression and explain what the parameters mean.",
-              "Explain gradient descent and the role of the learning rate.",
-              "Use learning curves to diagnose underfitting vs. overfitting.",
-              "Apply regularisation (ridge, lasso, early stopping).",
+              "Measure accuracy with cross-validation and explain why it can mislead.",
+              "Read a confusion matrix; compute precision, recall and F1.",
+              "Use the precision/recall trade-off and the ROC curve to choose a threshold.",
+              "Extend to multiclass, multilabel and multioutput classification."],
+         data="MNIST handwritten digits (the book's dataset)",
+         sections=["MNIST", "Training a binary classifier", "Performance measures", "The confusion matrix",
+                   "Precision and recall", "The precision/recall trade-off", "The ROC curve",
+                   "Multiclass classification", "Error analysis", "Multilabel and multioutput classification"]),
+    dict(num="04", slug="training_models", title="Training models", ch="Chapter 4", t="75 min",
+         obj=["Solve linear regression with the normal equation and with gradient descent.",
+              "Compare batch, stochastic and mini-batch gradient descent.",
+              "Fit polynomial models and read learning curves.",
+              "Regularise linear models: ridge, lasso, elastic net, early stopping.",
               "Explain logistic and softmax regression."],
-         sections=["Linear regression (predict LVEF as a number)", "Gradient descent: batch, stochastic, mini-batch",
-                   "Polynomial regression", "Learning curves", "The bias/variance trade-off",
-                   "Regularised linear models: ridge, lasso, elastic net, early stopping",
-                   "Logistic regression (predict LVEF ≤ 45%)", "Softmax regression"],
-         demo='''# Gradient descent, visualised: fitting LVEF from QRS duration with three learning rates
-cohort = load_cohort().dropna(subset=["qrs_duration"])
-x = ((cohort.qrs_duration - cohort.qrs_duration.mean()) / cohort.qrs_duration.std()).to_numpy()
-y = cohort.lvef.to_numpy()
-rates = {0.02: "too small: slow", 0.3: "about right", 1.03: "too large: diverges"}
-fig, axes = plt.subplots(2, 3, figsize=(15, 7), gridspec_kw={"height_ratios": [3, 2]})
-for k, (lr, verdict) in enumerate(rates.items()):
-    w, b, losses = 0.0, 0.0, []
-    ax = axes[0, k]
-    ax.scatter(x, y, s=3, alpha=0.15, color="grey")
-    for step in range(25):
-        pred = w * x + b
-        losses.append(np.mean((pred - y) ** 2))
-        w -= lr * 2 * np.mean((pred - y) * x)
-        b -= lr * 2 * np.mean(pred - y)
-        xs = np.linspace(-3, 4, 2)
-        ax.plot(xs, w * xs + b, color=plt.cm.viridis(step / 25), lw=1)
-    ax.set_ylim(0, 100); ax.set_title(f"learning rate {lr}: {verdict}"); ax.set_xlabel("QRS duration (standardised)")
-    axes[1, k].semilogy(losses, "o-", ms=3, color="#d64545"); axes[1, k].set_xlabel("step"); axes[1, k].set_ylabel("error (MSE, log scale)")
-axes[0, 0].set_ylabel("LVEF (%)"); plt.tight_layout()'''),
-    dict(num="05", slug="trees_ensembles_unsupervised", title="Trees, ensembles & finding structure without labels",
+         data="generated data and the iris dataset (as in the book)",
+         sections=["Linear regression and the normal equation", "Gradient descent: batch, stochastic, mini-batch",
+                   "Polynomial regression", "Learning curves", "Regularised linear models",
+                   "Logistic regression", "Softmax regression"]),
+    dict(num="05", slug="trees_ensembles_unsupervised", title="Trees, ensembles & unsupervised learning",
          ch="Chapters 6, 7 (+ selected parts of 8 and 9)", t="90 min",
-         obj=["Train and read a decision tree, and explain Gini impurity.",
-              "Explain why single trees overfit and how ensembles fix it.",
-              "Use random forests and gradient boosting; interpret feature importance.",
-              "Reduce dimensionality with PCA and visualise patients in 2-D.",
-              "Cluster patients with k-means and discuss phenotyping."],
-         sections=["Decision trees: training, visualising, Gini impurity", "Regularising trees",
-                   "Voting classifiers and bagging", "Random forests and feature importance", "Boosting",
-                   "Dimensionality reduction with PCA", "Clustering with k-means (patient phenotypes)",
-                   "Anomaly detection (brief)"],
-         demo='''from sklearn.tree import DecisionTreeClassifier, plot_tree
-cohort = load_cohort()
-train = cohort[cohort.split == "train"]
-X = train[cardioml.TABULAR_FEATURES].fillna(train[cardioml.TABULAR_FEATURES].median())
-tree = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X, train.shd_moderate_or_greater_flag)
-plt.figure(figsize=(16, 6))
-plot_tree(tree, feature_names=cardioml.TABULAR_FEATURES, class_names=["no SHD", "SHD"], filled=True, rounded=True, fontsize=9);'''),
+         obj=["Train, visualise and regularise a decision tree.",
+              "Explain voting, bagging, random forests and boosting.",
+              "Use feature importance from a random forest.",
+              "Reduce dimensionality with PCA.",
+              "Cluster data with k-means."],
+         data="iris, moons and MNIST (as in the book)",
+         sections=["Training and visualising a decision tree", "Making predictions and the CART algorithm",
+                   "Regularisation hyperparameters", "Voting classifiers", "Bagging and random forests",
+                   "Boosting", "PCA (Chapter 8)", "k-means clustering (Chapter 9)"]),
     dict(num="06", slug="neural_networks_keras", title="Neural networks with Keras", ch="Chapter 10 (+ key parts of 11)", t="75 min",
          obj=["Explain the perceptron, the multilayer perceptron and backpropagation.",
-              "Choose activation functions and an output layer for a task.",
               "Build, compile, train and evaluate a model with the Keras Sequential API.",
-              "Use callbacks (early stopping, checkpoints).",
-              "Apply dropout and batch normalisation, and pick an optimiser."],
-         sections=["From biological to artificial neurons", "The perceptron and the MLP", "Backpropagation, intuitively",
-                   "Building an MLP classifier with the Sequential API", "Compiling, training, evaluating",
-                   "Callbacks and early stopping", "Training deep networks: initialisation, optimisers, dropout, batch norm (Ch. 11)",
-                   "Comparison with Session 5's models"],
-         demo='''# A first Keras model on the tabular ECG features (TensorFlow is pre-installed in Colab)
-try:
-    import tensorflow as tf
-except ImportError:
-    tf = None
-    print("TensorFlow is not installed in this environment. Open the notebook in Colab.")
-
-if tf is not None:
-    cohort = load_cohort()
-    feats = cardioml.TABULAR_FEATURES
-    med = cohort.loc[cohort.split == "train", feats].median()
-    def xy(split):
-        d = cohort[cohort.split == split]
-        return d[feats].fillna(med).to_numpy("float32"), d.shd_moderate_or_greater_flag.to_numpy("float32")
-    (Xtr, ytr), (Xva, yva) = xy("train"), xy("val")
-    norm = tf.keras.layers.Normalization(); norm.adapt(Xtr)
-    model = tf.keras.Sequential([
-        tf.keras.Input(shape=(len(feats),)), norm,
-        tf.keras.layers.Dense(32, activation="relu"),
-        tf.keras.layers.Dense(16, activation="relu"),
-        tf.keras.layers.Dense(1, activation="sigmoid"),
-    ])
-    model.compile(optimizer="adam", loss="binary_crossentropy", metrics=[tf.keras.metrics.AUC(name="auroc")])
-    hist = model.fit(Xtr, ytr, validation_data=(Xva, yva), epochs=30, verbose=0)
-    pd.DataFrame(hist.history)[["auroc", "val_auroc"]].plot(title="Learning curve (AUROC)", xlabel="epoch");'''),
+              "Build a regression MLP.",
+              "Use callbacks such as early stopping.",
+              "Apply key training techniques from Chapter 11: initialisation, optimisers, dropout, batch normalisation."],
+         data="Fashion MNIST and California housing (as in the book)",
+         sections=["From biological to artificial neurons", "The perceptron and the multilayer perceptron",
+                   "Backpropagation", "An image classifier with the Sequential API", "A regression MLP",
+                   "Callbacks and early stopping", "Fine-tuning hyperparameters",
+                   "Training deep networks (Chapter 11, selected)"]),
     dict(num="07", slug="cnns", title="Convolutional neural networks", ch="Chapter 14 (+ 1D convolutions from Chapter 15)", t="75 min",
-         obj=["Explain convolution, filters, feature maps and pooling.",
-              "Describe classic CNN architectures at a high level.",
-              "Build a 1D CNN that reads raw 12-lead ECG waveforms.",
-              "Use a pretrained 2D CNN with transfer learning (echo frames).",
-              "Compare the waveform CNN with the tabular models of earlier sessions."],
-         sections=["Convolution: a filter sliding along a signal", "Filters, feature maps, stacking layers", "Pooling",
-                   "CNN architectures (LeNet → ResNet), briefly", "1D CNN on 12-lead ECG waveforms",
-                   "Pretrained models and transfer learning (echo frames)", "Waveform CNN vs. tabular model: what did we gain?"],
-         demo='''# Convolution as template matching: slide a QRS-shaped filter along lead II
-cohort = load_cohort()
-wave = load_waveforms(cohort.head(1))[0]
-lead_ii = wave[:, 1]
-t = np.arange(-12, 13)
-qrs_filter = np.exp(-0.5 * (t / 3.0) ** 2) - 0.3 * np.exp(-0.5 * (t / 8.0) ** 2)   # a "QRS detector"
-response = np.convolve(lead_ii, qrs_filter[::-1], mode="same")
-fig, axes = plt.subplots(3, 1, figsize=(12, 6), gridspec_kw={"height_ratios": [2, 1, 2]})
-axes[0].plot(np.arange(2500) / 250, lead_ii, color="black", lw=0.8); axes[0].set_title("Input: lead II")
-axes[1].plot(t, qrs_filter, color="#2a6fdb", lw=2); axes[1].set_title("Filter (learned automatically in a CNN)")
-axes[2].plot(np.arange(2500) / 250, response, color="#d64545"); axes[2].set_title("Feature map: high where the filter matches (QRS complexes)")
-axes[2].set_xlabel("time (s)"); plt.tight_layout()'''),
-    dict(num="08", slug="ml_in_practice", title="ML in practice and in research", ch="End of Chapter 2, parts of Chapter 19, plus extra material", t="60 min",
-         obj=["Recognise and prevent data leakage (split by patient!).",
-              "Explain internal vs. external validation and dataset shift.",
-              "Assess and fix calibration.",
-              "Use interpretability tools (feature importance, saliency) with appropriate caution.",
-              "Critically read and report an ML paper (TRIPOD+AI)."],
-         sections=["Data leakage: the most common mistake", "Splitting by patient vs. by ECG",
-                   "Internal vs. external validation; dataset shift", "Calibration and recalibration",
-                   "Interpretability: feature importance and saliency maps", "Reporting guidelines (TRIPOD+AI, CLAIM)",
-                   "Journal club: dissect a published AI-ECG paper", "Your PhD project as an ML problem"],
-         demo='''# How many ECGs per patient? If one patient's ECGs end up in both train and test, the model can "recognise" the patient.
-cohort = load_cohort()
-per_patient = cohort.groupby("patient_id").size()
-per_patient.value_counts().sort_index().plot.bar(color="#2a6fdb", title="ECGs per patient")
-plt.xlabel("number of ECGs"); plt.ylabel("patients")
-print("Patients appearing in more than one split:", (cohort.groupby("patient_id").split.nunique() > 1).sum(), "(should be 0)")'''),
+         obj=["Explain convolutional layers, filters, feature maps and pooling.",
+              "Describe classic CNN architectures.",
+              "Build a CNN with Keras.",
+              "Use a pretrained model and transfer learning.",
+              "Apply 1D convolutions to sequences."],
+         data="Fashion MNIST, sample images and the flowers dataset (as in the book)",
+         sections=["The architecture of the visual cortex", "Convolutional layers", "Pooling layers",
+                   "CNN architectures", "Implementing a CNN with Keras", "Using pretrained models",
+                   "Transfer learning", "1D convolutions for sequences (Chapter 15)"]),
+    dict(num="08", slug="ml_in_practice", title="Machine Learning in practice", ch="Chapter 2 (launch & monitor) and Chapter 19 (selected)", t="60 min",
+         obj=["Save and load a trained model.",
+              "Explain how models are deployed and monitored.",
+              "Recognise data snooping and data leakage.",
+              "Detect performance drops and plan retraining.",
+              "Use the end-of-project checklist from the book's appendix."],
+         data="models from earlier sessions",
+         sections=["Saving and loading models", "Serving a model", "Monitoring and retraining",
+                   "Data snooping and leakage", "The Machine Learning project checklist", "Course wrap-up"]),
 ]
 
 
@@ -402,12 +278,12 @@ def session_skeleton(s):
     rel = f"notebooks/{s['num']}_{s['slug']}.ipynb"
     cells = [header(s["num"], s["title"], s["ch"], s["t"], s["obj"], rel),
              md(f"""
-> 📖 **Before class:** read {s['ch']} of Géron. Skim the code and focus on the concepts; we do the coding together.
+> 📖 **Before class:** read {s['ch']} of Géron. Focus on the ideas; we run the code together.
 >
-> 🚧 *Instructor note: this notebook has its structure and a warm-up demo. Concept explanations, visuals and fully worked examples are added in the build phase for this session.*"""),
-             code(SETUP),
-             md("## 🔥 Warm-up demo\nRun this to see the session's key idea in one picture."),
-             code(s["demo"])]
+> **Data:** {s['data']}.
+>
+> 🚧 *This notebook shows the session's structure. The fully worked code and explanations are added when this session is built.*"""),
+             code(SETUP)]
     for i, sec in enumerate(s["sections"], 1):
         cells.append(md(f"## {i}. {sec}\n\n*Content coming in this session's build phase.*"))
     cells.append(md(FOOTER))

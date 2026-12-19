@@ -223,27 +223,10 @@ __marimo__/
 .streamlit/secrets.toml
 
 # ===== Course-specific rules =====
-# --- NEVER commit real patient data ---
-echonext/
-data/raw/
-data/*.npy
-data/*.csv
+# datasets downloaded by the notebooks (they are fetched from the book's data repository)
+datasets/
 *.npy
 *.h5
-*.dat
-*.hea
-
-# Python / Jupyter
-__pycache__/
-*.egg-info/
 .ipynb_checkpoints/
-.venv/
-build/
-dist/
-
-# OS
 .DS_Store
-Thumbs.db
-
-# PowerPoint lock files
 ~$*.pptx

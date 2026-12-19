@@ -6,7 +6,7 @@ You need only a **Google account** and a web browser (Chrome recommended). Nothi
 Go to the course repository's main page and click the **Open in Colab** badge next to the session.
 
 ## 2. Save your own copy (do this every session!)
-In Colab: **File → Save a copy in Drive**. Your copy opens in a new tab and is stored in your Google Drive, in the folder *Colab Notebooks*. Work in **your copy**. If you skip this step, your answers are lost when you close the tab.
+In Colab: **File → Save a copy in Drive**. Your copy opens in a new tab and is stored in your Google Drive, in the folder *Colab Notebooks*. Work in **your copy**. If you skip this step, any changes you make are lost when you close the tab.
 
 ## 3. Run the first cell
 Every notebook starts with a cell titled **▶️ Run this cell first**. Click it and press **Shift + Enter**. Colab may warn *"This notebook was not authored by Google"*. Click **Run anyway**: it is our course notebook.
@@ -14,7 +14,7 @@ Every notebook starts with a cell titled **▶️ Run this cell first**. Click i
 ## 4. Work through the notebook
 * **Shift + Enter** runs a cell and moves to the next.
 * Every cell is already complete. There is nothing to fill in: run each cell in order and read the text around it.
-* Curious? You can change a number in a cell (for example the RR interval) and run it again to see what happens. Nothing can break.
+* Curious? You can change a number in a cell (for example the GDP in a prediction) and run it again to see what happens. Nothing can break.
 * Stuck or strange errors? **Runtime → Restart and run all**.
 
 ## 5. GPU (Session 7 only)

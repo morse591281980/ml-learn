@@ -1,280 +1,272 @@
-"""Session 01 notebook: follows the code of Géron, Chapter 1, with ECG data.
+"""Session 01 notebook: Géron, Chapter 1 (The Machine Learning Landscape).
 
-Book example -> course example
-    GDP per capita            -> QRS duration (ms)
-    life satisfaction         -> LVEF (%)
-    "Cyprus" (a new country)  -> a new patient with QRS 150 ms
+Follows the book's own notebook (ageron/handson-ml3, 01_the_machine_learning_landscape.ipynb)
+and uses the book's data: OECD life satisfaction vs. GDP per capita.
 Built by tools/build_notebooks.py.
 """
 from build_notebooks import FOOTER, SETUP, code, header, md, save
 
 
 def session01():
-    rel = "notebooks/01_first_ml_model.ipynb"
+    rel = "notebooks/01_the_machine_learning_landscape.ipynb"
     cells = [
-        header("01", "Your first Machine Learning model", "Chapter 1", "60 min", [
-            "Train a model-based learner (linear regression) and use it to predict.",
+        header("01", "The Machine Learning landscape", "Chapter 1", "60 min", [
+            "Train a model-based learner (linear regression) and make a prediction with it.",
             "Explain parameters, the cost function, training and inference.",
-            "Train an instance-based learner (k-nearest neighbours) and explain hyperparameters.",
-            "Recognise overfitting and underfitting, and reduce overfitting with regularisation.",
-            "Explain why we keep test and validation sets, and what data mismatch is.",
+            "Swap in an instance-based learner (k-nearest neighbours) and explain hyperparameters.",
+            "Recognise non-representative data, overfitting and underfitting.",
+            "Use regularisation to reduce overfitting.",
         ], rel),
         md("""
-> 📖 **Book:** this notebook follows the code of Géron Chapter 1, section by section. The book predicts a country's *life satisfaction* from its *GDP per capita*. We do exactly the same steps, predicting a patient's **LVEF** from the **QRS duration** on their ECG.
+> 📖 This notebook follows the code of **Géron, Chapter 1**, with the same data: does money make people happier? We predict a country's **life satisfaction** (OECD Better Life Index) from its **GDP per capita** (World Bank).
 >
 > ▶️ Every cell is complete. Run them in order with **Shift + Enter** and read the text in between."""),
         code(SETUP),
 
-        # ---------------------------------------------------------------- 1
+        # ------------------------------------------------------------ 1
         md("""
-## 1. The task
-**Can we predict LVEF (%) from the QRS duration (ms) of a patient's ECG?**
+## 1. Code Example 1-1: a complete machine-learning program
+This is the book's first program. In a few lines it:
+1. downloads the data,
+2. plots it,
+3. **selects a model** (a linear model),
+4. **trains** it,
+5. **makes a prediction** for a country that isn't in the data: Cyprus."""),
+        code('''import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LinearRegression
 
-In the language of Chapter 1:
-* each patient is an **instance**;
-* QRS duration is the **feature** (the input, called `X`);
-* LVEF is the **label** or **target** (the answer we want, called `y`);
-* we have the answers for past patients, so this is **supervised learning**;
-* the answer is a number, so it is a **regression** task.
+# Download and prepare the data
+data_root = "https://github.com/ageron/data/raw/main/"
+lifesat = pd.read_csv(data_root + "lifesat/lifesat.csv")
+X = lifesat[["GDP per capita (USD)"]].values
+y = lifesat[["Life satisfaction"]].values
 
-We start with a single feature, exactly as the book does. Later sessions use many features."""),
+# Visualize the data
+lifesat.plot(kind="scatter", grid=True,
+             x="GDP per capita (USD)", y="Life satisfaction")
+plt.axis([23_500, 62_500, 4, 9])
+plt.show()
 
-        # ---------------------------------------------------------------- 2
-        md("## 2. Load the data\nThe book loads `lifesat.csv`. We load the course cohort and keep the training patients."),
-        code('''cohort = load_cohort()
-train = cohort[cohort["split"] == "train"].dropna(subset=["qrs_duration"])
-test = cohort[cohort["split"] == "test"].dropna(subset=["qrs_duration"])
+# Select a linear model
+model = LinearRegression()
 
-X = train[["qrs_duration"]].values     # feature: a table with one column
-y = train["lvef"].values               # label: one number per patient
-print("Training patients:", len(X), "| test patients:", len(test))'''),
-        md("### Visualise the data\nAlways look at the data before modelling. This is the book's scatter plot, with our columns."),
-        code('''train.plot(kind="scatter", grid=True, x="qrs_duration", y="lvef", alpha=0.15, figsize=(7, 4.5))
-plt.xlabel("QRS duration (ms)"); plt.ylabel("LVEF (%)")
-plt.axis([60, 180, 10, 80])
+# Train the model
+model.fit(X, y)
+
+# Make a prediction for Cyprus
+X_new = [[37_655.2]]  # Cyprus' GDP per capita in 2020
+print(model.predict(X_new))  # outputs [[6.30165767]]'''),
+        md("""
+**Vocabulary from Chapter 1**
+* Each country is an **instance** (a sample).
+* GDP per capita is the **feature**, collected in `X`.
+* Life satisfaction is the **label** (or target), collected in `y`.
+* The labels are known for every training example, so this is **supervised learning**.
+* The label is a number, so the task is **regression**."""),
+        code('''lifesat.head()'''),
+
+        # ------------------------------------------------------------ 2
+        md("""
+## 2. Model-based learning: what did `fit()` do?
+The model is a straight line with two **parameters**, θ₀ (intercept) and θ₁ (slope):
+
+$$\\text{life satisfaction} = \\theta_0 + \\theta_1 \\times \\text{GDP per capita}$$
+
+Different parameter values give different lines. Here are three lines picked by hand, as in the book:"""),
+        code('''gdppc_col, lifesat_col = "GDP per capita (USD)", "Life satisfaction"
+min_gdp, max_gdp, min_life_sat, max_life_sat = 23_500, 62_500, 4, 9
+
+lifesat.plot(kind="scatter", figsize=(6, 4), grid=True, x=gdppc_col, y=lifesat_col)
+xs = np.linspace(min_gdp, max_gdp, 1000)
+for theta0, theta1, colour in [(4.2, 0, "r"), (10, -9e-5, "g"), (3, 8e-5, "b")]:
+    plt.plot(xs, theta0 + theta1 * xs, colour, label=f"θ0 = {theta0}, θ1 = {theta1:.0e}")
+plt.axis([min_gdp, max_gdp, min_life_sat, max_life_sat]); plt.legend(fontsize=9)
 plt.show()'''),
         md("""
-There is a trend: patients with a wider QRS tend to have a lower LVEF. There is also a lot of scatter, because QRS alone does not decide the EF. Keep that in mind: no model can be better than the information in its features."""),
+To choose the best line we need a **performance measure**: either a *utility function* (how good the model is) or a **cost function** (how bad it is). For linear regression the usual cost is the distance between the line's predictions and the training examples.
 
-        # ---------------------------------------------------------------- 3
-        md("""
-## 3. Model-based learning: a linear model
-We **select a model**: a straight line.
+**Training** = letting the algorithm find the parameters that minimise the cost. These are the values it found:"""),
+        code('''model = LinearRegression().fit(X, y)
+t0, t1 = model.intercept_[0], model.coef_.ravel()[0]
+print(f"θ0 = {t0:.2f}, θ1 = {t1:.2e}")
 
-$$\\text{LVEF} = \\theta_0 + \\theta_1 \\times \\text{QRS}$$
+lifesat.plot(kind="scatter", figsize=(6, 4), grid=True, x=gdppc_col, y=lifesat_col)
+plt.plot(xs, t0 + t1 * xs, "b", label="best fit")
 
-$\\theta_0$ (the intercept) and $\\theta_1$ (the slope) are the model's **parameters**. Different values give different lines. **Training** means finding the values that make the line fit the training data best.
-
-This is the book's code, word for word apart from the data:"""),
-        code('''from sklearn.linear_model import LinearRegression
-
-model = LinearRegression()   # 1. select a linear model
-model.fit(X, y)              # 2. train it
-
-theta0, theta1 = model.intercept_, model.coef_[0]
-print(f"theta0 = {theta0:.1f}   theta1 = {theta1:.3f}")
-print(f"Learned model: LVEF = {theta0:.1f} + ({theta1:.3f}) x QRS")'''),
-        md("Each extra millisecond of QRS lowers the predicted LVEF by about a quarter of a percentage point. Here is the learned line on the data:"),
-        code('''xs = np.linspace(60, 180, 100).reshape(-1, 1)
-train.plot(kind="scatter", grid=True, x="qrs_duration", y="lvef", alpha=0.15, figsize=(7, 4.5))
-plt.plot(xs, model.predict(xs), color="#c4122f", linewidth=3, label="learned line")
-plt.xlabel("QRS duration (ms)"); plt.ylabel("LVEF (%)"); plt.axis([60, 180, 10, 80]); plt.legend()
+cyprus_gdp = 37_655.2
+cyprus_pred = model.predict([[cyprus_gdp]])[0, 0]
+plt.plot([cyprus_gdp, cyprus_gdp], [min_life_sat, cyprus_pred], "r--")
+plt.plot(cyprus_gdp, cyprus_pred, "ro")
+plt.text(cyprus_gdp + 1000, 5.0, f"Prediction for Cyprus = {cyprus_pred:.2f}", color="r")
+plt.axis([min_gdp, max_gdp, min_life_sat, max_life_sat]); plt.legend()
 plt.show()'''),
-        md("""
-### Make a prediction (inference)
-The book predicts life satisfaction for Cyprus, a country that wasn't in the training data. We predict for a **new patient with a QRS of 150 ms**."""),
-        code('''X_new = [[150]]                 # a new patient: QRS = 150 ms
-print(f"Predicted LVEF: {model.predict(X_new)[0]:.1f} %")'''),
+        md("Using the trained model on a new case is called **inference**."),
 
         md("""
-### What does "fits best" mean? The cost function
-To decide which line is best, we need a measure of how bad a line is: a **cost function**. Linear regression uses the squared distance between each point and the line. Here we report its square root, the **RMSE** (root mean squared error), which is in LVEF percentage points.
-
-Training = searching for the parameters with the **lowest cost**. Let's compare the learned line with two lines picked by hand:"""),
+### How "bad" is each line? Computing the cost
+Linear regression's cost is based on the squared errors. Here is its square root, the **RMSE** (root mean squared error), for the hand-picked lines and the trained one:"""),
         code('''from sklearn.metrics import mean_squared_error
 
-def rmse_of_line(t0, t1):
-    predictions = t0 + t1 * X[:, 0]
-    return np.sqrt(mean_squared_error(y, predictions))
+def rmse(theta0, theta1):
+    return np.sqrt(mean_squared_error(y, theta0 + theta1 * X))
 
-print(f"Hand-picked line A (flat, 52 %):         RMSE = {rmse_of_line(52, 0.0):.2f}")
-print(f"Hand-picked line B (steep):              RMSE = {rmse_of_line(110, -0.55):.2f}")
-print(f"Learned line ({theta0:.1f}, {theta1:.3f}):     RMSE = {rmse_of_line(theta0, theta1):.2f}   <- the lowest")'''),
-        code('''# The cost for many slopes (intercept re-fitted each time): training finds the bottom of this curve
-slopes = np.linspace(-0.6, 0.1, 60)
-costs = [rmse_of_line(y.mean() - s * X[:, 0].mean(), s) for s in slopes]
-plt.figure(figsize=(7, 3.5))
-plt.plot(slopes, costs, color="#16233f", linewidth=2)
-plt.axvline(theta1, color="#c4122f", linestyle="--", label=f"learned slope {theta1:.3f}")
-plt.xlabel("slope θ1"); plt.ylabel("cost (RMSE)"); plt.legend(); plt.grid(True)
-plt.show()'''),
+for name, (a, b) in {"red (flat)": (4.2, 0), "green": (10, -9e-5), "blue": (3, 8e-5),
+                     "trained model": (t0, t1)}.items():
+    print(f"{name:15s} RMSE = {rmse(a, b):.3f}")'''),
 
-        # ---------------------------------------------------------------- 4
+        # ------------------------------------------------------------ 3
         md("""
-## 4. Instance-based learning: k-nearest neighbours
-A completely different approach. There is no formula: the model **remembers the training patients**. To predict for a new patient, it finds the **k most similar** patients (here: the closest QRS durations) and averages their LVEF.
+## 3. Instance-based learning: k-nearest neighbours
+Instead of learning parameters, an instance-based model **remembers the training examples** and compares new cases with them. To predict Cyprus, k-nearest neighbours looks at the k countries with the closest GDP and averages their life satisfaction.
 
-The book makes this switch by changing just two lines. So do we:"""),
-        code('''from sklearn.neighbors import KNeighborsRegressor
+In the book, switching models takes just two lines:"""),
+        code('''# Select a 3-Nearest Neighbors regression model
+from sklearn.neighbors import KNeighborsRegressor
 
 model = KNeighborsRegressor(n_neighbors=3)
+
+# Train the model
 model.fit(X, y)
-print(f"Predicted LVEF (3 nearest neighbours): {model.predict(X_new)[0]:.1f} %")'''),
+
+# Make a prediction for Cyprus
+print(model.predict(X_new))  # outputs [[6.33333333]]'''),
+        md("The three countries it averaged:"),
+        code('''distances, indices = model.kneighbors(X_new)
+lifesat.iloc[indices[0]]'''),
         md("""
-### k is a hyperparameter
-`n_neighbors` is not learned from the data: **we** choose it before training. A setting of the learning algorithm like this is called a **hyperparameter**. Watch what it does:"""),
+### `n_neighbors` is a hyperparameter
+`n_neighbors` isn't learned from the data: you set it before training. A setting of the learning algorithm like this is called a **hyperparameter**. Here is what it changes:"""),
         code('''fig, axes = plt.subplots(1, 3, figsize=(15, 4), sharey=True)
-for ax, k in zip(axes, [1, 25, 500]):
+for ax, k in zip(axes, [1, 3, 10]):
     knn = KNeighborsRegressor(n_neighbors=k).fit(X, y)
-    ax.scatter(X[:, 0], y, s=4, alpha=0.12, color="grey")
-    ax.plot(xs, knn.predict(xs), color="#257de0", linewidth=2)
-    ax.set_title(f"k = {k}"); ax.set_xlabel("QRS duration (ms)"); ax.set_xlim(60, 180); ax.set_ylim(10, 80)
-axes[0].set_ylabel("LVEF (%)")
+    ax.scatter(X, y)
+    ax.plot(xs, knn.predict(xs.reshape(-1, 1)), "b")
+    ax.set_title(f"k = {k}"); ax.set_xlabel(gdppc_col); ax.grid(True)
+    ax.axis([min_gdp, max_gdp, min_life_sat, max_life_sat])
+axes[0].set_ylabel(lifesat_col)
 plt.tight_layout(); plt.show()'''),
+
+        # ------------------------------------------------------------ 4
         md("""
-* **k = 1** follows single patients: jumpy and noisy.
-* **k = 500** averages so many patients that the curve flattens out.
-* Somewhere in between is best. How do we find it? With a **validation set** (section 7)."""),
+## 4. Main challenge: non-representative training data
+`lifesat.csv` only contains countries with a GDP per capita between \\$23,500 and \\$62,500. The full dataset has more countries. What happens if we train on all of them?"""),
+        code('''full_country_stats = pd.read_csv(data_root + "lifesat/lifesat_full.csv").set_index("Country")
+missing_data = full_country_stats[(full_country_stats[gdppc_col] < min_gdp) |
+                                  (full_country_stats[gdppc_col] > max_gdp)]
+missing_data'''),
+        code('''Xfull = full_country_stats[[gdppc_col]].values
+yfull = full_country_stats[[lifesat_col]].values
+lin_reg_full = LinearRegression().fit(Xfull, yfull)
+t0full, t1full = lin_reg_full.intercept_[0], lin_reg_full.coef_.ravel()[0]
 
+full_country_stats.plot(kind="scatter", figsize=(9, 3.5), x=gdppc_col, y=lifesat_col, grid=True)
+missing_data.plot(kind="scatter", x=gdppc_col, y=lifesat_col, marker="s", color="r", ax=plt.gca())
+X_wide = np.linspace(0, 115_000, 1000)
+plt.plot(X_wide, t0 + t1 * X_wide, "b:", label="linear model on partial data")
+plt.plot(X_wide, t0full + t1full * X_wide, "k", label="linear model on all data")
+plt.axis([0, 115_000, min_life_sat, max_life_sat]); plt.legend(loc="lower right")
+plt.show()'''),
         md("""
-### The same models for classification
-If the label is a **category** instead of a number, the task is **classification**. Here: *is LVEF ≤ 45%, yes or no?* Only the label and the class name change:"""),
-        code('''from sklearn.linear_model import LogisticRegression
-from sklearn.neighbors import KNeighborsClassifier
+With the missing countries (red squares) the model changes a lot. Very poor and very rich countries don't follow the trend. The partial-data model was trained on **non-representative data**, so it wouldn't generalise well.
 
-y_class = train["lvef_lte_45_flag"].values          # 1 = LVEF <= 45 %, 0 = not
+Two dangers named in the book:
+* **Sampling noise**: the sample is too small, so it's non-representative by chance.
+* **Sampling bias**: the way the data was collected is flawed, even with a large sample."""),
 
-for clf in [LogisticRegression(), KNeighborsClassifier(n_neighbors=25)]:
-    clf.fit(X, y_class)
-    p = clf.predict_proba(X_new)[0, 1]
-    print(f"{type(clf).__name__:22s} probability of LVEF <= 45% at QRS 150 ms: {p:.0%}")'''),
-
-        # ---------------------------------------------------------------- 5
+        # ------------------------------------------------------------ 5
         md("""
-## 5. Overfitting and underfitting
-**Overfitting:** the model fits the training data too closely, including its noise, and does badly on new patients. It happens when the model is too complex for the amount of data.
-
-**Underfitting:** the model is too simple to capture the real pattern.
-
-The book shows overfitting with a very flexible (high-degree polynomial) model trained on few countries. We do the same with **15 patients**:"""),
-        code('''from sklearn.pipeline import make_pipeline
+## 5. Main challenge: overfitting
+A model that is too complex can fit the training data very well and still be useless for new data. The book shows a degree-10 polynomial on the full data:"""),
+        code('''from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import PolynomialFeatures, StandardScaler
 
-small = train.sample(15, random_state=105)               # only 15 training patients
-X_small, y_small = small[["qrs_duration"]].values, small["lvef"].values
+pipeline_reg = Pipeline([
+    ("poly", PolynomialFeatures(degree=10, include_bias=False)),
+    ("scal", StandardScaler()),
+    ("lin", LinearRegression())])
+pipeline_reg.fit(Xfull, yfull)
 
-# new patients to test on, within the same QRS range (no extrapolation)
-lo, hi = X_small.min(), X_small.max()
-test_in = test[test["qrs_duration"].between(lo, hi)]
-X_test, y_test = test_in[["qrs_duration"]].values, test_in["lvef"].values
-xs_in = np.linspace(lo, hi, 200).reshape(-1, 1)
-
-def poly_model(degree):
-    return make_pipeline(PolynomialFeatures(degree, include_bias=False), StandardScaler(), LinearRegression())
-
-fig, axes = plt.subplots(1, 3, figsize=(15, 4), sharey=True)
-for ax, degree in zip(axes, [1, 4, 12]):
-    m = poly_model(degree).fit(X_small, y_small)
-    ax.scatter(X_test[:, 0], y_test, s=4, alpha=0.15, color="#257de0", label="new patients (test)")
-    ax.scatter(X_small[:, 0], y_small, s=40, color="#16233f", label="15 training patients")
-    ax.plot(xs_in, m.predict(xs_in), color="#c4122f", linewidth=2)
-    ax.set_title(f"degree {degree}"); ax.set_xlabel("QRS duration (ms)"); ax.set_xlim(55, 145); ax.set_ylim(0, 90)
-axes[0].set_ylabel("LVEF (%)"); axes[0].legend(loc="lower left", fontsize=8)
-plt.tight_layout(); plt.show()'''),
-        md("Numbers make it clearer. The **training error** keeps falling as the model gets more flexible, but the **test error** (on patients the model never saw) shoots up:"),
-        code('''rows = []
-for degree in range(1, 13):
-    m = poly_model(degree).fit(X_small, y_small)
-    rows.append({"degree": degree,
-                 "training error": np.sqrt(mean_squared_error(y_small, m.predict(X_small))),
-                 "test error": np.sqrt(mean_squared_error(y_test, m.predict(X_test)))})
-errors = pd.DataFrame(rows).set_index("degree")
-errors.plot(marker="o", figsize=(7, 4), color=["#16233f", "#c4122f"], grid=True)
-plt.ylabel("RMSE (LVEF points)"); plt.title("Training vs. test error")
-plt.show()
-errors.round(1).T'''),
+full_country_stats.plot(kind="scatter", figsize=(9, 3.5), x=gdppc_col, y=lifesat_col, grid=True)
+plt.plot(X_wide, pipeline_reg.predict(X_wide[:, np.newaxis]))
+plt.axis([0, 115_000, min_life_sat, max_life_sat])
+plt.show()'''),
         md("""
-### Fixing overfitting: regularisation
-The book lists the cures for overfitting: get more data, reduce noise, or **simplify the model**. **Regularisation** simplifies a model by constraining its parameters. `Ridge` is linear regression with a penalty on large parameters; `alpha` sets how strong it is (another hyperparameter):"""),
+It passes close to every training country, but would you trust its predictions between them?
+
+### Complex models also find patterns in noise
+The book's example: countries with a **w** in their name tend to have high life satisfaction. A complex model could pick up that rule, although it's pure chance:"""),
+        code('''w_countries = [c for c in full_country_stats.index if "W" in c.upper()]
+full_country_stats.loc[w_countries][lifesat_col]'''),
+        md("""
+### How to reduce overfitting
+* Simplify the model: fewer parameters, fewer features, or constraints.
+* Gather more training data.
+* Reduce noise in the data: fix errors, remove outliers.
+
+Constraining a model to make it simpler is called **regularisation**. The book trains a regularised linear model (`Ridge`) on the partial data. Its slope is pushed towards zero, and it ends up closer to the model trained on all the data:"""),
         code('''from sklearn.linear_model import Ridge
 
-plt.figure(figsize=(7, 4.5))
-plt.scatter(X_small[:, 0], y_small, s=40, color="#16233f", label="15 training patients", zorder=3)
-for alpha, colour in [(0, "#c4122f"), (0.1, "#f47230"), (10, "#257de0")]:
-    reg = LinearRegression() if alpha == 0 else Ridge(alpha=alpha)
-    m = make_pipeline(PolynomialFeatures(12, include_bias=False), StandardScaler(), reg).fit(X_small, y_small)
-    rmse = np.sqrt(mean_squared_error(y_test, m.predict(X_test)))
-    plt.plot(xs_in, m.predict(xs_in), color=colour, linewidth=2, label=f"degree 12, alpha = {alpha}  (test RMSE {rmse:.1f})")
-plt.xlim(55, 145); plt.ylim(0, 90); plt.xlabel("QRS duration (ms)"); plt.ylabel("LVEF (%)"); plt.legend(fontsize=8); plt.grid(True)
-plt.show()'''),
-        md("Same flexible model, same 15 patients. The stronger the regularisation, the calmer the curve and the lower the test error."),
+country_stats = lifesat.set_index("Country")
+ridge = Ridge(alpha=10**9.5)
+ridge.fit(country_stats[[gdppc_col]], country_stats[[lifesat_col]])
+t0ridge, t1ridge = ridge.intercept_[0], ridge.coef_.ravel()[0]
 
-        # ---------------------------------------------------------------- 6
-        md("""
-## 6. Non-representative training data
-A model can only generalise to patients like the ones it was trained on. The book shows how adding a few missing countries changes the model completely. Here: what if we had trained **only on inpatients**, then used the model in **outpatients**?"""),
-        code('''groups = {"inpatients only": train[train["location_setting"] == "inpatient"],
-          "outpatients only": train[train["location_setting"] == "outpatient"],
-          "all patients": train}
-outpatients_test = test[test["location_setting"] == "outpatient"]
-
-plt.figure(figsize=(7, 4.5))
-for (name, data), colour in zip(groups.items(), ["#c4122f", "#257de0", "#16233f"]):
-    m = LinearRegression().fit(data[["qrs_duration"]].values, data["lvef"].values)
-    err = np.sqrt(mean_squared_error(outpatients_test["lvef"], m.predict(outpatients_test[["qrs_duration"]].values)))
-    plt.plot(xs, m.predict(xs), color=colour, linewidth=2, label=f"trained on {name}: error in outpatients {err:.2f}")
-    print(f"Trained on {name:17s} mean LVEF {data['lvef'].mean():.1f}%  -> RMSE in outpatients {err:.2f}")
-plt.xlim(60, 180); plt.ylim(20, 75); plt.xlabel("QRS duration (ms)"); plt.ylabel("predicted LVEF (%)"); plt.legend(fontsize=8); plt.grid(True)
+country_stats.plot(kind="scatter", x=gdppc_col, y=lifesat_col, figsize=(9, 3.5))
+missing_data.plot(kind="scatter", x=gdppc_col, y=lifesat_col, marker="s", color="r", grid=True, ax=plt.gca())
+plt.plot(X_wide, t0 + t1 * X_wide, "b:", label="linear model on partial data")
+plt.plot(X_wide, t0full + t1full * X_wide, "k-", label="linear model on all data")
+plt.plot(X_wide, t0ridge + t1ridge * X_wide, "b--", label="regularized linear model on partial data")
+plt.legend(loc="lower right"); plt.axis([0, 115_000, min_life_sat, max_life_sat])
 plt.show()'''),
         md("""
-The inpatient-trained model has learned a sicker population, so it predicts lower EFs for outpatients. This is **sampling bias**. Always ask: *does my training data represent the patients the model will be used on?*"""),
+The strength of regularisation (`alpha`) is a **hyperparameter**: set before training and held constant during it.
 
-        # ---------------------------------------------------------------- 7
+**Underfitting** is the opposite problem: the model is too simple to learn the structure of the data, like a straight line for a curved trend. Fixes: a more powerful model, better features, or fewer constraints."""),
+
+        # ------------------------------------------------------------ 6
         md("""
-## 7. Testing and validating
-To know how well a model will do on **new** patients, keep some patients aside:
+## 6. Testing and validating
+The only way to know how well a model generalises is to try it on **new cases**. So we split the data:
 
-| Set | Used for | Analogy |
-|---|---|---|
-| **Training set** | fitting the parameters | studying the textbook |
-| **Validation set** | comparing models and choosing hyperparameters (*model selection*) | practice exams |
-| **Test set** | one final estimate of the error on new patients (the *generalisation error*) | the real exam, taken once |
+| Set | Purpose |
+|---|---|
+| **Training set** | train the model |
+| **Validation set** | compare models and tune hyperparameters (**model selection**) |
+| **Test set** | estimate the **generalisation error** once, at the very end |
 
-Let's use the validation set to choose `k` for nearest neighbours, then check the winner on the test set **once**:"""),
-        code('''val = cohort[cohort["split"] == "val"].dropna(subset=["qrs_duration"])
-X_val, y_val = val[["qrs_duration"]].values, val["lvef"].values
+If the training error is low but the generalisation error is high, the model is overfitting.
 
-results = {}
-for k in [1, 3, 10, 30, 100, 300, 1000]:
-    knn = KNeighborsRegressor(n_neighbors=k).fit(X, y)
-    results[k] = np.sqrt(mean_squared_error(y_val, knn.predict(X_val)))
-    print(f"k = {k:5d}   validation RMSE = {results[k]:.2f}")
+**Data mismatch.** Sometimes the training data isn't perfectly like the data the model will see in production. The book's example: a flower app trained on millions of web photos, but used on photos taken with phones. Make sure the validation and test sets are *only* production-like data. Then hold out part of the training data as a **train-dev set**:
+* poor on train-dev → the model overfits the training set;
+* good on train-dev but poor on validation → data mismatch.
 
-best_k = min(results, key=results.get)
-final = KNeighborsRegressor(n_neighbors=best_k).fit(X, y)
-print(f"\\nBest k on validation: {best_k}.  Test RMSE (used once): {np.sqrt(mean_squared_error(test['lvef'], final.predict(test[['qrs_duration']].values))):.2f}")'''),
+**No Free Lunch.** If you make no assumptions about the data, no model is guaranteed to work better than another (David Wolpert, 1996). In practice you make reasonable assumptions and evaluate a few reasonable models.
+
+Let's estimate the generalisation error of three models by holding out a quarter of the countries:"""),
+        code('''from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(Xfull, yfull, test_size=0.25, random_state=42)
+
+for name, mdl in [("linear regression", LinearRegression()),
+                  ("3-nearest neighbours", KNeighborsRegressor(n_neighbors=3)),
+                  ("degree-10 polynomial", pipeline_reg)]:
+    mdl.fit(X_train, y_train)
+    train_rmse = np.sqrt(mean_squared_error(y_train, mdl.predict(X_train)))
+    test_rmse = np.sqrt(mean_squared_error(y_test, mdl.predict(X_test)))
+    print(f"{name:22s} training RMSE {train_rmse:5.2f}   test RMSE {test_rmse:7.2f}")'''),
         md("""
-### Data mismatch and the train-dev set
-Sometimes the training data differs from the data the model will really see: ECGs from another manufacturer, a different hospital, another country. The book's advice:
+The degree-10 polynomial has the lowest training error, but its test error is enormous: away from the training countries its curve swings wildly, so its predictions for new countries are nonsense. That is overfitting, measured. With only 36 countries these numbers are noisy. Chapter 2 shows how **cross-validation** gives more reliable estimates.
 
-1. The **validation and test sets** must look like the real deployment data.
-2. Keep an extra **train-dev set**: a slice of the *training* data held out.
-   * Good on train-dev but bad on validation → **data mismatch** (the deployment data is different).
-   * Bad on train-dev already → the model is **overfitting** the training data.
+## 7. Stepping back
+What to remember from Chapter 1:
+* A machine-learning program improves at a task by learning from examples, rather than from rules someone wrote by hand.
+* ML systems differ in how they are supervised, whether they learn in batches or online, and whether they generalise from stored examples (instance-based) or from fitted parameters (model-based).
+* A typical project: collect a training set, choose a model, let the algorithm fit it, then use it on new cases.
+* Performance suffers when the training data is too small, unrepresentative, noisy or full of irrelevant features, and when the model is too simple (underfitting) or too complex (overfitting).
 
-### No Free Lunch
-No model is best for every dataset. Linear regression won today. On other data, nearest neighbours or a neural network might. The only way to know is to try reasonable models and compare them on validation data, which is exactly the workflow of Session 2."""),
-
-        # ---------------------------------------------------------------- 8
-        md("""
-## 8. Stepping back
-* Machine learning makes a program better at a task by **learning from data** instead of following hand-written rules.
-* **Model-based** learners (linear regression) learn parameters by minimising a **cost function**. **Instance-based** learners (k-nearest neighbours) compare new cases with stored examples.
-* **Hyperparameters** (like `k`, `degree`, `alpha`) are chosen by us, using a **validation set**.
-* A model that is too complex for the data **overfits**. A model that is too simple **underfits**. **Regularisation** and more data fight overfitting.
-* Training data must **represent** the cases the model will meet. The **test set** estimates performance on new cases, and is used once.
-
-**Next session (Chapter 2):** a complete project with all seven ECG features: preparing the data, pipelines, cross-validation and fine-tuning."""),
+**Next session:** Chapter 2, an end-to-end machine learning project."""),
         md(FOOTER),
     ]
     save(cells, rel)

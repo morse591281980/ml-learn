@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 1: The Machine Learning landscape</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-condensed@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-condensed@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5/400.css">
+<style>
+:root{
+  --paper:#ffffff; --grid:#edf0f5;
+  --ink:#16233f; --ink-2:#55607a;
+  --accent:#6741d9;          /* model lines and UI */
+  --s-a:#257de0;             /* data points */
+  --s-b:#f47230;             /* highlighted / new data */
+  --s-c:#00b894;
+  --panel:#f5f6fa; --rule:#d9dde6;
+  --display:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+}
+/* graph paper */
+.reveal-viewport{background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:40px 40px}
+.reveal{font-family:var(--body);font-size:30px;color:var(--ink);line-height:1.38}
+.reveal .slides{text-align:left}
+.reveal .slides section{height:100%;padding:0}
+.reveal h1,.reveal h2,.reveal h3{font-family:var(--display);color:var(--ink);text-transform:none;letter-spacing:-.01em;margin:0 0 .45em}
+.reveal h1{font-size:3.2em;font-weight:700;line-height:1.0}
+.reveal h2{font-size:1.6em;font-weight:700;line-height:1.08;max-width:32ch}
+.reveal h3{font-size:1em;font-weight:600;margin-bottom:.3em}
+.reveal p{margin:0 0 .6em;max-width:34em}
+.reveal ul{margin:0 0 .5em 1.1em}
+.reveal li{margin:.18em 0}
+.reveal strong{font-weight:600}
+.reveal a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.reveal code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.9em}
+.small{font-size:.72em;color:var(--ink-2)}
+.lede{font-size:1.1em;max-width:28em}
+.sheet{background:rgba(255,255,255,.96);border-left:4px solid var(--accent);padding:34px 44px;position:absolute;inset:40px 40px 52px 40px;box-sizing:border-box}
+.sheet.plain{border-left-color:var(--ink)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.cols.wide-left{grid-template-columns:1.35fr 1fr}
+.cols.three{grid-template-columns:repeat(3,1fr);gap:24px}
+.box{background:var(--panel);padding:16px 20px;border-top:3px solid var(--ink)}
+.box.a{border-top-color:var(--s-a)} .box.b{border-top-color:var(--s-b)} .box.acc{border-top-color:var(--accent)}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+.cols.three .box p{font-size:.85em}
+/* title + dividers */
+.title-slide .sheet{inset:0;border:none;background:transparent;padding:80px 80px}
+.title-slide h1{max-width:11ch;background:rgba(255,255,255,.92);display:inline;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 .1em}
+.title-slide .meta{margin-top:1.1em;font-size:.8em;color:var(--ink-2);background:rgba(255,255,255,.92);display:inline-block;padding:4px 10px}
+#titleCanvas{position:absolute;right:60px;bottom:70px;width:560px;height:380px}
+.divider .sheet{inset:0;background:transparent;border:none;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 80px}
+.divider h2{font-size:2.6em;max-width:16ch;background:rgba(255,255,255,.94);padding:0 .15em}
+.divider p{margin-top:.6em;background:rgba(255,255,255,.94);padding:4px 10px}
+.divider .rule{width:120px;height:6px;background:var(--accent);margin-bottom:24px}
+/* controls */
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.62em;margin:6px 0 10px}
+.ctl button{font:inherit;font-weight:600;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:6px 14px;border-radius:4px;cursor:pointer}
+.ctl button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.ctl button:focus-visible,.ctl input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ctl input[type=range]{width:200px;accent-color:var(--accent)}
+.ctl label{min-width:5.5em}
+.readout{font-size:.68em;background:var(--panel);padding:12px 16px;min-height:2.6em}
+svg text{font-family:var(--body)}
+.axis line{stroke:#9aa3b5} .axis text{fill:var(--ink-2);font-size:13px}
+.gridline{stroke:#e6e9f0}
+svg.fitchart{display:block;max-height:420px;width:100%}
+.flow{display:flex;align-items:center;gap:8px;font-size:.56em;margin:6px 0 10px}
+.flow .node{border:2px solid var(--ink);background:#fff;padding:8px 10px;text-align:center}
+.flow .node.hot{border-color:var(--accent);color:var(--accent);font-weight:600}
+.flow .arr{color:var(--ink-2);font-size:1.1em}
+pre.code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.56em;line-height:1.45;background:var(--ink);color:#fff;padding:14px 18px;margin:0 0 10px;box-shadow:none;width:auto;white-space:pre}
+pre.code .cm{color:#a9b9e0}
+ul.steps{list-style:none;margin:0;padding:0}
+ul.steps li{font-size:.78em;margin:0 0 12px;padding-left:14px;border-left:3px solid var(--accent)}
+.appgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.app{background:var(--panel);padding:12px 14px;border-top:3px solid var(--rule)}
+.app.on{border-top-color:var(--accent)}
+.app h3{font-size:.66em;margin-bottom:.2em}
+.app p{font-size:.55em;color:var(--ink-2);margin:0 0 .4em}
+.app .tech{font-size:.52em;color:var(--ink-2)} .app.on .tech{color:var(--ink);font-weight:600}
+.mapgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.mapc{background:var(--panel);padding:10px 12px;position:relative;border-top:3px solid var(--rule)}
+.mapc h3{font-size:.64em;margin-bottom:.2em}
+.mapc p{font-size:.52em;color:var(--ink-2);margin:0}
+.mapc.on{background:#fff;outline:2px solid var(--accent);outline-offset:-2px;border-top-color:var(--accent)}
+.today{font-size:.5em;font-weight:600;background:var(--accent);color:#fff;padding:1px 7px;border-radius:3px;margin-left:6px;vertical-align:middle;font-style:normal}
+.mapc .today{position:absolute;top:8px;right:8px;margin:0}
+.pair{display:flex;gap:10px;font-size:.6em}
+.pair span{flex:1;background:var(--panel);padding:10px 12px;border-top:3px solid var(--rule)}
+.pair span.on{border-top-color:var(--accent)}
+details{background:var(--panel);margin:8px 0;padding:10px 16px;font-size:.68em}
+details summary{cursor:pointer;font-weight:600}
+details p{margin:.4em 0 0}
+.guess h3{margin-bottom:.2em}
+.guess .gdp{font-size:.7em;color:var(--ink-2)}
+.guess .answer{display:flex;justify-content:space-between;font-size:.66em;margin-top:10px;padding-top:8px;border-top:2px solid var(--accent)}
+.guess .answer[hidden]{display:none}
+table.data{border-collapse:collapse;font-size:.64em;width:100%}
+table.data th,table.data td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:left}
+table.data th{font-weight:600;color:var(--ink-2)}
+.legend-row{display:flex;gap:22px;font-size:.6em;margin-top:8px;flex-wrap:wrap}
+.legend-row span{display:inline-flex;align-items:center;gap:8px}
+.reveal .controls{color:var(--accent)}
+.reveal .progress{color:var(--accent);height:4px}
+.reveal .slide-number{top:10px;bottom:auto;right:14px;background:transparent;color:var(--ink-2);font-family:var(--body);font-size:14px}
+@media (prefers-reduced-motion: reduce){#titleCanvas{display:none}}
+</style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- 1 TITLE -->
+<section class="title-slide">
+  <canvas id="titleCanvas" aria-hidden="true"></canvas>
+  <div class="sheet">
+    <h1>The Machine Learning landscape</h1><br>
+    <div class="meta">Session 1 of 8, with Géron Chapter 1</div>
+  </div>
+  <aside class="notes">Today students train, tune, break and test a model, and leave with the whole vocabulary of Chapter 1. We play first, then name what we did. The animation shows a line learning to fit the chapter's dataset. Press S for notes, F for full screen, Esc for an overview.</aside>
+</section>
+
+<!-- 2 WARM-UP -->
+<section>
+  <div class="sheet">
+    <h2>Warm-up: does money make people happier?</h2>
+    <p>Life satisfaction is a 0–10 score from the OECD. Guess it for three countries, knowing only their GDP per capita.</p>
+    <div class="cols three" id="guessCards"></div>
+    <div class="ctl" style="margin-top:14px"><button id="revealGuess">Show the answers</button></div>
+    <div class="readout" id="guessOut" aria-live="polite">Who will be closer: you, or a straight line fitted to 26 other countries?</div>
+  </div>
+  <aside class="notes">Collect a few guesses for each country. The model shown was trained on the other 26 countries in the book's dataset (leave-one-out), so it never saw the country it predicts. It does well for Denmark and Greece and misses Israel: GDP explains part of life satisfaction, not all of it.</aside>
+</section>
+
+<!-- 3 WHAT IS ML -->
+<section>
+  <div class="sheet">
+    <h2>Machine learning: improving at a task by learning from data</h2>
+    <div class="cols">
+      <div class="box">
+        <h3>Traditional approach</h3>
+        <div class="flow"><div class="node">you write rules</div><div class="arr">→</div><div class="node">program</div><div class="arr">→</div><div class="node">answers</div></div>
+        <p class="small">A spam filter built from rules ("4U", "credit card", "free"…) grows into a long, fragile list that spammers learn to dodge.</p>
+      </div>
+      <div class="box acc">
+        <h3>Machine learning approach</h3>
+        <div class="flow"><div class="node">examples + labels</div><div class="arr">→</div><div class="node hot">learning</div><div class="arr">→</div><div class="node">model</div></div>
+        <p class="small">A spam filter learned from emails people flagged as spam. It adapts when spammers change tactics.</p>
+      </div>
+    </div>
+    <p style="margin-top:20px">Tom Mitchell (1997): a program learns from <strong>experience E</strong> on a <strong>task T</strong>, measured by <strong>performance P</strong>, if P improves with E.</p>
+    <p class="small">Spam filter: T = flag spam, E = the training emails, P = the share of emails classified correctly (accuracy).</p>
+  </div>
+  <aside class="notes">This is the book's spam-filter example. Arthur Samuel's older definition: the field that lets computers learn without being explicitly programmed. Training set, training instances (samples), model: introduce the words here.</aside>
+</section>
+
+<!-- 4 WHY + APPLICATIONS -->
+<section>
+  <div class="sheet">
+    <h2>What machine learning is used for</h2>
+    <p class="small">Examples from Chapter 1. Highlighted: techniques this course covers.</p>
+    <div class="appgrid">
+      <div class="app on"><h3>Classify images</h3><p>Spot faulty products on a production line</p><span class="tech">CNNs · Session 7</span></div>
+      <div class="app on"><h3>Detect tumours in scans</h3><p>Label every pixel of a brain scan</p><span class="tech">CNNs (segmentation) · Session 7</span></div>
+      <div class="app on"><h3>Forecast a number</h3><p>Next year's revenue from past figures</p><span class="tech">Regression · Sessions 1, 2, 4</span></div>
+      <div class="app on"><h3>Detect fraud</h3><p>Flag unusual credit-card transactions</p><span class="tech">Anomaly detection · Session 5</span></div>
+      <div class="app on"><h3>Segment clients</h3><p>Group customers by behaviour</p><span class="tech">Clustering · Session 5</span></div>
+      <div class="app on"><h3>Visualise complex data</h3><p>Show high-dimensional data in 2-D</p><span class="tech">Dimensionality reduction · Session 5</span></div>
+      <div class="app"><h3>Understand text and speech</h3><p>Classify articles, summarise, chatbots</p><span class="tech">NLP</span></div>
+      <div class="app"><h3>Play a game</h3><p>A bot that learns by trial and reward</p><span class="tech">Reinforcement learning</span></div>
+    </div>
+    <p class="small" style="margin-top:14px">ML is worth it when the rules would be long and fragile, when no traditional solution works, when the environment keeps changing, or when you want insight from large amounts of data.</p>
+  </div>
+  <aside class="notes">Géron lists these applications and the four reasons to use ML. Point out the course map: highlighted tiles are what we will cover.</aside>
+</section>
+
+<!-- 5 DIVIDER -->
+<section class="divider">
+  <div class="sheet"><div class="rule"></div><h2>Train a model by hand</h2><p>Model-based learning: the book's first worked example</p></div>
+</section>
+
+<!-- 6 FIT A LINE -->
+<section>
+  <div class="sheet">
+    <h2>You are the learning algorithm</h2>
+    <div class="cols wide-left">
+      <div><svg id="lineSvg" class="fitchart" viewBox="0 0 640 410" role="img" aria-label="Life satisfaction against GDP per capita, with an adjustable line"></svg></div>
+      <div>
+        <p class="formula" style="font-size:.74em">life satisfaction = <b id="t0v"></b> + <b id="t1v"></b> × GDP</p>
+        <div class="ctl"><label for="t0">θ₀ intercept</label><input type="range" id="t0" min="0" max="10" step="0.02" value="6.5"></div>
+        <div class="ctl"><label for="t1">θ₁ slope</label><input type="range" id="t1" min="-10" max="12" step="0.05" value="0"></div>
+        <div class="readout" aria-live="polite">Cost (RMSE): <b id="costV" style="font-size:1.25em"></b><br><span id="bestV" class="small"></span></div>
+        <div class="ctl" style="margin-top:10px"><button id="fitBtn">Let the algorithm fit</button><button id="resetBtn">Reset</button></div>
+        <p class="small" id="predV"></p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Ask a volunteer to drive the sliders and minimise the cost. The grey lines are the errors the cost adds up. Then press "Let the algorithm fit": it jumps to the minimum. The book's best fit is θ₀ = 3.75 and θ₁ = 6.78 × 10⁻⁵, and its prediction for Cyprus is 6.30.</aside>
+</section>
+
+<!-- 7 WHAT YOU JUST DID -->
+<section>
+  <div class="sheet">
+    <h2>What you just did, in machine-learning words</h2>
+    <div class="cols">
+      <ul class="steps">
+        <li><strong>Model selection:</strong> we chose a linear model with one feature.</li>
+        <li><strong>Parameters:</strong> θ₀ and θ₁, the values the algorithm adjusts.</li>
+        <li><strong>Cost function:</strong> measures how bad the fit is. Training minimises it.</li>
+        <li><strong>Training:</strong> searching for the parameter values with the lowest cost.</li>
+        <li><strong>Inference:</strong> using the trained model on a new case, like Cyprus.</li>
+      </ul>
+      <div>
+        <p class="small" style="margin-bottom:6px">Code Example 1-1 from the book:</p>
+<pre class="code">lifesat = pd.read_csv(data_root + <span class="cm">"lifesat/lifesat.csv"</span>)
+X = lifesat[[<span class="cm">"GDP per capita (USD)"</span>]].values
+y = lifesat[[<span class="cm">"Life satisfaction"</span>]].values
+
+<span class="cm"># Select a linear model</span>
+model = LinearRegression()
+<span class="cm"># Train the model</span>
+model.fit(X, y)
+<span class="cm"># Make a prediction for Cyprus</span>
+X_new = [[37_655.2]]
+print(model.predict(X_new))  <span class="cm"># [[6.30]]</span></pre>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">X holds the features (one row per country), y the labels. The notebook runs exactly this code.</aside>
+</section>
+
+<!-- 8 DIVIDER -->
+<section class="divider">
+  <div class="sheet"><div class="rule"></div><h2>A model with no formula</h2><p>Instance-based learning and hyperparameters</p></div>
+</section>
+
+<!-- 9 KNN -->
+<section>
+  <div class="sheet">
+    <h2>Predict from the most similar countries</h2>
+    <div class="cols wide-left">
+      <div>
+        <div class="ctl"><label for="kS">k = <b id="kV">3</b></label><input type="range" id="kS" min="1" max="15" value="3"></div>
+        <svg id="knnSvg" class="fitchart" viewBox="0 0 640 380" role="img" aria-label="k-nearest neighbours regression. Click to choose a GDP."></svg>
+      </div>
+      <div>
+        <p><strong>Click the chart</strong> to choose a new country's GDP.</p>
+        <div class="readout" id="knnOut" aria-live="polite"></div>
+        <p class="small" style="margin-top:12px">k-nearest neighbours stores the training countries and averages the k with the closest GDP. There are no parameters: the data <em>is</em> the model.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Starts at Cyprus with k = 3, the book's example: prediction 6.33, close to the linear model's 6.30. Then show k = 1 (jumpy) and k = 15 (flat).</aside>
+</section>
+
+<!-- 10 MODEL VS INSTANCE -->
+<section>
+  <div class="sheet">
+    <h2>Two ways to generalise, and one new word</h2>
+    <table class="data" style="margin-bottom:16px">
+      <tr><th></th><th>Model-based (linear regression)</th><th>Instance-based (k-nearest neighbours)</th></tr>
+      <tr><td>Learns</td><td>parameters θ₀, θ₁</td><td>nothing: it stores the examples</td></tr>
+      <tr><td>Predicts by</td><td>applying the formula</td><td>comparing with the most similar examples</td></tr>
+      <tr><td>Prediction for Cyprus</td><td>6.30</td><td>6.33 (k = 3)</td></tr>
+    </table>
+    <div class="cols">
+      <div class="box acc"><h3>Hyperparameter</h3><p class="small">A setting of the learning algorithm that <strong>you</strong> choose before training, such as k. Parameters are learned; hyperparameters are chosen.</p></div>
+      <div class="box"><h3>Regression or classification?</h3><p class="small">Predicting a number (life satisfaction, a house price) is <strong>regression</strong>. Predicting a category (spam or not) is <strong>classification</strong>.</p></div>
+    </div>
+<pre class="code" style="margin-top:14px"><span class="cm"># the book swaps models by changing two lines</span>
+from sklearn.neighbors import KNeighborsRegressor
+model = KNeighborsRegressor(n_neighbors=3)</pre>
+  </div>
+  <aside class="notes">How do we choose k, or any hyperparameter? Not by looking at the training data. That leads to the next part: what goes wrong.</aside>
+</section>
+
+<!-- 11 DIVIDER -->
+<section class="divider">
+  <div class="sheet"><div class="rule"></div><h2>What can go wrong</h2><p>Bad data, and bad models</p></div>
+</section>
+
+<!-- 12 NON-REPRESENTATIVE DATA -->
+<section>
+  <div class="sheet">
+    <h2>Non-representative training data</h2>
+    <div class="cols wide-left">
+      <div>
+        <div class="ctl"><button id="missBtn" aria-pressed="false">Add the missing countries</button></div>
+        <svg id="missSvg" class="fitchart" viewBox="0 0 640 380" role="img" aria-label="Linear models trained on part of the countries and on all of them"></svg>
+      </div>
+      <div>
+        <p class="small">Our training data only had countries with a GDP between $23,500 and $62,500. Add the poorer and richer ones and see what happens to the line.</p>
+        <div class="readout" id="missOut" aria-live="polite"></div>
+        <p class="small" style="margin-top:12px"><strong>Sampling noise:</strong> a small sample is unrepresentative by chance.<br><strong>Sampling bias:</strong> a flawed collection method, even with a large sample.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The book's famous sampling-bias example: the Literary Digest poll of the 1936 US election. It surveyed 10 million people, but its mailing lists favoured wealthier voters, and it predicted the wrong winner. Size doesn't fix bias.</aside>
+</section>
+
+<!-- 13 OVERFITTING -->
+<section>
+  <div class="sheet">
+    <h2>Overfitting: too complex for the data</h2>
+    <div class="cols wide-left">
+      <div>
+        <div class="ctl"><label for="degS">Polynomial degree: <b id="degV">1</b></label><input type="range" id="degS" min="1" max="10" value="1"></div>
+        <svg id="ofSvg" class="fitchart" viewBox="0 0 640 370" role="img" aria-label="A polynomial fitted to all 36 countries"></svg>
+      </div>
+      <div>
+        <svg id="errSvg" viewBox="0 0 400 170" width="100%" role="img" aria-label="Training error and error on left-out countries"></svg>
+        <div class="readout" id="ofOut" aria-live="polite"></div>
+        <p class="small" style="margin-top:10px">"Left-out" error: each country is predicted by a model trained without it, a fair test of new data.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Degree 10 is the book's overfitting figure. Training error keeps falling while the error on left-out countries explodes. The book's analogy: one taxi driver in a foreign country rips you off, and you conclude that all taxi drivers there are thieves. Also mention the book's "w" example: countries with a w in their name (New Zealand, Norway, Sweden, Switzerland) score high, a pattern that is pure chance but that a complex model could learn.</aside>
+</section>
+
+<!-- 14 REGULARISATION -->
+<section>
+  <div class="sheet">
+    <h2>Fighting overfitting with regularisation</h2>
+    <div class="cols wide-left">
+      <div>
+        <div class="ctl"><label for="alS">Regularisation strength: <b id="alV">none</b></label><input type="range" id="alS" min="0" max="100" value="0"></div>
+        <svg id="regSvg" class="fitchart" viewBox="0 0 640 370" role="img" aria-label="Regularised linear model trained on part of the data"></svg>
+      </div>
+      <div>
+        <p class="small">The dashed line is trained on the <strong>partial</strong> data only. Regularisation constrains its slope. Watch it move towards the model trained on <strong>all</strong> the data (black).</p>
+        <div class="box b" style="margin-top:10px"><h3>Overfitting: cures</h3><p class="small">Simplify the model, regularise, get more data, reduce noise.</p></div>
+        <div class="box a" style="margin-top:10px"><h3>Underfitting: cures</h3><p class="small">A more powerful model, better features, fewer constraints.</p></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">This is the book's Ridge example (alpha up to 10^9.5). The regularisation strength is a hyperparameter: it is set before training and stays fixed during training.</aside>
+</section>
+
+<!-- 15 TESTING AND VALIDATING -->
+<section>
+  <div class="sheet">
+    <h2>Testing and validating</h2>
+    <svg viewBox="0 0 1100 84" width="100%" role="img" aria-label="Training 70 percent, validation 15 percent, test 15 percent">
+      <rect x="0" y="10" width="766" height="64" fill="#257de0"/><rect x="770" y="10" width="161" height="64" fill="#00b894"/><rect x="935" y="10" width="165" height="64" fill="#16233f"/>
+      <text x="20" y="50" fill="#fff" font-size="22" font-weight="600">Training set</text>
+      <text x="784" y="50" fill="#16233f" font-size="19" font-weight="600">Validation</text>
+      <text x="952" y="50" fill="#fff" font-size="19" font-weight="600">Test</text>
+    </svg>
+    <div class="cols three" style="margin-top:12px">
+      <div class="box a"><h3>Training set</h3><p>Fit the parameters.</p></div>
+      <div class="box" style="border-top-color:#00b894"><h3>Validation set</h3><p>Compare models and tune hyperparameters: <strong>model selection</strong>.</p></div>
+      <div class="box"><h3>Test set</h3><p>Used once, at the end: estimates the <strong>generalisation error</strong> on new cases.</p></div>
+    </div>
+    <p class="small" style="margin-top:14px">Low training error but high generalisation error means overfitting. With little data, <strong>cross-validation</strong> reuses it efficiently (Chapter 2). A common split: 80% training, 20% test, part of the training set held out for validation.</p>
+  </div>
+  <aside class="notes">Tuning hyperparameters on the test set makes the test score optimistic: the model has been adapted to that particular set. Hence the separate validation set (holdout validation).</aside>
+</section>
+
+<!-- 16 DATA MISMATCH -->
+<section>
+  <div class="sheet">
+    <h2>Data mismatch: when training data isn't like real data</h2>
+    <p class="small">The book's example: an app that recognises flowers, trained on millions of web photos, but used on photos taken with phones.</p>
+    <svg viewBox="0 0 1160 110" width="100%" role="img" aria-label="Web photos split into training and train-dev; phone photos split into validation and test">
+      <text x="0" y="20" font-size="17" fill="#55607a">Web photos (plenty)</text>
+      <rect x="0" y="32" width="470" height="56" fill="#257de0"/><text x="16" y="66" fill="#fff" font-size="19" font-weight="600">Training</text>
+      <rect x="474" y="32" width="150" height="56" fill="#9cc3f2"/><text x="488" y="66" fill="#16233f" font-size="19" font-weight="600">Train-dev</text>
+      <text x="680" y="20" font-size="17" fill="#55607a">Phone photos (like real use)</text>
+      <rect x="680" y="32" width="236" height="56" fill="#00b894"/><text x="694" y="66" fill="#16233f" font-size="19" font-weight="600">Validation</text>
+      <rect x="920" y="32" width="236" height="56" fill="#16233f"/><text x="934" y="66" fill="#fff" font-size="19" font-weight="600">Test</text>
+    </svg>
+    <div class="cols" style="margin-top:12px">
+      <div class="box b"><h3>Bad on train-dev</h3><p class="small">The model overfits the training set. Simplify, regularise, get more data.</p></div>
+      <div class="box a"><h3>Good on train-dev, bad on validation</h3><p class="small">Data mismatch. Make the web photos look more like phone photos.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Validation and test sets must be as representative as possible of production data. The train-dev set tells you which of the two problems you have.</aside>
+</section>
+
+<!-- 17 MAP -->
+<section>
+  <div class="sheet">
+    <h2>The map of machine learning</h2>
+    <p class="small">Three questions classify any ML system. Today's models are marked.</p>
+    <h3>How is it supervised during training?</h3>
+    <div class="mapgrid">
+      <div class="mapc on"><h3>Supervised</h3><p>Every example has its label: spam filter, house prices</p><span class="today">today</span></div>
+      <div class="mapc"><h3>Unsupervised</h3><p>No labels: group a blog's visitors into clusters</p></div>
+      <div class="mapc"><h3>Semi-supervised</h3><p>A few labels: name one face, the app tags it in every photo</p></div>
+      <div class="mapc"><h3>Self-supervised</h3><p>Labels made from the data: mask part of an image, predict it</p></div>
+      <div class="mapc"><h3>Reinforcement</h3><p>An agent acts and gets rewards: AlphaGo, walking robots</p></div>
+    </div>
+    <div class="cols" style="margin-top:16px">
+      <div><h3>Can it learn on the fly?</h3><div class="pair"><span class="on">Batch: train, then deploy <i class="today">today</i></span><span>Online: learns from each new example</span></div></div>
+      <div><h3>How does it generalise?</h3><div class="pair"><span class="on">Model-based <i class="today">today</i></span><span class="on">Instance-based <i class="today">today</i></span></div></div>
+    </div>
+  </div>
+  <aside class="notes">All examples are the book's. Online learning suits fast-changing data or data too large for memory (out-of-core learning); its learning rate controls how fast it adapts and how quickly it forgets.</aside>
+</section>
+
+<!-- 18 QUICK-FIRE -->
+<section>
+  <div class="sheet">
+    <h2>Quick-fire: what went wrong?</h2>
+    <p class="small">Shout the problem, then click to check.</p>
+    <details><summary>A poll of 10 million people, drawn from phone books and club lists, predicts the wrong election winner.</summary><p><b>Sampling bias.</b> Wealthier people were over-represented: a big sample doesn't fix a biased one.</p></details>
+    <details><summary>Your model scores 99% on its training data and 70% on new data.</summary><p><b>Overfitting.</b> Simplify, regularise or get more data.</p></details>
+    <details><summary>Half the measurements in the training set were recorded wrongly.</summary><p><b>Poor-quality data.</b> Clean it: fix or remove the errors and outliers.</p></details>
+    <details><summary>The model predicts happiness from whether a country's name contains a "w".</summary><p><b>Irrelevant features</b> (and overfitting to noise). Feature selection and engineering matter.</p></details>
+    <details><summary>A straight line can't even fit the training data.</summary><p><b>Underfitting.</b> Use a more powerful model or better features.</p></details>
+    <details><summary>Great on held-out web photos, poor on phone photos.</summary><p><b>Data mismatch.</b> Validation and test data must look like real use.</p></details>
+  </div>
+  <aside class="notes">These cover all of the book's main challenges: insufficient or non-representative data, poor quality, irrelevant features, overfitting, underfitting, plus data mismatch.</aside>
+</section>
+
+<!-- 19 NFL + STEPPING BACK -->
+<section>
+  <div class="sheet plain">
+    <h2>No free lunch, and stepping back</h2>
+    <div class="cols">
+      <p><strong>No Free Lunch</strong> (Wolpert, 1996): without assumptions about the data, no model is guaranteed to be better than another. In practice, you make reasonable assumptions and evaluate a few reasonable models.</p>
+      <div class="box">
+        <h3>Chapter 1 in five lines</h3>
+        <ul class="small">
+          <li>ML improves at a task by learning from data, not hand-written rules</li>
+          <li>Model-based learners fit parameters by minimising a cost</li>
+          <li>Instance-based learners compare with stored examples</li>
+          <li>Too complex overfits; too simple underfits</li>
+          <li>Validation chooses; the test set judges, once</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 20 NEXT -->
+<section>
+  <div class="sheet plain">
+    <h2>Before Session 2</h2>
+    <ul>
+      <li>Run the <a href="https://colab.research.google.com/github/morse591281980/ml-learn/blob/main/notebooks/01_the_machine_learning_landscape.ipynb" target="_blank" rel="noopener">Session 1 notebook in Colab</a>: the chapter's code, step by step</li>
+      <li>Read <strong>Géron, Chapter 2</strong>: an end-to-end machine learning project</li>
+    </ul>
+    <p class="small" style="margin-top:24px">Next time: the California housing dataset, data preparation, pipelines, cross-validation and fine-tuning.</p>
+  </div>
+</section>
+
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/notes/notes.js"></script>
+<script>
+const D = {"part": [["Russia", 26456.4, 5.8], ["Greece", 27287.1, 5.4], ["Turkey", 28385.0, 5.5], ["Latvia", 29932.5, 5.9], ["Hungary", 31007.8, 5.6], ["Portugal", 32181.2, 5.4], ["Poland", 32238.2, 6.1], ["Estonia", 35638.4, 5.7], ["Spain", 36215.4, 6.3], ["Slovenia", 36547.7, 5.9], ["Lithuania", 36732.0, 5.9], ["Israel", 38341.3, 7.2], ["Italy", 38992.1, 6.0], ["United Kingdom", 41627.1, 6.8], ["France", 42025.6, 6.5], ["New Zealand", 42404.4, 7.3], ["Canada", 45856.6, 7.4], ["Finland", 47260.8, 7.6], ["Belgium", 48210.0, 6.9], ["Australia", 48697.8, 7.3], ["Sweden", 50683.3, 7.3], ["Germany", 50922.4, 7.0], ["Austria", 51935.6, 7.1], ["Iceland", 52279.7, 7.5], ["Netherlands", 54209.6, 7.4], ["Denmark", 55938.2, 7.6], ["United States", 60235.7, 6.9]], "full": [["South Africa", 11466.2, 4.7], ["Colombia", 13441.5, 6.3], ["Brazil", 14064.0, 6.4], ["Mexico", 17887.8, 6.5], ["Chile", 23324.5, 6.5], ["Russia", 26456.4, 5.8], ["Greece", 27287.1, 5.4], ["Turkey", 28385.0, 5.5], ["Latvia", 29932.5, 5.9], ["Hungary", 31007.8, 5.6], ["Portugal", 32181.2, 5.4], ["Poland", 32238.2, 6.1], ["Estonia", 35638.4, 5.7], ["Spain", 36215.4, 6.3], ["Slovenia", 36547.7, 5.9], ["Lithuania", 36732.0, 5.9], ["Israel", 38341.3, 7.2], ["Italy", 38992.1, 6.0], ["United Kingdom", 41627.1, 6.8], ["France", 42025.6, 6.5], ["New Zealand", 42404.4, 7.3], ["Canada", 45856.6, 7.4], ["Finland", 47260.8, 7.6], ["Belgium", 48210.0, 6.9], ["Australia", 48697.8, 7.3], ["Sweden", 50683.3, 7.3], ["Germany", 50922.4, 7.0], ["Austria", 51935.6, 7.1], ["Iceland", 52279.7, 7.5], ["Netherlands", 54209.6, 7.4], ["Denmark", 55938.2, 7.6], ["United States", 60235.7, 6.9], ["Norway", 63585.9, 7.6], ["Switzerland", 68393.3, 7.5], ["Ireland", 89689.0, 7.0], ["Luxembourg", 110261.2, 6.9]], "guess": [{"country": "Greece", "gdp": 27287, "ls": 5.4, "pred": 5.63}, {"country": "Israel", "gdp": 38341, "ls": 7.2, "pred": 6.31}, {"country": "Denmark", "gdp": 55938, "ls": 7.6, "pred": 7.53}]};
+const NS = "http://www.w3.org/2000/svg";
+const C = {a:"#257de0", b:"#f47230", acc:"#6741d9", ink:"#16233f", ink2:"#55607a"};
+function el(tag, attrs={}, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function scale(d0,d1,r0,r1){ return v => r0+(v-d0)/(d1-d0)*(r1-r0); }
+function axes(svg,x,y,xt,yt,w,h,m,xlab,ylab,xfmt){
+  const g=el("g",{class:"axis"},svg);
+  yt.forEach(t=>{ el("line",{x1:m.l,x2:w-m.r,y1:y(t),y2:y(t),class:"gridline"},g); const tx=el("text",{x:m.l-8,y:y(t)+4,"text-anchor":"end"},g); tx.textContent=t; });
+  xt.forEach(t=>{ const tx=el("text",{x:x(t),y:h-m.b+20,"text-anchor":"middle"},g); tx.textContent=xfmt?xfmt(t):t; });
+  el("line",{x1:m.l,x2:w-m.r,y1:h-m.b,y2:h-m.b},g);
+  if(xlab){ const t=el("text",{x:(m.l+w-m.r)/2,y:h-4,"text-anchor":"middle"},g); t.textContent=xlab; }
+  if(ylab){ const t=el("text",{x:14,y:(m.t+h-m.b)/2,"text-anchor":"middle",transform:`rotate(-90 14 ${(m.t+h-m.b)/2})`},g); t.textContent=ylab; }
+}
+function clipRect(svg,id,m,w,h){ const c=el("clipPath",{id},svg); el("rect",{x:m.l,y:m.t,width:w-m.l-m.r,height:h-m.t-m.b},c); return `url(#${id})`; }
+const k$ = v => "$"+Math.round(v/1000)+"k";
+const rmse=(pts,f)=>Math.sqrt(pts.reduce((a,p)=>a+(f(p[1])-p[2])**2,0)/pts.length);
+function ols(P){ const n=P.length, mx=P.reduce((a,p)=>a+p[1],0)/n, my=P.reduce((a,p)=>a+p[2],0)/n;
+  const sxy=P.reduce((a,p)=>a+(p[1]-mx)*(p[2]-my),0), sxx=P.reduce((a,p)=>a+(p[1]-mx)**2,0); return {mx,my,sxx,sxy,t1:sxy/sxx,t0:my-sxy/sxx*mx}; }
+function svgX(svg,e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()).x; }
+
+/* ---------- title: a line learning to fit the data ---------- */
+(function(){
+  const cv=document.getElementById("titleCanvas"); if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const ctx=cv.getContext("2d"), P=D.part, o=ols(P); let t0=6.5,t1=-4e-5, t=0;
+  const xs=v=>40+(v-23500)/(62500-23500)*480, ys=v=>340-(v-4)/(9-4)*310;
+  function frame(){
+    const w=cv.clientWidth,h=cv.clientHeight,dpr=window.devicePixelRatio||1;
+    if(w&&cv.width!==w*dpr){cv.width=w*dpr;cv.height=h*dpr;}
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle="#d9dde6"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(40,340); ctx.lineTo(520,340); ctx.moveTo(40,30); ctx.lineTo(40,340); ctx.stroke();
+    P.forEach(p=>{ ctx.fillStyle=C.a; ctx.beginPath(); ctx.arc(xs(p[1]),ys(p[2]),6,0,7); ctx.fill(); });
+    const k=0.035; t0+=(o.t0-t0)*k; t1+=(o.t1-t1)*k; t++;
+    ctx.strokeStyle=C.acc; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(xs(23500),ys(t0+t1*23500)); ctx.lineTo(xs(62500),ys(t0+t1*62500)); ctx.stroke();
+    if(t>260){ t=0; t0=6.5+Math.random()*2-1; t1=(Math.random()*2-1)*8e-5; }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ---------- warm-up ---------- */
+(function(){
+  const box=document.getElementById("guessCards");
+  D.guess.forEach(g=>{ const d=document.createElement("div"); d.className="box guess";
+    d.innerHTML=`<h3>${g.country}</h3><p class="gdp">GDP per capita: <b>$${g.gdp.toLocaleString("en")}</b></p>
+      <p class="small">Your guess: ____ / 10</p>
+      <div class="answer" hidden><span>Actual <b>${g.ls.toFixed(1)}</b></span><span>Model <b>${g.pred.toFixed(1)}</b></span></div>`; box.appendChild(d); });
+  const btn=document.getElementById("revealGuess");
+  btn.onclick=()=>{ const show=btn.getAttribute("aria-pressed")!=="true";
+    box.querySelectorAll(".answer").forEach(a=>a.hidden=!show); btn.setAttribute("aria-pressed",show?"true":"false");
+    btn.textContent=show?"Hide the answers":"Show the answers";
+    document.getElementById("guessOut").innerHTML=show?"The model is a straight line fitted to the other 26 countries. Close for Greece and Denmark, off for Israel: GDP explains part of life satisfaction, not all of it.":"Who will be closer: you, or a straight line fitted to 26 other countries?"; };
+})();
+
+/* ---------- fit a line by hand ---------- */
+(function(){
+  const s=document.getElementById("lineSvg"), w=640,h=410,m={l:50,r:16,t:12,b:46}, P=D.part;
+  const x=scale(23500,62500,m.l,w-m.r), y=scale(4,9,h-m.b,m.t);
+  axes(s,x,y,[25000,35000,45000,55000],[4,5,6,7,8,9],w,h,m,"GDP per capita (USD)","Life satisfaction",k$);
+  const cp=clipRect(s,"lineClip",m,w,h), res=el("g",{"clip-path":cp},s);
+  P.forEach(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:6,fill:C.a,stroke:"#fff","stroke-width":1.5},s));
+  const line=el("line",{stroke:C.acc,"stroke-width":4,"clip-path":cp},s), cyG=el("g",{},s);
+  const o=ols(P), best=rmse(P,v=>o.t0+o.t1*v), s0=document.getElementById("t0"), s1=document.getElementById("t1");
+  function render(){
+    const t0=+s0.value, t1=+s1.value*1e-5, f=v=>t0+t1*v;
+    line.setAttribute("x1",x(23500)); line.setAttribute("x2",x(62500)); line.setAttribute("y1",y(f(23500))); line.setAttribute("y2",y(f(62500)));
+    res.innerHTML=""; P.forEach(p=>el("line",{x1:x(p[1]),x2:x(p[1]),y1:y(p[2]),y2:y(f(p[1])),stroke:"#9aa3b5","stroke-width":1.2},res));
+    const cy=37655.2; cyG.innerHTML=""; el("circle",{cx:x(cy),cy:y(f(cy)),r:8,fill:"#fff",stroke:C.b,"stroke-width":3},cyG);
+    const c=rmse(P,f);
+    document.getElementById("t0v").textContent=t0.toFixed(2);
+    document.getElementById("t1v").textContent=(+s1.value).toFixed(2)+"×10⁻⁵";
+    document.getElementById("costV").textContent=c.toFixed(3);
+    document.getElementById("bestV").textContent= c-best<0.002 ? "That's the minimum: the best possible line." : `The best possible line scores ${best.toFixed(3)}.`;
+    document.getElementById("predV").innerHTML=`Prediction for Cyprus (GDP $37,655, open circle): <b>${f(cy).toFixed(2)}</b>`;
+  }
+  s0.oninput=render; s1.oninput=render; let an=null;
+  function animateTo(a0,a1){ cancelAnimationFrame(an); const f0=+s0.value,f1=+s1.value,st=performance.now();
+    (function step(now){ const k=Math.min(1,(now-st)/900), e=1-(1-k)**3; s0.value=f0+(a0-f0)*e; s1.value=f1+(a1-f1)*e; render(); if(k<1) an=requestAnimationFrame(step); })(st); }
+  document.getElementById("fitBtn").onclick=()=>animateTo(o.t0,o.t1*1e5);
+  document.getElementById("resetBtn").onclick=()=>animateTo(6.5,0);
+  render();
+})();
+
+/* ---------- k-nearest neighbours ---------- */
+(function(){
+  const s=document.getElementById("knnSvg"), w=640,h=380,m={l:50,r:16,t:12,b:46}, P=D.part;
+  const x=scale(23500,62500,m.l,w-m.r), y=scale(4,9,h-m.b,m.t), xi=v=>23500+(v-m.l)/(w-m.r-m.l)*39000;
+  axes(s,x,y,[25000,35000,45000,55000],[4,5,6,7,8,9],w,h,m,"GDP per capita (USD)","Life satisfaction",k$);
+  const curve=el("path",{fill:"none",stroke:C.acc,"stroke-width":3},s), ptsG=el("g",{},s), selG=el("g",{},s);
+  const hit=el("rect",{x:m.l,y:m.t,width:w-m.l-m.r,height:h-m.t-m.b,fill:"transparent",style:"cursor:crosshair"},s);
+  const kS=document.getElementById("kS"); let g=37655.2, named=false;
+  const near=(v,k)=>P.map(p=>[Math.abs(p[1]-v),p]).sort((a,b)=>a[0]-b[0]).slice(0,k).map(d=>d[1]);
+  const pred=(v,k)=>near(v,k).reduce((a,p)=>a+p[2],0)/k;
+  function render(){
+    const k=+kS.value; document.getElementById("kV").textContent=k;
+    let d=""; for(let v=23500;v<=62500;v+=100){ d+=(v===23500?"M":"L")+x(v).toFixed(1)+" "+y(pred(v,k)).toFixed(1); } curve.setAttribute("d",d);
+    const nb=near(g,k), set=new Set(nb); ptsG.innerHTML="";
+    P.forEach(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:set.has(p)?7:5,fill:set.has(p)?C.b:C.a,stroke:"#fff","stroke-width":1.5},ptsG));
+    const pr=pred(g,k); selG.innerHTML="";
+    el("line",{x1:x(g),x2:x(g),y1:m.t,y2:h-m.b,stroke:C.ink2,"stroke-width":1.2,"stroke-dasharray":"5 4"},selG);
+    el("circle",{cx:x(g),cy:y(pr),r:8,fill:"#fff",stroke:C.acc,"stroke-width":3},selG);
+    const names=nb.slice(0,6).map(p=>p[0]).join(", ")+(k>6?"…":"");
+    document.getElementById("knnOut").innerHTML=`${named?"New country":"Cyprus"}: GDP <b>$${Math.round(g).toLocaleString("en")}</b><br>${k} nearest (orange): ${names}<br>Average life satisfaction = prediction: <b>${pr.toFixed(2)}</b>`;
+  }
+  hit.addEventListener("click",e=>{ g=Math.max(23500,Math.min(62500,xi(svgX(s,e)))); named=true; render(); });
+  kS.oninput=render; render();
+})();
+
+/* ---------- non-representative data ---------- */
+(function(){
+  const s=document.getElementById("missSvg"), w=640,h=380,m={l:50,r:16,t:12,b:46};
+  const x=scale(0,115000,m.l,w-m.r), y=scale(4,9,h-m.b,m.t);
+  axes(s,x,y,[0,20000,40000,60000,80000,100000],[4,5,6,7,8,9],w,h,m,"GDP per capita (USD)","Life satisfaction",k$);
+  const cp=clipRect(s,"missClip",m,w,h), op=ols(D.part), of=ols(D.full), inPart=new Set(D.part.map(p=>p[0]));
+  D.part.forEach(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:5.5,fill:C.a,stroke:"#fff","stroke-width":1.5},s));
+  el("line",{x1:x(0),x2:x(115000),y1:y(op.t0),y2:y(op.t0+op.t1*115000),stroke:C.acc,"stroke-width":3,"stroke-dasharray":"7 5","clip-path":cp},s);
+  const extra=el("g",{opacity:0},s);
+  D.full.filter(p=>!inPart.has(p[0])).forEach(p=>el("rect",{x:x(p[1])-6,y:y(p[2])-6,width:12,height:12,fill:C.b,stroke:"#fff","stroke-width":1.5},extra));
+  [["Colombia, Brazil, Mexico, Chile",9000,6.95,"start"],["South Africa",14000,4.45,"start"],["Norway, Switzerland",66000,7.95,"middle"],["Ireland",89700,7.3,"middle"],["Luxembourg",104000,6.55,"middle"]]
+    .forEach(([n,gx,gy,a])=>{ const t=el("text",{x:x(gx),y:y(gy),"text-anchor":a,"font-size":12,fill:C.ink},extra); t.textContent=n; });
+  el("line",{x1:x(0),x2:x(115000),y1:y(of.t0),y2:y(of.t0+of.t1*115000),stroke:C.ink,"stroke-width":3,"clip-path":cp},extra);
+  const btn=document.getElementById("missBtn"), out=document.getElementById("missOut");
+  function render(on){ extra.setAttribute("opacity",on?1:0); btn.setAttribute("aria-pressed",on?"true":"false");
+    btn.textContent=on?"Remove them again":"Add the missing countries";
+    out.innerHTML=on?`With all 36 countries the line (black) is much flatter: slope ${(of.t1*1e5).toFixed(2)} instead of ${(op.t1*1e5).toFixed(2)} ×10⁻⁵. Very poor and very rich countries don't follow the trend.`
+                    :`Trained on 27 countries (dashed). Slope ${(op.t1*1e5).toFixed(2)} ×10⁻⁵: richer means happier, steadily.`; }
+  btn.onclick=()=>render(btn.getAttribute("aria-pressed")!=="true"); render(false);
+})();
+
+/* ---------- overfitting: polynomial degree with leave-one-out error ---------- */
+(function(){
+  const s=document.getElementById("ofSvg"), w=640,h=370,m={l:50,r:16,t:12,b:46}, P=D.full;
+  const x=scale(0,115000,m.l,w-m.r), y=scale(3,10,h-m.b,m.t);
+  axes(s,x,y,[0,20000,40000,60000,80000,100000],[4,6,8,10],w,h,m,"GDP per capita (USD)","Life satisfaction",k$);
+  const cp=clipRect(s,"ofClip",m,w,h), curve=el("path",{fill:"none",stroke:C.acc,"stroke-width":3,"clip-path":cp},s);
+  P.forEach(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:5.5,fill:C.a,stroke:"#fff","stroke-width":1.5},s));
+  const mu=P.reduce((a,p)=>a+p[1],0)/P.length, sd=Math.sqrt(P.reduce((a,p)=>a+(p[1]-mu)**2,0)/P.length), z=v=>(v-mu)/sd;
+  function fit(pts,deg){ const n=deg+1, A=[...Array(n)].map(()=>Array(n).fill(0)), b=Array(n).fill(0);
+    pts.forEach(p=>{ const xs=[...Array(n)].map((_,i)=>z(p[1])**i); for(let i=0;i<n;i++){ b[i]+=xs[i]*p[2]; for(let j=0;j<n;j++) A[i][j]+=xs[i]*xs[j]; } });
+    for(let i=0;i<n;i++) A[i][i]+=1e-9;
+    for(let c=0;c<n;c++){ let q=c; for(let r=c+1;r<n;r++) if(Math.abs(A[r][c])>Math.abs(A[q][c])) q=r; [A[c],A[q]]=[A[q],A[c]]; [b[c],b[q]]=[b[q],b[c]];
+      for(let r=0;r<n;r++){ if(r===c) continue; const f=A[r][c]/A[c][c]; for(let k=c;k<n;k++) A[r][k]-=f*A[c][k]; b[r]-=f*b[c]; } }
+    const wv=b.map((v,i)=>v/A[i][i]); return v=>wv.reduce((a,wi,i)=>a+wi*z(v)**i,0); }
+  const cache={};
+  function errors(deg){ if(cache[deg]) return cache[deg]; const f=fit(P,deg), tr=rmse(P,f);
+    const loo=Math.sqrt(P.reduce((a,p,i)=>{ const g=fit(P.filter((_,j)=>j!==i),deg); return a+Math.min((g(p[1])-p[2])**2,1e6); },0)/P.length);
+    return cache[deg]={f,tr,loo}; }
+  const es=document.getElementById("errSvg"), out=document.getElementById("ofOut"), ex=scale(0,2,130,380);
+  function render(deg){
+    const {f,tr,loo}=errors(deg); let d=""; for(let v=0;v<=115000;v+=250){ d+=(v===0?"M":"L")+x(v).toFixed(1)+" "+y(Math.max(-5,Math.min(20,f(v)))).toFixed(1); } curve.setAttribute("d",d);
+    es.innerHTML="";
+    [["Training error",tr,C.ink],["Left-out error",loo,C.acc]].forEach(([n,v,col],i)=>{ const yy=14+i*62, vv=Math.min(v,2);
+      const t=el("text",{x:120,y:yy+25,"text-anchor":"end","font-size":15,fill:C.ink},es); t.textContent=n;
+      el("rect",{x:130,y:yy+4,width:Math.max(2,ex(vv)-130),height:30,rx:4,fill:col},es);
+      const inside=ex(vv)>320, vt=el("text",{x:inside?ex(vv)-8:ex(vv)+8,y:yy+25,"text-anchor":inside?"end":"start","font-size":15,"font-weight":600,fill:inside?"#fff":C.ink},es);
+      vt.textContent=v>2?"> 2.0":v.toFixed(2); });
+    const cap=el("text",{x:130,y:160,"font-size":12,fill:C.ink2},es); cap.textContent="RMSE, in life-satisfaction points";
+    out.innerHTML=`<b>Degree ${deg}.</b> `+(deg===1?"A straight line: training and left-out errors are close.":deg<=3?"A gentle curve: still generalises.":"The curve bends to pass near every country. Training error drops, but predictions for left-out countries get much worse: overfitting.");
+    document.getElementById("degV").textContent=deg;
+  }
+  const sl=document.getElementById("degS"); sl.oninput=()=>render(+sl.value); render(1);
+})();
+
+/* ---------- regularisation (ridge on the partial data) ---------- */
+(function(){
+  const s=document.getElementById("regSvg"), w=640,h=370,m={l:50,r:16,t:12,b:46};
+  const x=scale(0,115000,m.l,w-m.r), y=scale(4,9,h-m.b,m.t);
+  axes(s,x,y,[0,20000,40000,60000,80000,100000],[4,5,6,7,8,9],w,h,m,"GDP per capita (USD)","Life satisfaction",k$);
+  const cp=clipRect(s,"regClip",m,w,h), op=ols(D.part), of=ols(D.full), inPart=new Set(D.part.map(p=>p[0]));
+  D.part.forEach(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:5.5,fill:C.a,stroke:"#fff","stroke-width":1.5},s));
+  D.full.filter(p=>!inPart.has(p[0])).forEach(p=>el("rect",{x:x(p[1])-6,y:y(p[2])-6,width:12,height:12,fill:C.b,stroke:"#fff","stroke-width":1.5},s));
+  el("line",{x1:x(0),x2:x(115000),y1:y(of.t0),y2:y(of.t0+of.t1*115000),stroke:C.ink,"stroke-width":3,"clip-path":cp},s);
+  const rl=el("line",{stroke:C.acc,"stroke-width":3.5,"stroke-dasharray":"9 6","clip-path":cp},s);
+  const lab=el("text",{x:m.l+8,y:m.t+18,"font-size":13,fill:C.ink2},s); lab.textContent="black: all data · dashed: partial data, regularised";
+  const sl=document.getElementById("alS");
+  function render(){ const v=+sl.value, alpha = v===0 ? 0 : Math.pow(10, 7+v/100*3);   // up to 10^10, the book uses 10^9.5
+    const t1=op.sxy/(op.sxx+alpha), t0=op.my-t1*op.mx;
+    rl.setAttribute("x1",x(0)); rl.setAttribute("x2",x(115000)); rl.setAttribute("y1",y(t0)); rl.setAttribute("y2",y(t0+t1*115000));
+    document.getElementById("alV").textContent = v===0 ? "none" : "α = 10^"+(7+v/100*3).toFixed(1); }
+  sl.oninput=render; render();
+})();
+
+Reveal.initialize({hash:true,width:1280,height:720,margin:0,center:false,transition:"fade",transitionSpeed:"fast",controls:true,progress:true,slideNumber:"c/t",plugins:[RevealNotes]});
+</script>
+</body>
+</html>

@@ -1,43 +1,33 @@
 # Instructor guide
 
-## One-time setup (≈15 minutes)
+## One-time setup
 
-### 1. Put the repository on GitHub
-1. Create a GitHub account if you don't have one (free), signed up with **mehdi.ordikhani@gmail.com** or your university email.
-2. Create a new **public** repository named `ml-learn`, empty: no README, no .gitignore.
-   *It must be public for Colab badges and `pip install` to work for students without GitHub accounts. It contains no patient data.*
-3. Point the course at your account and push:
-   ```bash
-   cd ml-learn
-   python tools/set_github_owner.py YOUR_GITHUB_USERNAME   # rewrites every badge and install link
-   git init && git add . && git commit -m "Course skeleton"
-   git branch -M main
-   git remote add origin https://github.com/YOUR_GITHUB_USERNAME/ml-learn.git
-   git push -u origin main
-   ```
-   No command line? Use **GitHub Desktop** (desktop.github.com): *File → Add local repository*, then *Publish*. Run `set_github_owner.py` first, or ask Claude to do it.
+### 1. Repository and Colab
+* The course lives in this GitHub repository. Every notebook has an **Open in Colab** badge.
+* The repository must be **public** for students to open the Colab badges without a GitHub account. It contains only notebooks, slides and docs; the datasets are downloaded from the book's own data repository.
+* Moving the course to another account or repository name? Run `python tools/set_github_owner.py NEW_OWNER` and update `REPO` in `tools/build_notebooks.py`, then rebuild.
 
-### 2. Turn on the collaboration features (repository → Settings)
-* **General → Features → Discussions** ✅. This is the course Q&A forum. Create categories: *Q&A*, *Announcements*, *Show your work*.
-* **Actions** are on by default. The workflow in `.github/workflows/test-notebooks.yml` runs every notebook on each push, so you know a change didn't break anything.
+### 2. Collaboration features (repository → Settings)
+* **General → Features → Discussions** ✅. The course Q&A forum. Suggested categories: *Q&A*, *Announcements*, *Show your work*.
+* **Actions** are on by default. `.github/workflows/test-notebooks.yml` runs every notebook on each push, so a broken notebook is caught before students open it.
 * **Pages → Deploy from branch `main` / root** (once the repo is public). This puts the slide decks online at `https://morse591281980.github.io/ml-learn/slides/...`.
 
 ### 3. Check Colab
-Open `README.md` on GitHub and click the Session 00 badge. It should open in Colab and the first cell should install `cardioml` and print **✅ Ready**.
+Open `README.md` on GitHub and click the Session 00 badge. The first cell should print **✅ Ready**.
 
 ### 4. Share with students
-Send students the repository link and ask them to do **Session 00** before Session 1. The repository link is all they need.
-
-## Optional: GitHub Classroom (if you later add hand-in work)
-If you want to see each student's completed notebooks, use [GitHub Classroom](https://classroom.github.com) (free for teachers). It creates a private copy of this repository per student, and you can view all submissions in one dashboard. For a 10-hour course, the simpler alternative is to ask students to share their Colab copy link (Share → anyone with the link can view).
+Send the repository link and ask students to do **Session 00** before Session 1.
 
 ## Day-to-day workflow
-* **Edit notebooks** in `tools/build_notebooks.py`, not in the `.ipynb` files. Then run `python tools/build_notebooks.py` and commit. This keeps every notebook consistent.
-* **Notebooks are fully worked by design:** the students are clinicians new to coding, so every cell runs as is and nothing needs filling in. If you later want optional practice, `cardioml/checks.py` still provides `check()` for auto-checked exercises.
-* Students always get the latest version: badges open the notebook from `main`, and the setup cell installs the latest `cardioml`.
+* **Notebooks** are generated: edit `tools/build_notebooks.py` (and `tools/session01.py` etc.), then run `python tools/build_notebooks.py` and commit.
+* **Slides** are generated: edit the template in `tools/decks/`, then run `python tools/decks/build_decks.py`.
+* Notebooks follow the code of the book's official notebooks ([ageron/handson-ml3](https://github.com/ageron/handson-ml3)) and use the same datasets.
+* Notebooks are fully worked by design: every cell runs as is and nothing needs filling in.
 
-## Teaching tips for clinician learners
-* Start every concept with a clinical analogy (threshold ↔ troponin cut-off; overfitting ↔ memorising old exam questions; validation set ↔ a second hospital).
-* Run the warm-up demo first, then explain. Seeing the picture before the theory works well for this audience.
+## Optional: GitHub Classroom
+To collect students' work, [GitHub Classroom](https://classroom.github.com) gives each student a private copy of the repository. For a 10-hour course, asking students to share a link to their Colab copy is usually enough.
+
+## Teaching tips
+* Run the interactive slide first, then name the concept. Seeing the picture before the theory works well for newcomers.
 * Ask students to change one number in a cell and predict what will happen before they run it.
-* Keep the last 10 minutes for "How would I use this in my PhD project?"
+* Keep the last 10 minutes for questions about applying the session to their own work.
