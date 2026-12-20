@@ -138,7 +138,7 @@ table.data th{font-weight:600;color:var(--ink-2)}
 @media (prefers-reduced-motion: reduce){.pane{transition:none;transform:none}}
 .stepnav{margin:0 0 0 8px;flex:none;font-size:.56em}
 .stepnav button{padding:6px 12px}
-.stepnav button:disabled{opacity:.35;cursor:default}
+.stepnav button:disabled,.ctl button:disabled{opacity:.35;cursor:default}
 .mailgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .mail{font:inherit;font-size:.5em;text-align:left;background:#fff;border:1.5px solid var(--rule);border-left:5px solid var(--rule);padding:8px 10px;border-radius:4px;min-height:46px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;color:var(--ink)}
 button.mail{cursor:pointer} button.mail:hover{border-color:var(--accent)} button.mail:focus-visible{outline:3px solid var(--accent)}
@@ -149,7 +149,8 @@ button.mail{cursor:pointer} button.mail:hover{border-color:var(--accent)} button
 table.feat{font-size:.5em} table.feat td,table.feat th{padding:4px 10px}
 table.feat th span{font-weight:400;color:var(--ink-2)}
 table.feat .fx{background:rgba(37,125,224,.10);text-align:center} table.feat .fy{background:rgba(244,114,48,.16);text-align:center;font-weight:600}
-ol.steps-ol{margin:0 0 10px 1.2em;padding:0} ol.steps-ol li{margin:2px 0}
+ol.steps-ol{margin:0 0 10px 1.2em;padding:0} ol.steps-ol li{margin:2px 0;padding:1px 6px;border-radius:3px}
+ol.steps-ol li.act{background:rgba(103,65,217,.14);color:var(--ink);font-weight:600}
 .sw{display:inline-block;width:14px;height:14px;vertical-align:middle;margin-right:4px;border-radius:2px}
 </style>
 </head>
@@ -431,12 +432,12 @@ model = KNeighborsRegressor(n_neighbors=3)</pre>
     <div class="cols wide-left">
       <div>
         <div class="ctl"><label for="kmK" style="min-width:0">k = <b id="kmKv">3</b></label><input type="range" id="kmK" min="2" max="5" value="3" style="width:140px">
-          <button id="kmStep">One step</button><button id="kmRun">Run</button><button id="kmReset">Reset</button></div>
+          <button id="kmBack">Back</button><button id="kmStep">One step</button><button id="kmRun">Run</button><button id="kmReset">Reset</button></div>
         <svg id="kmSvg" class="fitchart" viewBox="0 0 600 370" role="img" aria-label="k-means clustering of blog visitors"></svg>
       </div>
       <div>
         <p class="small">The book's example: a blog's visitors, described by two features. There are <strong>no labels</strong>. The algorithm (k-means) groups similar visitors on its own:</p>
-        <ol class="small steps-ol"><li>place k centres at random</li><li>assign each visitor to the nearest centre</li><li>move each centre to the middle of its group</li><li>repeat until nothing changes</li></ol>
+        <ol class="small steps-ol" id="kmList"><li>place k centres at random</li><li>assign each visitor to the nearest centre</li><li>move each centre to the middle of its group</li><li>repeat until nothing changes</li></ol>
         <div class="readout" id="kmOut" aria-live="polite"></div>
       </div>
     </div>
@@ -941,19 +942,40 @@ function plotFrame(svg,w,h,m,xd,yd,xlab,ylab,xt,yt){ const x=scale(xd[0],xd[1],m
   const s=document.getElementById("kmSvg"), W=600,H=370,m={l:50,r:16,t:12,b:46};
   const {x,y}=plotFrame(s,W,H,m,[0,10],[0,10],"time on the blog (minutes)","pages read",[0,2,4,6,8,10],[0,2,4,6,8,10]);
   const r=rng(11), P=[]; [[2.5,7.2],[7.2,7.6],[5,2.6],[8.2,3.2]].forEach(([cx,cy],gi)=>{ const n=gi===3?18:32; for(let i=0;i<n;i++) P.push({x:cx+gauss(r)*.9,y:cy+gauss(r)*.8,c:-1}); });
-  const ptsG=el("g",{},s), cenG=el("g",{},s); let C_=[], phase=0, timer=null;
-  const kS=document.getElementById("kmK"), out=document.getElementById("kmOut");
-  function reset(){ const k=+kS.value, r2=rng(3+k); C_=[...Array(k)].map(()=>({x:1+r2()*8,y:1+r2()*8})); P.forEach(p=>p.c=-1); phase=0; clearInterval(timer); timer=null; document.getElementById("kmRun").textContent="Run"; draw("Centres placed at random. Press One step."); }
-  function draw(msg){ ptsG.innerHTML=""; P.forEach(p=>el("circle",{cx:x(p.x),cy:y(p.y),r:5.5,fill:p.c<0?"#b8c0cf":CAT[p.c],stroke:"#fff","stroke-width":1.2},ptsG));
+  const ghostG=el("g",{},s), ptsG=el("g",{},s), cenG=el("g",{},s);
+  const defs=el("defs",{},s), mk=el("marker",{id:"kmArrow",viewBox:"0 0 10 10",refX:"8",refY:"5",markerWidth:"6",markerHeight:"6",orient:"auto"},defs); el("path",{d:"M0,0 L10,5 L0,10 z",fill:C.ink2},mk);
+  let C_=[], phase=0, timer=null, stepNo=0, hist=[], view={msg:"",changed:null,prevC:null};
+  const kS=document.getElementById("kmK"), out=document.getElementById("kmOut"), backB=document.getElementById("kmBack"), runB=document.getElementById("kmRun");
+  const snap=()=>({C:C_.map(c=>({...c})), cs:P.map(p=>p.c), phase, stepNo, view});
+  function restore(sn){ C_=sn.C.map(c=>({...c})); P.forEach((p,i)=>p.c=sn.cs[i]); phase=sn.phase; stepNo=sn.stepNo; view=sn.view; draw(); }
+  function stopRun(){ clearInterval(timer); timer=null; runB.textContent="Run"; }
+  function reset(){ const k=+kS.value, r2=rng(3+k); C_=[...Array(k)].map(()=>({x:1+r2()*8,y:1+r2()*8})); P.forEach(p=>p.c=-1); phase=0; stepNo=0; hist=[]; stopRun();
+    view={msg:"<b>Start:</b> k centres placed at random. No visitor belongs to a group yet. Press <b>One step</b>.",changed:null,prevC:null}; draw(); }
+  function draw(){
+    ghostG.innerHTML="";
+    if(view.prevC) view.prevC.forEach((pc,i)=>{ const c=C_[i]; if(Math.hypot(pc.x-c.x,pc.y-c.y)<0.05) return;
+      el("circle",{cx:x(pc.x),cy:y(pc.y),r:12,fill:"none",stroke:CAT[i],"stroke-width":2.5,"stroke-dasharray":"4 3",opacity:.7},ghostG);
+      el("line",{x1:x(pc.x),y1:y(pc.y),x2:x(c.x),y2:y(c.y),stroke:C.ink2,"stroke-width":2,"marker-end":"url(#kmArrow)"},ghostG); });
+    ptsG.innerHTML=""; P.forEach((p,i)=>{ el("circle",{cx:x(p.x),cy:y(p.y),r:5.5,fill:p.c<0?"#b8c0cf":CAT[p.c],stroke:"#fff","stroke-width":1.2},ptsG);
+      if(view.changed && view.changed.has(i)) el("circle",{cx:x(p.x),cy:y(p.y),r:9.5,fill:"none",stroke:C.ink,"stroke-width":1.8},ptsG); });
     cenG.innerHTML=""; C_.forEach((c,i)=>{ const cx=x(c.x),cy=y(c.y); el("circle",{cx,cy,r:13,fill:"#fff",stroke:CAT[i],"stroke-width":4},cenG); el("path",{d:`M${cx-6} ${cy-6} L${cx+6} ${cy+6} M${cx+6} ${cy-6} L${cx-6} ${cy+6}`,stroke:C.ink,"stroke-width":2.5},cenG); });
-    out.innerHTML=msg; }
-  function stepOnce(){ if(phase===0){ let changed=0; P.forEach(p=>{ let b=0,bd=1e9; C_.forEach((c,i)=>{ const d=(p.x-c.x)**2+(p.y-c.y)**2; if(d<bd){bd=d;b=i;} }); if(p.c!==b) changed++; p.c=b; });
-      phase=1; draw(`<b>Assign:</b> each visitor joins the nearest centre (${changed} changed group).`); return changed; }
-    else { let moved=0; C_.forEach((c,i)=>{ const mem=P.filter(p=>p.c===i); if(mem.length){ const nx=mem.reduce((a,p)=>a+p.x,0)/mem.length, ny=mem.reduce((a,p)=>a+p.y,0)/mem.length; moved+=Math.hypot(nx-c.x,ny-c.y); c.x=nx; c.y=ny; } });
-      phase=0; draw(moved<1e-3?"<b>Converged.</b> The centres no longer move: these are the clusters.":`<b>Update:</b> each centre moves to the middle of its group.`); return moved; } }
-  document.getElementById("kmStep").onclick=()=>stepOnce();
-  document.getElementById("kmRun").onclick=()=>{ if(timer){ clearInterval(timer); timer=null; document.getElementById("kmRun").textContent="Run"; return; }
-    document.getElementById("kmRun").textContent="Pause"; timer=setInterval(()=>{ const v=stepOnce(); if(phase===0 && v<1e-3){ clearInterval(timer); timer=null; document.getElementById("kmRun").textContent="Run"; } },650); };
+    out.innerHTML=(stepNo?`<span class="small">Step ${stepNo}</span><br>`:"")+view.msg;
+    const act = stepNo===0 ? 0 : (/Converged/.test(view.msg) ? 3 : (phase===1 ? 1 : 2));
+    document.querySelectorAll("#kmList li").forEach((li,i)=>li.classList.toggle("act",i===act));
+    backB.disabled=hist.length===0; }
+  function stepOnce(){
+    hist.push(snap()); stepNo++;
+    if(phase===0){ const changed=new Set(); P.forEach((p,i)=>{ let b=0,bd=1e9; C_.forEach((c,j)=>{ const d=(p.x-c.x)**2+(p.y-c.y)**2; if(d<bd){bd=d;b=j;} }); if(p.c!==b) changed.add(i); p.c=b; });
+      phase=1; view={changed,prevC:null,msg: changed.size ? `<b>Assign:</b> each visitor joins its nearest centre. <b>${changed.size}</b> visitors changed group (ringed).` : `<b>Assign:</b> no visitor changed group.`};
+      draw(); return changed.size; }
+    const prevC=C_.map(c=>({...c})); let moved=0;
+    C_.forEach((c,i)=>{ const mem=P.filter(p=>p.c===i); if(mem.length){ const nx=mem.reduce((a,p)=>a+p.x,0)/mem.length, ny=mem.reduce((a,p)=>a+p.y,0)/mem.length; moved+=Math.hypot(nx-c.x,ny-c.y); c.x=nx; c.y=ny; } });
+    phase=0; view={changed:null,prevC, msg: moved<1e-3 ? "<b>Converged.</b> The centres no longer move: these are the clusters." : "<b>Update:</b> each centre moves to the middle of its group. Dashed circles and arrows show where they came from."};
+    draw(); return moved; }
+  backB.onclick=()=>{ stopRun(); if(hist.length) restore(hist.pop()); };
+  document.getElementById("kmStep").onclick=()=>{ stopRun(); stepOnce(); };
+  runB.onclick=()=>{ if(timer){ stopRun(); return; }
+    runB.textContent="Pause"; timer=setInterval(()=>{ const v=stepOnce(); if(phase===0 && v<1e-3) stopRun(); },700); };
   document.getElementById("kmReset").onclick=reset; kS.oninput=()=>{ document.getElementById("kmKv").textContent=kS.value; reset(); }; reset();
 })();
 
