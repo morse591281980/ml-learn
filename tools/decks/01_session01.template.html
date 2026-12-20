@@ -352,24 +352,27 @@ button.car{cursor:pointer} button.car:hover{border-color:var(--accent)} button.c
 <!-- REGULARISATION -->
 <section>
   <div class="sheet">
-    <h2>Regularisation: keep the model simple on purpose</h2>
-    <div class="cols" style="grid-template-columns:1.25fr 1fr;gap:22px">
+    <h2>Regularisation: tame a model that overfits</h2>
+    <p class="small" style="margin:-10px 0 4px;font-size:.56em">Same 16 Toyotas, same degree-9 polynomial that overfitted on the previous slide. Instead of removing terms, we <b>limit how large the θs may become</b>.</p>
+    <div class="cols" style="grid-template-columns:1.15fr 1fr;gap:22px">
       <div>
-        <div class="ctl"><label for="alS">Regularisation α: <b id="alV">none</b></label><input type="range" id="alS" min="0" max="100" value="0"></div>
-        <svg id="regSvg" class="fitchart" viewBox="0 0 640 370" role="img" aria-label="Regularised line trained on low-kilometre cars"></svg>
+        <div class="ctl"><label for="alS" style="min-width:0">Regularisation α: <b id="alV">none</b></label><input type="range" id="alS" min="0" max="100" value="0" style="width:240px"></div>
+        <svg id="regSvg" class="fitchart" viewBox="0 0 640 330" role="img" aria-label="Degree-9 polynomial with adjustable regularisation"></svg>
       </div>
       <div>
-        <p class="small" style="font-size:.56em;margin-bottom:6px">The dashed line learns only from cars under 130,000 km (<b>circles</b>). The <b>squares</b> are high-km cars it never sees.</p>
-        <div class="fx" id="fxReg" data-intro="Regularisation adds a penalty to the cost. Step through it.">
-          <div class="fx-eq">cost = <span class="t" data-t="mse">MSE(θ₀, θ₁)</span> + <span class="t" data-t="pen"><span class="t" data-t="a">α</span> × θ₁²</span></div>
-          <svg id="regBars" viewBox="0 0 400 96" width="100%" role="img" aria-label="The two parts of the cost"></svg>
-          <div class="fx-txt"></div>
-          <div class="ctl fx-ctl"><button class="fx-prev">Back</button><button class="fx-next">Step through</button><span class="fx-n small"></span></div>
-        </div>
+      <div class="fx" id="fxReg" data-intro="Press <b>Step through</b>: the slider and charts move with each step.">
+        <div class="fx-eq" style="font-size:.6em">cost = <span class="t" data-t="err">MSE (how badly it fits the cars)</span> + <span class="t" data-t="pen"><span class="t" data-t="a">α</span> × (θ₁² + θ₂² + … + θ₉²)</span></div>
+        <div class="fx-txt" style="font-size:.54em;min-height:7.6em"></div>
+        <div class="ctl fx-ctl"><button class="fx-prev">Back</button><button class="fx-next">Step through</button><span class="fx-n small"></span></div>
+      </div>
+      <div class="cols" style="gap:10px;margin-top:8px">
+        <svg id="regTheta" viewBox="0 0 300 150" width="100%" role="img" aria-label="Size of the parameters θ1 to θ9"></svg>
+        <svg id="regErr" viewBox="0 0 300 150" width="100%" role="img" aria-label="Training and left-out error against α"></svg>
+      </div>
       </div>
     </div>
   </div>
-  <aside class="notes">Book, Figure 1-23 and its Ridge example. Forcing θ₁ = 0 would leave one degree of freedom (a flat line at the average price); a penalty on θ₁ keeps the slope small, somewhere between one and two degrees of freedom. The line then fits the circles slightly worse, but generalises better to cars it never saw. α is a hyperparameter: chosen before training, fixed during training. Too large and the model underfits.</aside>
+  <aside class="notes">Book, Chapter 1: constraining a model to make it simpler and reduce the risk of overfitting is called regularisation. The amount is controlled by a hyperparameter (α): set before training, fixed during training. Here the degree-9 polynomial keeps all its 10 parameters, but the cost now includes a penalty on their size (this is Ridge regression, Chapter 4). Large θs are what let the curve swing wildly between cars; small θs force a smooth curve. α = 0: overfitting. Moderate α: a smooth curve and the lowest left-out error. Very large α: every θ is pushed towards 0 and the curve flattens towards the average price: underfitting. α is chosen like any hyperparameter: with a validation set or cross-validation, never with the test set.</aside>
 </section>
 
 <!-- TESTING AND VALIDATING -->
@@ -392,26 +395,7 @@ button.car{cursor:pointer} button.car:hover{border-color:var(--accent)} button.c
       </div>
     </div>
   </div>
-  <aside class="notes">The only way to know how well a model generalises is to try it on new cases. The error on the test set estimates the generalisation error. Training error low but generalisation error high means overfitting. A common split is 80% training, 20% test. Holdout validation: train candidates on the reduced training set, pick the best on the validation set, retrain it on the full training set, evaluate once on the test set. Not on these slides but in the book: non-representative data and data mismatch.</aside>
-</section>
-
-<!-- TUNING TRAP -->
-<section>
-  <div class="sheet">
-    <h2>Hyperparameter tuning: the test-set trap</h2>
-    <div class="cols wide-left">
-      <div>
-        <div class="ctl"><button id="trA">1. Train 100 models, score each on the test set</button><button id="trB" disabled>2. Launch the best</button></div>
-        <div class="ctl" style="margin-top:-4px"><button id="trC">3. Do it right: pick with a validation set</button><button id="trR">Reset</button></div>
-        <svg id="trSvg" class="fitchart" viewBox="0 0 640 340" role="img" aria-label="Error of 100 car-price models with different regularisation strength"></svg>
-      </div>
-      <div>
-        <p class="small">100 car-price models, each with a different value of α. Each dot is the price error (RMSE) <b>measured</b> on a set of cars.</p>
-        <div class="readout" id="trOut" aria-live="polite" style="min-height:8em">Press 1.</div>
-      </div>
-    </div>
-  </div>
-  <aside class="notes">The book's story: try 100 values of the regularisation hyperparameter, keep the one with the lowest test error, and production is worse than promised. You measured on the same test set 100 times and kept the luckiest result: the choice was fitted to that test set. The grey curve is each model's true error on new cars, which nobody can see. Step 3: pick on a validation set, then measure once on a test set nobody looked at.</aside>
+  <aside class="notes">The only way to know how well a model generalises is to try it on new cases. The error on the test set estimates the generalisation error. Training error low but generalisation error high means overfitting. A common split is 80% training, 20% test. Hyperparameter tuning: if you try many values on the test set and keep the best, the test score is too optimistic, because the choice was fitted to that test set. Holdout validation: train candidates on the reduced training set, pick the best on the validation set, retrain it on the full training set, evaluate once on the test set. Not on these slides but in the book: non-representative data and data mismatch.</aside>
 </section>
 
 <!-- ===================== PART 2: CLASSIFICATION ===================== -->
@@ -943,73 +927,62 @@ function axisK(s){ s.querySelectorAll(".axis text").forEach(t=>{ if(t.getAttribu
   const sl=document.getElementById("degS"); sl.oninput=()=>render(+sl.value); render(1);
 })();
 
-/* ---------- regularisation: ridge on the low-km cars ---------- */
+/* ---------- regularisation: ridge on a degree-9 polynomial ---------- */
 (function(){
-  const s=document.getElementById("regSvg"), w=640,h=370,m={l:56,r:16,t:12,b:46};
+  const P=TOY.filter((_,i)=>i%2===0), DEG=9, KM=P.map(p=>p[1]), PRc=P.map(p=>p[2]);
+  // ridge fit on standardised powers of standardised km
+  function ridge(idx,alpha){ const xs=idx.map(i=>KM[i]), ys=idx.map(i=>PRc[i]), n=xs.length;
+    const mu=xs.reduce((a,b)=>a+b,0)/n, sd=Math.sqrt(xs.reduce((a,b)=>a+(b-mu)**2,0)/n), z=v=>(v-mu)/sd;
+    const raw=xs.map(v=>[...Array(DEG)].map((_,k)=>z(v)**(k+1))), cm=[...Array(DEG)].map((_,k)=>raw.reduce((a,r)=>a+r[k],0)/n),
+          cs=[...Array(DEG)].map((_,k)=>Math.sqrt(raw.reduce((a,r)=>a+(r[k]-cm[k])**2,0)/n)||1);
+    const X=raw.map(r=>r.map((v,k)=>(v-cm[k])/cs[k])), ym=ys.reduce((a,b)=>a+b,0)/n;
+    const A=[...Array(DEG)].map((_,i)=>[...Array(DEG)].map((_,j)=>X.reduce((a,r)=>a+r[i]*r[j],0)+(i===j?alpha+1e-8:0))), b=[...Array(DEG)].map((_,i)=>X.reduce((a,r,q)=>a+r[i]*(ys[q]-ym),0));
+    for(let c=0;c<DEG;c++){ let q=c; for(let r=c+1;r<DEG;r++) if(Math.abs(A[r][c])>Math.abs(A[q][c])) q=r; [A[c],A[q]]=[A[q],A[c]]; [b[c],b[q]]=[b[q],b[c]];
+      for(let r=0;r<DEG;r++){ if(r===c) continue; const f=A[r][c]/A[c][c]; for(let k=c;k<DEG;k++) A[r][k]-=f*A[c][k]; b[r]-=f*b[c]; } }
+    const th=b.map((v,i)=>v/A[i][i]); return {th, f:v=>ym+th.reduce((a,t,k)=>a+t*((z(v)**(k+1))-cm[k])/cs[k],0)}; }
+  const alphaOf=v=>v===0?0:Math.pow(10,-4+v/100*7), ALL=P.map((_,i)=>i), G=[];
+  for(let v=0;v<=100;v++){ const a=alphaOf(v), m=ridge(ALL,a), tr=rmse(P,m.f);
+    const loo=Math.sqrt(P.reduce((s_,p,i)=>{ const g=ridge(ALL.filter(j=>j!==i),a); return s_+Math.min((g.f(p[1])-p[2])**2,1e9); },0)/P.length); G.push({a,m,tr,loo}); }
+  const best=G.reduce((b,g,i)=>g.loo<G[b].loo?i:b,0), CAP=6000, TMAX=Math.max(...G.map(g=>Math.max(...g.m.th.map(Math.abs))));
+  // main chart
+  const s=document.getElementById("regSvg"), w=640,h=330,m={l:56,r:16,t:10,b:42};
   const x=scale(0,KMX,m.l,w-m.r), y=scale(0,PRY,h-m.b,m.t);
-  axes(s,x,y,[0,50000,100000,150000,200000,250000],[0,10000,20000,30000],w,h,m,"kilometres","price (€)",kK);
-  s.querySelectorAll(".axis text").forEach(t=>{ if(t.getAttribute("text-anchor")==="end"&&/^\d+$/.test(t.textContent)&&+t.textContent>=10000) t.textContent=kE(+t.textContent); });
-  const PART=TOY.filter(p=>p[1]<130000), REST=TOY.filter(p=>p[1]>=130000), op=ols(PART);
-  const cp=clipRect(s,"regClip",m,w,h);
-  el("rect",{x:x(130000),y:m.t,width:x(KMX)-x(130000),height:h-m.t-m.b,fill:"rgba(244,114,48,.06)"},s);
-  PART.forEach(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:5.5,fill:C.a,stroke:"#fff","stroke-width":1.5},s));
-  REST.forEach(p=>el("rect",{x:x(p[1])-6,y:y(p[2])-6,width:12,height:12,fill:C.b,stroke:"#fff","stroke-width":1.5},s));
-  const rl=el("line",{stroke:C.acc,"stroke-width":3.5,"stroke-dasharray":"9 6","clip-path":cp},s);
-  const sl=document.getElementById("alS"), bs=document.getElementById("regBars"); let cur=null, stopL=()=>{}, hl=-1;
-  const drawL=(t0,t1)=>{ rl.setAttribute("x1",x(0)); rl.setAttribute("x2",x(KMX)); rl.setAttribute("y1",y(t0)); rl.setAttribute("y2",y(t0+t1*KMX)); };
-  const alphaOf=v=>v===0?0:Math.pow(10,9+v/100*3.6);
-  function parts(){ const a=alphaOf(+sl.value), t1=op.sxy/(op.sxx+a), t0=op.my-t1*op.mx, f=v=>t0+t1*v;
-    const mse=PART.reduce((s_,p)=>s_+(f(p[1])-p[2])**2,0)/PART.length; return {a,t0,t1,mse,pen:a*t1*t1,unseen:rmse(REST,f)}; }
-  function drawBars(){ const q=parts(), mx=Math.max(4e7,q.mse+q.pen); bs.innerHTML="";
-    [["fit error (MSE)",q.mse,C.a,"mse"],["penalty α·θ₁²",q.pen,C.acc,"pen"]].forEach(([n,v,col,k],i)=>{ const yy=6+i*30, on=(hl===0&&k==="mse")||(hl>=1&&k==="pen");
-      txt(bs,0,yy+16,n,{"font-size":12.5,"font-weight":on?700:400,fill:C.ink}); el("rect",{x:130,y:yy+2,height:20,rx:3,width:Math.max(1,v/mx*200),fill:col,opacity:hl<0||on?1:.35},bs);
-      txt(bs,136+v/mx*200,yy+17,Math.round(v/1e6).toLocaleString("en")+"M €²",{"font-size":12,fill:C.ink2}); });
-    txt(bs,0,86,`slope ${q.t1.toFixed(3)} €/km; error on the squares: ${eur(q.unseen)}`,{"font-size":12.5,"font-weight":600,fill:C.b}); }
-  function render(){ const q=parts(), from=cur||[q.t0,q.t1];
-    stopL(); stopL=tween(cur?380:0,t=>{ cur=[lerp(from[0],q.t0,t),lerp(from[1],q.t1,t)]; drawL(cur[0],cur[1]); });
-    document.getElementById("alV").textContent=+sl.value===0?"none":"10^"+Math.log10(q.a).toFixed(1); drawBars(); if(fx) fx.text(); }
-  const steps=[{on:["mse"],html:()=>`<b>MSE</b>: how badly the line fits the circles, as on the previous slides. Alone, training would only minimise this.`},
-               {on:["a"],html:()=>`<b>α</b> is a hyperparameter: you set it before training (the slider). Now α = ${parts().a?("10^"+Math.log10(parts().a).toFixed(1)):"0"}.`},
-               {on:["pen"],html:()=>{ const q=parts(); return `<b>Penalty α × θ₁²</b>: steep slopes cost extra (${Math.round(q.a).toExponential(1)} × ${q.t1.toFixed(3)}² = ${Math.round(q.pen/1e6)}M €²). To lower the total, training flattens the line. Move the slider and watch both bars and the error on the squares.`; }}];
-  let fx=null; fx=FX("fxReg",steps,i=>{ hl=i; drawBars(); }); fx.text=()=>{ const t=document.querySelector("#fxReg .fx-txt"); if(fx.i>=0) t.innerHTML=steps[fx.i].html(); };
-  sl.oninput=render; render();
-})();
-
-/* ================= tuning: the test-set trap ================= */
-(function(){
-  const s=document.getElementById("trSvg"), W=640,H=340,m={l:76,r:16,t:16,b:46};
-  const {x,y}=plotFrame(s,W,H,m,[0,99],[0,30],"regularisation α (100 values, weak → strong)","price error, RMSE",[],[0,10,20,30]);
-  s.querySelectorAll(".axis text").forEach(t=>{ if(/^\d+$/.test(t.textContent)) t.textContent=eur(+t.textContent*100); });
-  const pc=v=>eur(v*100);
-  const r=rng(19), TRUE=[...Array(100)].map((_,i)=>12+11*((i-58)/58)**2), TEST=TRUE.map(v=>v+gauss(r)*2.6), VAL=TRUE.map(v=>v+gauss(r)*2.6), FRESH=TRUE.map(v=>v+gauss(r)*1.6);
-  let tc=""; TRUE.forEach((v,i)=>tc+=(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1));
-  const trueP=el("path",{d:tc,fill:"none",stroke:"#9aa3b5","stroke-width":2.5,"stroke-dasharray":"6 5",opacity:0},s);
-  const trueL=el("text",{x:x(4),y:y(TRUE[4])-8,"font-size":12.5,fill:C.ink2,opacity:0},s); trueL.textContent="true error on new cars (unknown in practice)";
-  const dots=TRUE.map((_,i)=>el("circle",{cx:x(i),cy:y(32),r:4.2,fill:C.ink2,opacity:0},s));
-  const fx=el("g",{},s), out=document.getElementById("trOut"), bB=document.getElementById("trB");
-  let cur=TRUE.map(()=>32), stop=()=>{}, mode="";
-  const argmin=a=>a.reduce((b,v,i)=>v<a[b]?i:b,0);
-  function place(target,col,ms,stagger,done){ const from=[...cur]; stop();
-    stop=tween(ms,t=>{ dots.forEach((d,i)=>{ const k=Math.max(0,Math.min(1,(t*(1+stagger)-i/99*stagger))); const v=lerp(from[i],target[i],ease(k)); d.setAttribute("cy",y(v)); d.setAttribute("opacity",Math.min(1,k*3)); d.setAttribute("fill",col); }); },
-      ()=>{ cur=[...target]; done&&done(); }); }
-  function ring(i,v,col,label,below){ const g=el("g",{},fx); el("circle",{cx:x(i),cy:y(v),r:10,fill:"none",stroke:col,"stroke-width":3},g);
-    const t=el("text",{x:x(i)+(i>70?-14:14),y:y(v)+(below?22:-12),"text-anchor":i>70?"end":"start","font-size":13.5,"font-weight":600,fill:col,stroke:"#fff","stroke-width":4,"paint-order":"stroke"},g); t.textContent=label; return g; }
-  function arrow(i,v0,v1,col,label){ const g=el("g",{},fx), ln=el("line",{x1:x(i),x2:x(i),y1:y(v0),y2:y(v0),stroke:col,"stroke-width":3},g), hd=el("circle",{cx:x(i),cy:y(v0),r:6,fill:col},g);
-    const t=el("text",{x:x(i)+14,y:y(v1)+5,"font-size":13.5,"font-weight":600,fill:col,stroke:"#fff","stroke-width":4,"paint-order":"stroke",opacity:0},g); t.textContent=label;
-    tween(900,k=>{ const yy=lerp(y(v0),y(v1),k); ln.setAttribute("y2",yy); hd.setAttribute("cy",yy); t.setAttribute("opacity",k); }); }
-  document.getElementById("trA").onclick=()=>{ fx.innerHTML=""; trueP.setAttribute("opacity",0); trueL.setAttribute("opacity",0); mode="test";
-    place(TEST,C.ink,1800,1.5,()=>{ const b=argmin(TEST); ring(b,TEST[b],C.b,`best on the test set: ${pc(TEST[b])}`,true); bB.disabled=false;
-      out.innerHTML=`Each model is scored on the <b>test set</b>, and the lowest error wins: <b>${pc(TEST[b])}</b>. Looks great.`; });
-    out.textContent="Training 100 models…"; };
-  bB.onclick=()=>{ const b=argmin(TEST); bB.disabled=true; trueP.setAttribute("opacity",1); trueL.setAttribute("opacity",1);
-    arrow(b,TEST[b],TRUE[b],C.b,`in production: ${pc(TRUE[b])}`);
-    out.innerHTML=`Launched. The test set promised <b>${pc(TEST[b])}</b>, production gives <b>${pc(TRUE[b])}</b>.<br>We measured 100 times on the same test set and kept the luckiest score: the choice was fitted to that test set.`; };
-  document.getElementById("trC").onclick=()=>{ fx.innerHTML=""; bB.disabled=true; trueP.setAttribute("opacity",1); trueL.setAttribute("opacity",1);
-    out.innerHTML="Now each model is scored on a <b>validation set</b> held out from the training data…";
-    place(VAL,"#00a383",1400,1.2,()=>{ const b=argmin(VAL); ring(b,VAL[b],"#00a383",`best on validation`,true);
-      setTimeout(()=>{ arrow(b,VAL[b],FRESH[b],C.ink,`test set, used once: ${pc(FRESH[b])}`);
-        out.innerHTML=`Winner chosen on the validation set. Then <b>one</b> measurement on the untouched test set: <b>${pc(FRESH[b])}</b>.<br>True error on new data: <b>${pc(TRUE[b])}</b>. An honest estimate.`; },500); }); };
-  document.getElementById("trR").onclick=()=>{ fx.innerHTML=""; bB.disabled=true; trueP.setAttribute("opacity",0); trueL.setAttribute("opacity",0); place(TRUE.map(()=>32),C.ink2,500,0); out.textContent="Press 1."; };
+  axes(s,x,y,[0,50000,100000,150000,200000,250000],[0,10000,20000,30000],w,h,m,"kilometres","price (€)",kK); axisK(s);
+  const cp=clipRect(s,"regClip",m,w,h), curve=el("path",{fill:"none",stroke:C.acc,"stroke-width":3.5,"clip-path":cp},s);
+  P.forEach(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:5.5,fill:C.a,stroke:"#fff","stroke-width":1.5},s));
+  const tag=txt(s,w-m.r-6,m.t+16,"",{"text-anchor":"end","font-size":14,"font-weight":700,fill:C.acc,stroke:"#fff","stroke-width":4,"paint-order":"stroke"});
+  // theta bars
+  const tb=document.getElementById("regTheta"), BW=24, BY=118, bars=[...Array(DEG)].map((_,k)=>{ el("text",{},tb); txt(tb,22+k*30+BW/2,BY+16,`θ${"₁₂₃₄₅₆₇₈₉"[k]}`,{"text-anchor":"middle","font-size":12,fill:C.ink2}); return el("rect",{x:22+k*30,width:BW,rx:2,fill:C.acc},tb); });
+  el("line",{x1:16,x2:296,y1:BY,y2:BY,stroke:"#9aa3b5"},tb); txt(tb,16,12,"size of each θ (log scale)",{"font-size":12,fill:C.ink2});
+  const tsum=txt(tb,296,30,"",{"text-anchor":"end","font-size":12,"font-weight":600});
+  // error vs alpha
+  const ec=document.getElementById("regErr"), em={l:36,r:8,t:16,b:28}, exa=scale(0,100,em.l,300-em.r), eya=scale(0,CAP,150-em.b,em.t);
+  [0,2000,4000,6000].forEach(v=>{ el("line",{x1:em.l,x2:300-em.r,y1:eya(v),y2:eya(v),class:"gridline"},ec); txt(ec,em.l-4,eya(v)+4,v?(v/1000)+"k":"0",{"text-anchor":"end","font-size":11,fill:C.ink2}); });
+  txt(ec,em.l,145,"α: none",{"font-size":11,fill:C.ink2}); txt(ec,300-em.r,145,"strong",{"text-anchor":"end","font-size":11,fill:C.ink2});
+  const lp=k=>G.map((g,v)=>(v?"L":"M")+exa(v).toFixed(1)+" "+eya(Math.min(CAP,g[k])).toFixed(1)).join("");
+  el("path",{d:lp("tr"),fill:"none",stroke:C.ink,"stroke-width":2.2},ec); el("path",{d:lp("loo"),fill:"none",stroke:C.acc,"stroke-width":2.2,"stroke-dasharray":"5 3"},ec);
+  txt(ec,em.l+4,em.t-4,"── training  - - left-out error (€)",{"font-size":11,fill:C.ink2});
+  const bestM=el("circle",{cx:exa(best),cy:eya(Math.min(CAP,G[best].loo)),r:5,fill:"none",stroke:"#00a383","stroke-width":2.5},ec);
+  const mk=el("line",{y1:em.t,y2:150-em.b,stroke:C.ink2,"stroke-dasharray":"3 3"},ec), d1=el("circle",{r:4.5,fill:C.ink},ec), d2=el("circle",{r:4.5,fill:C.acc},ec);
+  const sl=document.getElementById("alS"); let curV=0, stopG=()=>{};
+  function draw(v){ curV=v; const i0=Math.floor(v), i1=Math.min(100,i0+1), t=v-i0, ga=G[i0], gb=G[i1];
+    let d=""; for(let k=0;k<=KMX;k+=1500){ const val=lerp(ga.m.f(k),gb.m.f(k),t); d+=(k?"L":"M")+x(k).toFixed(1)+" "+y(Math.max(-20000,Math.min(60000,val))).toFixed(1); } curve.setAttribute("d",d);
+    let ss=0; bars.forEach((b,k)=>{ const th=lerp(ga.m.th[k],gb.m.th[k],t), hh=Math.log10(1+Math.abs(th))/Math.log10(1+TMAX)*96; ss+=th*th; b.setAttribute("y",BY-hh); b.setAttribute("height",hh); });
+    tsum.textContent=`θ₁² + … + θ₉² = ${ss>=1e7?(ss/1e6).toFixed(0)+"M":ss>=1e4?(ss/1e3).toFixed(0)+"k":ss.toFixed(0)}`;
+    const tr=lerp(ga.tr,gb.tr,t), lo=lerp(ga.loo,gb.loo,t);
+    mk.setAttribute("x1",exa(v)); mk.setAttribute("x2",exa(v)); d1.setAttribute("cx",exa(v)); d1.setAttribute("cy",eya(Math.min(CAP,tr))); d2.setAttribute("cx",exa(v)); d2.setAttribute("cy",eya(Math.min(CAP,lo)));
+    tag.textContent=`training ${eur(tr)}, left-out ${lo>CAP?eur(lo)+" (off the chart)":eur(lo)}`;
+    document.getElementById("alV").textContent=v<0.5?"none":"10^"+Math.log10(alphaOf(v)).toFixed(1); }
+  function glide(v){ const v0=curV; stopG(); stopG=tween(1300,t=>{ const c=lerp(v0,v,t); sl.value=c; draw(c); }); }
+  sl.oninput=()=>{ stopG(); draw(+sl.value); };
+  const steps=[
+    {on:["err"],go:0,html:()=>`<b>No regularisation (α = 0).</b> Training only minimises the error, so with 10 parameters and 16 cars the θs grow huge (bars) and the curve swings between the cars. Training error ${eur(G[0].tr)}, left-out error ${eur(G[0].loo)}: <b>overfitting</b>.`},
+    {on:["pen","a"],go:45,html:()=>`<b>Add a penalty</b> to the cost: α × (θ₁² + … + θ₉²). Large θs now cost extra, so training must balance two goals: fit the cars, and keep the θs small. Watch the bars shrink and the curve calm down.`},
+    {on:["err","pen"],go:best,html:()=>`<b>The right amount</b> (α ≈ 10^${Math.log10(G[best].a).toFixed(1)}, green circle): a smooth curve that follows the trend. Left-out error falls from ${eur(G[0].loo)} to <b>${eur(G[best].loo)}</b>. The training error rose a little (${eur(G[best].tr)}): we gave up a perfect fit on seen cars to do better on new ones.`},
+    {on:["a"],go:100,html:()=>`<b>Too much α:</b> every θ is pushed to almost 0 and the curve flattens towards the average price. Both errors are high again: <b>underfitting</b>.`},
+    {on:["a"],go:best,html:()=>`<b>α is a hyperparameter</b>: you choose it before training, and it stays fixed during training. Choose it the honest way: the lowest left-out (validation) error, here the green circle. Never with the test set.`}];
+  FX("fxReg",steps,i=>{ if(i>=0) glide(steps[i].go); });
+  draw(0);
 })();
 
 /* ================= tuning: holdout validation steps ================= */
