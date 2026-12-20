@@ -691,7 +691,7 @@ const lerp = (a,b,t) => a+(b-a)*t;
 function tween(ms, fn, done){ let id=0, stopped=false;
   if(REDUCED||ms<=0){ fn(1); done&&done(); return ()=>{}; }
   const st=performance.now();
-  (function f(now){ if(stopped) return; const k=Math.min(1,(now-st)/ms); fn(ease(k)); if(k<1) id=requestAnimationFrame(f); else done&&done(); })(st);
+  (function f(now){ if(stopped) return; const k=Math.max(0,Math.min(1,(now-st)/ms)); fn(ease(k)); if(k<1) id=requestAnimationFrame(f); else done&&done(); })(st);
   return ()=>{ stopped=true; cancelAnimationFrame(id); }; }
 function hex2rgb(h){ h=h.replace("#",""); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)); }
 function mix(c1,c2,t){ const a=hex2rgb(c1), b=hex2rgb(c2); return "rgb("+a.map((v,i)=>Math.round(lerp(v,b[i],t))).join(",")+")"; }
@@ -768,7 +768,7 @@ function svgX(svg,e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clie
   }
   s0.oninput=render; s1.oninput=render; let an=null;
   function animateTo(a0,a1){ cancelAnimationFrame(an); const f0=+s0.value,f1=+s1.value,st=performance.now();
-    (function step(now){ const k=Math.min(1,(now-st)/900), e=1-(1-k)**3; s0.value=f0+(a0-f0)*e; s1.value=f1+(a1-f1)*e; render(); if(k<1) an=requestAnimationFrame(step); })(st); }
+    (function step(now){ const k=Math.max(0,Math.min(1,(now-st)/900)), e=1-(1-k)**3; s0.value=f0+(a0-f0)*e; s1.value=f1+(a1-f1)*e; render(); if(k<1) an=requestAnimationFrame(step); })(st); }
   document.getElementById("fitBtn").onclick=()=>animateTo(o.t0,o.t1*1e5);
   document.getElementById("resetBtn").onclick=()=>animateTo(6.5,0);
   render();
@@ -953,7 +953,7 @@ function plotFrame(svg,w,h,m,xd,yd,xlab,ylab,xt,yt){ const x=scale(xd[0],xd[1],m
     if(model) drawB(model.w);
     if(id==="spamSvg"){ document.getElementById("trainBtn").onclick=()=>{ train(); let k=0; const acc=()=>mails.filter(mm=>(pr(model.w,mm.f)>=.5?1:0)===mm.label).length;
         const H_=model.hist, last=H_.length-1; stopTrain();
-        stopTrain=tween(2200,t=>{ const pos=t*last, i0=Math.floor(pos), i1=Math.min(last,i0+1), fr=pos-i0;
+        stopTrain=tween(2200,t=>{ const pos=Math.max(0,Math.min(1,t))*last, i0=Math.min(last,Math.floor(pos)), i1=Math.min(last,i0+1), fr=pos-i0;
             drawB(H_[i0].map((v,j)=>lerp(v,H_[i1][j],fr))); document.getElementById("trainOut").innerHTML=`Training… iteration ${Math.round(t*399)}`; },
           ()=>{ drawB(model.w); document.getElementById("trainOut").innerHTML=`Trained. The boundary separates your labels: <b>${acc()} of ${mails.length}</b> training emails on the correct side. Above and right of the line = spam.`; }); }; }
     if(withNew){ const g=el("g",{},s); s._newG=g; s._xy={x,y}; }
