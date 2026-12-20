@@ -125,6 +125,9 @@ table.data th{font-weight:600;color:var(--ink-2)}
 .kstep .kv{margin-top:4px} .kstep .hint{color:var(--ink-2);margin-top:2px}
 [hidden]{display:none !important}
 .modetabs{margin:0 0 6px} .modetabs button{font-size:1em}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+.mail.pop{animation:pop .35s ease-out} .mail.pop .chip{animation:pop .45s ease-out}
+@media (prefers-reduced-motion: reduce){.mail.pop,.mail.pop .chip{animation:none}}
 /* ---- tour additions ---- */
 .stepper{display:flex;gap:6px;margin:0 0 12px}
 .st{font:inherit;font-size:.56em;font-weight:600;flex:1;border:2px solid var(--rule);background:#fff;color:var(--ink-2);padding:8px 10px;border-radius:4px;cursor:pointer;text-align:left}
@@ -681,6 +684,17 @@ model = KNeighborsRegressor(n_neighbors=3)</pre>
 <script>
 const D = __DATA__;
 const NS = "http://www.w3.org/2000/svg";
+/* ---------- motion helpers: every change glides from where it was to where it goes ---------- */
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+const lerp = (a,b,t) => a+(b-a)*t;
+function tween(ms, fn, done){ let id=0, stopped=false;
+  if(REDUCED||ms<=0){ fn(1); done&&done(); return ()=>{}; }
+  const st=performance.now();
+  (function f(now){ if(stopped) return; const k=Math.min(1,(now-st)/ms); fn(ease(k)); if(k<1) id=requestAnimationFrame(f); else done&&done(); })(st);
+  return ()=>{ stopped=true; cancelAnimationFrame(id); }; }
+function hex2rgb(h){ h=h.replace("#",""); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)); }
+function mix(c1,c2,t){ const a=hex2rgb(c1), b=hex2rgb(c2); return "rgb("+a.map((v,i)=>Math.round(lerp(v,b[i],t))).join(",")+")"; }
 const C = {a:"#257de0", b:"#f47230", acc:"#6741d9", ink:"#16233f", ink2:"#55607a"};
 function el(tag, attrs={}, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
 function scale(d0,d1,r0,r1){ return v => r0+(v-d0)/(d1-d0)*(r1-r0); }
@@ -727,9 +741,9 @@ function svgX(svg,e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clie
   P.forEach(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:6,fill:C.a,stroke:"#fff","stroke-width":1.5},s));
   const line=el("line",{stroke:C.acc,"stroke-width":4,"clip-path":cp},s), cyG=el("g",{},s);
   const o=ols(P), best=rmse(P,v=>o.t0+o.t1*v), s0=document.getElementById("t0"), s1=document.getElementById("t1");
-  let sel=null;
+  let sel=null, grow=1, stopGrow=()=>{};
   const hitG=el("g",{},s);
-  P.forEach(p=>{ const hc=el("circle",{cx:x(p[1]),cy:y(p[2]),r:12,fill:"transparent",style:"cursor:pointer"},hitG); hc.addEventListener("click",()=>{ sel=p; render(); }); });
+  P.forEach(p=>{ const hc=el("circle",{cx:x(p[1]),cy:y(p[2]),r:12,fill:"transparent",style:"cursor:pointer"},hitG); hc.addEventListener("click",()=>{ sel=p; stopGrow(); stopGrow=tween(420,t=>{ grow=t; render(); }); }); });
   const selG=el("g",{},s);
   function render(){
     const t0=+s0.value, t1=+s1.value*1e-5, f=v=>t0+t1*v;
@@ -738,9 +752,9 @@ function svgX(svg,e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clie
     const cy=37655.2; cyG.innerHTML=""; el("circle",{cx:x(cy),cy:y(f(cy)),r:8,fill:"#fff",stroke:C.ink,"stroke-width":3},cyG);
     selG.innerHTML="";
     if(sel){ const e=sel[2]-f(sel[1]);
-      el("line",{x1:x(sel[1]),x2:x(sel[1]),y1:y(sel[2]),y2:y(f(sel[1])),stroke:C.b,"stroke-width":3.5},selG);
-      el("circle",{cx:x(sel[1]),cy:y(sel[2]),r:9,fill:"none",stroke:C.b,"stroke-width":3},selG);
-      const lx=x(sel[1])+(x(sel[1])>470?-10:10), t=el("text",{x:lx,y:(y(sel[2])+y(f(sel[1])))/2+5,"text-anchor":x(sel[1])>470?"end":"start","font-size":14,"font-weight":600,fill:C.ink,stroke:"#fff","stroke-width":4,"paint-order":"stroke"},selG);
+      el("line",{x1:x(sel[1]),x2:x(sel[1]),y1:y(sel[2]),y2:lerp(y(sel[2]),y(f(sel[1])),grow),stroke:C.b,"stroke-width":3.5},selG);
+      el("circle",{cx:x(sel[1]),cy:y(sel[2]),r:9+6*(1-grow),fill:"none",stroke:C.b,"stroke-width":3,opacity:grow},selG);
+      const lx=x(sel[1])+(x(sel[1])>470?-10:10), t=el("text",{x:lx,y:(y(sel[2])+y(f(sel[1])))/2+5,"text-anchor":x(sel[1])>470?"end":"start","font-size":14,"font-weight":600,fill:C.ink,stroke:"#fff","stroke-width":4,"paint-order":"stroke",opacity:grow},selG);
       const nm=sel[0]||"This country"; t.textContent=`${nm}: error ${e>=0?"+":"−"}${Math.abs(e).toFixed(2)}`;
       document.getElementById("errOne").innerHTML=`${nm}: ${sel[2].toFixed(2)} − ${f(sel[1]).toFixed(2)} = <b>${e>=0?"+":"−"}${Math.abs(e).toFixed(2)}</b> → squared <b>${(e*e).toFixed(3)}</b>`; }
     const mse=P.reduce((a,p)=>a+(f(p[1])-p[2])**2,0)/P.length, c=Math.sqrt(mse);
@@ -787,7 +801,7 @@ function svgX(svg,e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clie
     document.getElementById("ks2").innerHTML=nb.slice().sort((a,b)=>a[1]-b[1]).map(p=>`GDP ${fmt(p[1])} → life satisfaction <b>${p[2].toFixed(1)}</b>`).join("<br>");
     document.getElementById("ks3").innerHTML= k<=6 ? `(${nb.map(p=>p[2].toFixed(1)).join(" + ")}) / ${k} = <b>${pr.toFixed(2)}</b>` : `average of ${k} values = <b>${pr.toFixed(2)}</b>`;
   }
-  hit.addEventListener("click",e=>{ g=Math.max(23500,Math.min(62500,xi(svgX(s,e)))); isCyprus=false; render(); });
+  let stopG=()=>{}; hit.addEventListener("click",e=>{ const g0=g, g1=Math.max(23500,Math.min(62500,xi(svgX(s,e)))); isCyprus=false; stopG(); stopG=tween(650,t=>{ g=lerp(g0,g1,t); render(); }); });
   kS.oninput=render;
   cb.onclick=()=>{ const on=cb.getAttribute("aria-pressed")!=="true"; cb.setAttribute("aria-pressed",on?"true":"false"); curve.setAttribute("opacity",on?1:0); };
   render();
@@ -801,17 +815,22 @@ function svgX(svg,e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clie
   const cp=clipRect(s,"missClip",m,w,h), op=ols(D.part), of=ols(D.full), inPart=new Set(D.part.map(p=>p[0]));
   D.part.forEach(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:5.5,fill:C.a,stroke:"#fff","stroke-width":1.5},s));
   el("line",{x1:x(0),x2:x(115000),y1:y(op.t0),y2:y(op.t0+op.t1*115000),stroke:C.acc,"stroke-width":3,"stroke-dasharray":"7 5","clip-path":cp},s);
-  const extra=el("g",{opacity:0},s);
-  D.full.filter(p=>!inPart.has(p[0])).forEach(p=>el("rect",{x:x(p[1])-6,y:y(p[2])-6,width:12,height:12,fill:C.b,stroke:"#fff","stroke-width":1.5},extra));
+  const miss=D.full.filter(p=>!inPart.has(p[0])), sq=miss.map(p=>el("rect",{fill:C.b,stroke:"#fff","stroke-width":1.5},s));
+  const labG=el("g",{},s);
   [["Colombia, Brazil, Mexico, Chile",9000,6.95,"start"],["South Africa",14000,4.45,"start"],["Norway, Switzerland",66000,7.95,"middle"],["Ireland",89700,7.3,"middle"],["Luxembourg",104000,6.55,"middle"]]
-    .forEach(([n,gx,gy,a])=>{ const t=el("text",{x:x(gx),y:y(gy),"text-anchor":a,"font-size":12,fill:C.ink},extra); t.textContent=n; });
-  el("line",{x1:x(0),x2:x(115000),y1:y(of.t0),y2:y(of.t0+of.t1*115000),stroke:C.ink,"stroke-width":3,"clip-path":cp},extra);
-  const btn=document.getElementById("missBtn"), out=document.getElementById("missOut");
-  function render(on){ extra.setAttribute("opacity",on?1:0); btn.setAttribute("aria-pressed",on?"true":"false");
-    btn.textContent=on?"Remove them again":"Add the missing countries";
-    out.innerHTML=on?`With all 36 countries the line (black) is much flatter: slope ${(of.t1*1e5).toFixed(2)} instead of ${(op.t1*1e5).toFixed(2)} ×10⁻⁵. Very poor and very rich countries don't follow the trend.`
-                    :`Trained on 27 countries (dashed). Slope ${(op.t1*1e5).toFixed(2)} ×10⁻⁵: richer means happier, steadily.`; }
-  btn.onclick=()=>render(btn.getAttribute("aria-pressed")!=="true"); render(false);
+    .forEach(([n,gx,gy,a])=>{ const t=el("text",{x:x(gx),y:y(gy),"text-anchor":a,"font-size":12,fill:C.ink},labG); t.textContent=n; });
+  const fl=el("line",{stroke:C.ink,"stroke-width":3,"clip-path":cp},s);
+  const btn=document.getElementById("missBtn"), out=document.getElementById("missOut"); let v=0, stop=()=>{};
+  function frame(t){ v=t;
+    sq.forEach((r,i)=>{ const p=miss[i], k=Math.max(0,Math.min(1,t*1.6-i*0.06)), sz=12*k; r.setAttribute("x",x(p[1])-sz/2); r.setAttribute("y",y(p[2])-sz/2); r.setAttribute("width",sz); r.setAttribute("height",sz); r.setAttribute("opacity",k); });
+    labG.setAttribute("opacity",Math.max(0,t*2-1));
+    const lt=Math.max(0,(t-0.35)/0.65), a0=lerp(op.t0,of.t0,lt), a1=lerp(op.t1,of.t1,lt);
+    fl.setAttribute("x1",x(0)); fl.setAttribute("x2",x(115000)); fl.setAttribute("y1",y(a0)); fl.setAttribute("y2",y(a0+a1*115000)); fl.setAttribute("opacity",t>0.02?1:0); }
+  function set(on){ btn.setAttribute("aria-pressed",on?"true":"false"); btn.textContent=on?"Remove them again":"Add the missing countries";
+    out.innerHTML=on?`With all 36 countries the line (black) rotates and becomes much flatter: slope ${(of.t1*1e5).toFixed(2)} instead of ${(op.t1*1e5).toFixed(2)} ×10⁻⁵. Very poor and very rich countries don't follow the trend.`
+                    :`Trained on 27 countries (dashed). Slope ${(op.t1*1e5).toFixed(2)} ×10⁻⁵: richer means happier, steadily.`;
+    const v0=v; stop(); stop=tween(1400,t=>frame(lerp(v0,on?1:0,t))); }
+  btn.onclick=()=>set(btn.getAttribute("aria-pressed")!=="true"); frame(0); set(false);
 })();
 
 /* ---------- overfitting: polynomial degree with leave-one-out error ---------- */
@@ -833,17 +852,22 @@ function svgX(svg,e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clie
     const loo=Math.sqrt(P.reduce((a,p,i)=>{ const g=fit(P.filter((_,j)=>j!==i),deg); return a+Math.min((g(p[1])-p[2])**2,1e6); },0)/P.length);
     return cache[deg]={f,tr,loo}; }
   const es=document.getElementById("errSvg"), out=document.getElementById("ofOut"), ex=scale(0,2,130,380);
+  let curF=null, curE=[0,0], stopC=()=>{};
+  function drawCurve(fa,fb,t){ let d=""; for(let v=0;v<=115000;v+=500){ const val=fb?lerp(Math.max(-5,Math.min(20,fa(v))),Math.max(-5,Math.min(20,fb(v))),t):fa(v); d+=(v===0?"M":"L")+x(v).toFixed(1)+" "+y(Math.max(-5,Math.min(20,val))).toFixed(1); } curve.setAttribute("d",d); }
   function render(deg){
-    const {f,tr,loo}=errors(deg); let d=""; for(let v=0;v<=115000;v+=250){ d+=(v===0?"M":"L")+x(v).toFixed(1)+" "+y(Math.max(-5,Math.min(20,f(v)))).toFixed(1); } curve.setAttribute("d",d);
+    const {f,tr,loo}=errors(deg), fOld=curF, e0=[...curE];
+    stopC(); stopC=tween(fOld?550:0,t=>{ drawCurve(fOld||f, fOld?f:null, t); bars([lerp(e0[0],Math.min(tr,2.2),t), lerp(e0[1],Math.min(loo,2.2),t)], [tr,loo]); }, ()=>{ curF=f; curE=[Math.min(tr,2.2),Math.min(loo,2.2)]; });
+    out.innerHTML=`<b>Degree ${deg}.</b> `+(deg===1?"A straight line: training and left-out errors are close.":deg<=3?"A gentle curve: still generalises.":"The curve bends to pass near every country. Training error drops, but predictions for left-out countries get much worse: overfitting.");
+    document.getElementById("degV").textContent=deg;
+  }
+  function bars(shown, real){
     es.innerHTML="";
-    [["Training error",tr,C.ink],["Left-out error",loo,C.acc]].forEach(([n,v,col],i)=>{ const yy=14+i*62, vv=Math.min(v,2);
+    [["Training error",shown[0],C.ink,real[0]],["Left-out error",shown[1],C.acc,real[1]]].forEach(([n,v,col,rv],i)=>{ const yy=14+i*62, vv=Math.min(v,2);
       const t=el("text",{x:120,y:yy+25,"text-anchor":"end","font-size":15,fill:C.ink},es); t.textContent=n;
       el("rect",{x:130,y:yy+4,width:Math.max(2,ex(vv)-130),height:30,rx:4,fill:col},es);
       const inside=ex(vv)>320, vt=el("text",{x:inside?ex(vv)-8:ex(vv)+8,y:yy+25,"text-anchor":inside?"end":"start","font-size":15,"font-weight":600,fill:inside?"#fff":C.ink},es);
-      vt.textContent=v>2?"> 2.0":v.toFixed(2); });
+      vt.textContent=(v>=2&&rv>2)?"> 2.0":v.toFixed(2); });
     const cap=el("text",{x:130,y:160,"font-size":12,fill:C.ink2},es); cap.textContent="RMSE, in life-satisfaction points";
-    out.innerHTML=`<b>Degree ${deg}.</b> `+(deg===1?"A straight line: training and left-out errors are close.":deg<=3?"A gentle curve: still generalises.":"The curve bends to pass near every country. Training error drops, but predictions for left-out countries get much worse: overfitting.");
-    document.getElementById("degV").textContent=deg;
   }
   const sl=document.getElementById("degS"); sl.oninput=()=>render(+sl.value); render(1);
 })();
@@ -860,9 +884,11 @@ function svgX(svg,e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clie
   const rl=el("line",{stroke:C.acc,"stroke-width":3.5,"stroke-dasharray":"9 6","clip-path":cp},s);
   const lab=el("text",{x:m.l+8,y:m.t+18,"font-size":13,fill:C.ink2},s); lab.textContent="black: all data · dashed: partial data, regularised";
   const sl=document.getElementById("alS");
+  let cur=null, stopL=()=>{};
+  const drawL=(t0,t1)=>{ rl.setAttribute("x1",x(0)); rl.setAttribute("x2",x(115000)); rl.setAttribute("y1",y(t0)); rl.setAttribute("y2",y(t0+t1*115000)); };
   function render(){ const v=+sl.value, alpha = v===0 ? 0 : Math.pow(10, 7+v/100*3);   // up to 10^10, the book uses 10^9.5
-    const t1=op.sxy/(op.sxx+alpha), t0=op.my-t1*op.mx;
-    rl.setAttribute("x1",x(0)); rl.setAttribute("x2",x(115000)); rl.setAttribute("y1",y(t0)); rl.setAttribute("y2",y(t0+t1*115000));
+    const t1=op.sxy/(op.sxx+alpha), t0=op.my-t1*op.mx, from=cur||[t0,t1];
+    stopL(); stopL=tween(cur?380:0,t=>{ cur=[lerp(from[0],t0,t),lerp(from[1],t1,t)]; drawL(cur[0],cur[1]); });
     document.getElementById("alV").textContent = v===0 ? "none" : "α = 10^"+(7+v/100*3).toFixed(1); }
   sl.oninput=render; render();
 })();
@@ -889,7 +915,7 @@ function plotFrame(svg,w,h,m,xd,yd,xlab,ylab,xt,yt){ const x=scale(xd[0],xd[1],m
     return [spam,loud]; }
   const mails=MAILS.map(([t,truth],i)=>({t,truth,label:null,f:feats(t),i}));
   const newMails=NEW.map(([t,truth])=>({t,truth,f:feats(t)}));
-  let step=0, model=null, nextIdx=0;
+  let step=0, model=null, nextIdx=0, lastClicked=null, stopTrain=()=>{}, stopFly=()=>{};
   const steps=[...document.querySelectorAll(".st")], panes=[...document.querySelectorAll(".pane")];
   function show(k){ step=Math.max(0,Math.min(4,k));
     steps.forEach((b,i)=>{ b.setAttribute("aria-selected",i===step?"true":"false"); b.classList.toggle("done",i<step); });
@@ -900,9 +926,9 @@ function plotFrame(svg,w,h,m,xd,yd,xlab,ylab,xt,yt){ const x=scale(xd[0],xd[1],m
   steps.forEach((b,i)=>b.onclick=()=>show(i));
   document.getElementById("stepBack").onclick=()=>show(step-1);
   document.getElementById("stepNext").onclick=()=>{ if(step===4){ mails.forEach(m=>m.label=null); model=null; nextIdx=0; renderGrids(); document.getElementById("trainOut").textContent="Not trained yet."; document.getElementById("predOut").textContent="Press the button."; show(0);} else { if(step===1) autoLabel(); show(step+1);} };
-  function card(m,clickable){ const d=document.createElement(clickable?"button":"div"); d.className="mail"+(m.label===1?" spam":m.label===0?" ham":"");
+  function card(m,clickable){ const d=document.createElement(clickable?"button":"div"); d.className="mail"+(m.label===1?" spam":m.label===0?" ham":"")+(clickable&&lastClicked===m.i?" pop":"");
     d.innerHTML=`<span class="subj">${m.t}</span>${m.label===null?"":`<span class="chip ${m.label?"spam":"ham"}">${m.label?"spam":"not spam"}</span>`}`;
-    if(clickable){ d.onclick=()=>{ m.label = m.label===null?1:m.label===1?0:null; model=null; renderGrids(); }; d.setAttribute("aria-label",`${m.t}: ${m.label===null?"not labelled":m.label?"spam":"not spam"}`);} return d; }
+    if(clickable){ d.onclick=()=>{ m.label = m.label===null?1:m.label===1?0:null; model=null; lastClicked=m.i; renderGrids(); lastClicked=null; }; d.setAttribute("aria-label",`${m.t}: ${m.label===null?"not labelled":m.label?"spam":"not spam"}`);} return d; }
   function renderGrids(){ const g0=document.getElementById("mailGrid0"), g1=document.getElementById("mailGrid1"); g0.innerHTML=""; g1.innerHTML="";
     mails.forEach(m=>{ g0.appendChild(card({...m,label:null},false)); g1.appendChild(card(m,true)); });
     const n=mails.filter(m=>m.label!==null).length; document.getElementById("labCount").textContent=`${n} of ${mails.length} labelled`; }
@@ -926,14 +952,20 @@ function plotFrame(svg,w,h,m,xd,yd,xlab,ylab,xt,yt){ const x=scale(xd[0],xd[1],m
     function drawB(w){ bnd.setAttribute("opacity",1); const yAt=xx=>-(w[0]+w[1]*xx)/w[2]; bnd.setAttribute("x1",x(-0.5)); bnd.setAttribute("x2",x(5.5)); bnd.setAttribute("y1",y(yAt(-0.5))); bnd.setAttribute("y2",y(yAt(5.5))); }
     if(model) drawB(model.w);
     if(id==="spamSvg"){ document.getElementById("trainBtn").onclick=()=>{ train(); let k=0; const acc=()=>mails.filter(mm=>(pr(model.w,mm.f)>=.5?1:0)===mm.label).length;
-        (function anim(){ drawB(model.hist[k]); document.getElementById("trainOut").innerHTML=`Training… iteration ${k*40}`; k++; if(k<model.hist.length) setTimeout(anim,140);
-          else document.getElementById("trainOut").innerHTML=`Trained. The boundary separates your labels: <b>${acc()} of ${mails.length}</b> training emails on the correct side. Above and right of the line = spam.`; })(); }; }
+        const H_=model.hist, last=H_.length-1; stopTrain();
+        stopTrain=tween(2200,t=>{ const pos=t*last, i0=Math.floor(pos), i1=Math.min(last,i0+1), fr=pos-i0;
+            drawB(H_[i0].map((v,j)=>lerp(v,H_[i1][j],fr))); document.getElementById("trainOut").innerHTML=`Training… iteration ${Math.round(t*399)}`; },
+          ()=>{ drawB(model.w); document.getElementById("trainOut").innerHTML=`Trained. The boundary separates your labels: <b>${acc()} of ${mails.length}</b> training emails on the correct side. Above and right of the line = spam.`; }); }; }
     if(withNew){ const g=el("g",{},s); s._newG=g; s._xy={x,y}; }
   }
   document.getElementById("nextMail").onclick=()=>{ const s=document.getElementById("spamSvg2"); if(!s._newG) return; const nm=newMails[nextIdx%newMails.length]; nextIdx++;
     const {x,y}=s._xy, p=pr(model.w,nm.f), cx=x(nm.f[0]), cy=y(nm.f[1]);
-    s._newG.innerHTML=""; el("circle",{cx,cy,r:13,fill:"none",stroke:C.acc,"stroke-width":3},s._newG); el("circle",{cx,cy,r:4,fill:C.acc},s._newG);
-    document.getElementById("predOut").innerHTML=`“${nm.t}”<br>Features: ${nm.f[0]} spammy, ${nm.f[1]} "!"/CAPS<br>Prediction: <b>${p>=.5?"spam":"not spam"}</b> (spam probability ${Math.round(p*100)}%)`; };
+    const sx=x(5.3), sy=y(7.2); stopFly(); document.getElementById("predOut").innerHTML=`“${nm.t}” arrives…`;
+    const env=(g,ex,ey,o)=>{ el("rect",{x:ex-14,y:ey-10,width:28,height:20,rx:3,fill:"#fff",stroke:C.acc,"stroke-width":2.5,opacity:o},g); el("path",{d:`M${ex-14} ${ey-10} L${ex} ${ey+2} L${ex+14} ${ey-10}`,fill:"none",stroke:C.acc,"stroke-width":2,opacity:o},g); };
+    stopFly=tween(750,t=>{ s._newG.innerHTML=""; const ex=lerp(sx,cx,t), ey=lerp(sy,cy,t)-Math.sin(t*Math.PI)*40;
+        el("path",{d:`M${sx} ${sy} Q${(sx+cx)/2} ${Math.min(sy,cy)-60} ${ex} ${ey}`,fill:"none",stroke:C.acc,"stroke-width":1.5,"stroke-dasharray":"3 4",opacity:.6},s._newG); env(s._newG,ex,ey,1); },
+      ()=>{ s._newG.innerHTML=""; el("circle",{cx,cy,r:13,fill:"none",stroke:p>=.5?C.b:C.a,"stroke-width":3.5},s._newG); el("circle",{cx,cy,r:4,fill:C.acc},s._newG);
+        document.getElementById("predOut").innerHTML=`“${nm.t}”<br>Features: ${nm.f[0]} spammy, ${nm.f[1]} "!"/CAPS<br>Prediction: <b>${p>=.5?"spam":"not spam"}</b> (spam probability ${Math.round(p*100)}%)`; }); };
   renderGrids(); show(0);
 })();
 
@@ -944,38 +976,47 @@ function plotFrame(svg,w,h,m,xd,yd,xlab,ylab,xt,yt){ const x=scale(xd[0],xd[1],m
   const r=rng(11), P=[]; [[2.5,7.2],[7.2,7.6],[5,2.6],[8.2,3.2]].forEach(([cx,cy],gi)=>{ const n=gi===3?18:32; for(let i=0;i<n;i++) P.push({x:cx+gauss(r)*.9,y:cy+gauss(r)*.8,c:-1}); });
   const ghostG=el("g",{},s), ptsG=el("g",{},s), cenG=el("g",{},s);
   const defs=el("defs",{},s), mk=el("marker",{id:"kmArrow",viewBox:"0 0 10 10",refX:"8",refY:"5",markerWidth:"6",markerHeight:"6",orient:"auto"},defs); el("path",{d:"M0,0 L10,5 L0,10 z",fill:C.ink2},mk);
-  let C_=[], phase=0, timer=null, stepNo=0, hist=[], view={msg:"",changed:null,prevC:null};
+  const dots=P.map(p=>el("circle",{cx:x(p.x),cy:y(p.y),r:5.5,stroke:"#fff","stroke-width":1.2},ptsG));
+  const rings=P.map(p=>el("circle",{cx:x(p.x),cy:y(p.y),r:9.5,fill:"none",stroke:C.ink,"stroke-width":1.8,opacity:0},ptsG));
+  let C_=[], phase=0, timer=null, stepNo=0, hist=[], view={msg:"",changed:null,prevC:null}, stopA=()=>{};
   const kS=document.getElementById("kmK"), out=document.getElementById("kmOut"), backB=document.getElementById("kmBack"), runB=document.getElementById("kmRun");
+  const GREY="#b8c0cf", colOf=c=>c<0?GREY:CAT[c];
   const snap=()=>({C:C_.map(c=>({...c})), cs:P.map(p=>p.c), phase, stepNo, view});
-  function restore(sn){ C_=sn.C.map(c=>({...c})); P.forEach((p,i)=>p.c=sn.cs[i]); phase=sn.phase; stepNo=sn.stepNo; view=sn.view; draw(); }
+  function drawCentres(Cs){ cenG.innerHTML=""; Cs.forEach((c,i)=>{ const cx=x(c.x),cy=y(c.y); el("circle",{cx,cy,r:13,fill:"#fff",stroke:CAT[i],"stroke-width":4},cenG); el("path",{d:`M${cx-6} ${cy-6} L${cx+6} ${cy+6} M${cx+6} ${cy-6} L${cx-6} ${cy+6}`,stroke:C.ink,"stroke-width":2.5},cenG); }); }
+  function drawGhosts(t){ ghostG.innerHTML=""; if(!view.prevC) return;
+    view.prevC.forEach((pc,i)=>{ const c=C_[i]; if(Math.hypot(pc.x-c.x,pc.y-c.y)<0.05) return;
+      el("circle",{cx:x(pc.x),cy:y(pc.y),r:12,fill:"none",stroke:CAT[i],"stroke-width":2.5,"stroke-dasharray":"4 3",opacity:.7*t},ghostG);
+      el("line",{x1:x(pc.x),y1:y(pc.y),x2:x(lerp(pc.x,c.x,t)),y2:y(lerp(pc.y,c.y,t)),stroke:C.ink2,"stroke-width":2,"marker-end":"url(#kmArrow)",opacity:t},ghostG); }); }
+  function text(){ out.innerHTML=(stepNo?`<span class="small">Step ${stepNo}</span><br>`:"")+view.msg;
+    const act = stepNo===0 ? 0 : (/Converged/.test(view.msg) ? 3 : (phase===1 ? 1 : 2));
+    document.querySelectorAll("#kmList li").forEach((li,i)=>li.classList.toggle("act",i===act)); backB.disabled=hist.length===0; }
+  // animate from one state (centres, colours) to another
+  function animate(fromC, fromCs, toC, toCs, ms, after){
+    stopA(); const ch=new Set(view.changed||[]);
+    stopA=tween(ms,t=>{
+      const Cs=toC.map((c,i)=>({x:lerp((fromC[i]||c).x,c.x,t), y:lerp((fromC[i]||c).y,c.y,t)})); drawCentres(Cs);
+      P.forEach((p,i)=>{ const a=colOf(fromCs[i]), b=colOf(toCs[i]); dots[i].setAttribute("fill", a===b?b:mix(a.startsWith("#")?a:GREY,b,t)); rings[i].setAttribute("opacity",ch.has(i)?t:0); });
+      drawGhosts(t);
+    }, after); }
+  function draw(){ animate(C_,P.map(p=>p.c),C_,P.map(p=>p.c),0); text(); }
   function stopRun(){ clearInterval(timer); timer=null; runB.textContent="Run"; }
   function reset(){ const k=+kS.value, r2=rng(3+k); C_=[...Array(k)].map(()=>({x:1+r2()*8,y:1+r2()*8})); P.forEach(p=>p.c=-1); phase=0; stepNo=0; hist=[]; stopRun();
     view={msg:"<b>Start:</b> k centres placed at random. No visitor belongs to a group yet. Press <b>One step</b>.",changed:null,prevC:null}; draw(); }
-  function draw(){
-    ghostG.innerHTML="";
-    if(view.prevC) view.prevC.forEach((pc,i)=>{ const c=C_[i]; if(Math.hypot(pc.x-c.x,pc.y-c.y)<0.05) return;
-      el("circle",{cx:x(pc.x),cy:y(pc.y),r:12,fill:"none",stroke:CAT[i],"stroke-width":2.5,"stroke-dasharray":"4 3",opacity:.7},ghostG);
-      el("line",{x1:x(pc.x),y1:y(pc.y),x2:x(c.x),y2:y(c.y),stroke:C.ink2,"stroke-width":2,"marker-end":"url(#kmArrow)"},ghostG); });
-    ptsG.innerHTML=""; P.forEach((p,i)=>{ el("circle",{cx:x(p.x),cy:y(p.y),r:5.5,fill:p.c<0?"#b8c0cf":CAT[p.c],stroke:"#fff","stroke-width":1.2},ptsG);
-      if(view.changed && view.changed.has(i)) el("circle",{cx:x(p.x),cy:y(p.y),r:9.5,fill:"none",stroke:C.ink,"stroke-width":1.8},ptsG); });
-    cenG.innerHTML=""; C_.forEach((c,i)=>{ const cx=x(c.x),cy=y(c.y); el("circle",{cx,cy,r:13,fill:"#fff",stroke:CAT[i],"stroke-width":4},cenG); el("path",{d:`M${cx-6} ${cy-6} L${cx+6} ${cy+6} M${cx+6} ${cy-6} L${cx-6} ${cy+6}`,stroke:C.ink,"stroke-width":2.5},cenG); });
-    out.innerHTML=(stepNo?`<span class="small">Step ${stepNo}</span><br>`:"")+view.msg;
-    const act = stepNo===0 ? 0 : (/Converged/.test(view.msg) ? 3 : (phase===1 ? 1 : 2));
-    document.querySelectorAll("#kmList li").forEach((li,i)=>li.classList.toggle("act",i===act));
-    backB.disabled=hist.length===0; }
   function stepOnce(){
-    hist.push(snap()); stepNo++;
-    if(phase===0){ const changed=new Set(); P.forEach((p,i)=>{ let b=0,bd=1e9; C_.forEach((c,j)=>{ const d=(p.x-c.x)**2+(p.y-c.y)**2; if(d<bd){bd=d;b=j;} }); if(p.c!==b) changed.add(i); p.c=b; });
-      phase=1; view={changed,prevC:null,msg: changed.size ? `<b>Assign:</b> each visitor joins its nearest centre. <b>${changed.size}</b> visitors changed group (ringed).` : `<b>Assign:</b> no visitor changed group.`};
-      draw(); return changed.size; }
+    const before=snap(); hist.push(before); stepNo++;
+    if(phase===0){ const first=P.every(p=>p.c<0), changed=new Set(); P.forEach((p,i)=>{ let b=0,bd=1e9; C_.forEach((c,j)=>{ const d=(p.x-c.x)**2+(p.y-c.y)**2; if(d<bd){bd=d;b=j;} }); if(p.c>=0 && p.c!==b) changed.add(i); p.c=b; });
+      phase=1; view={changed,prevC:null,msg: first ? `<b>Assign:</b> every visitor joins its nearest centre and takes its colour.` : changed.size ? `<b>Assign:</b> each visitor joins its nearest centre. <b>${changed.size}</b> visitors changed group (ringed).` : `<b>Assign:</b> no visitor changed group.`};
+      animate(before.C,before.cs,C_,P.map(p=>p.c),600); text(); return changed.size; }
     const prevC=C_.map(c=>({...c})); let moved=0;
     C_.forEach((c,i)=>{ const mem=P.filter(p=>p.c===i); if(mem.length){ const nx=mem.reduce((a,p)=>a+p.x,0)/mem.length, ny=mem.reduce((a,p)=>a+p.y,0)/mem.length; moved+=Math.hypot(nx-c.x,ny-c.y); c.x=nx; c.y=ny; } });
-    phase=0; view={changed:null,prevC, msg: moved<1e-3 ? "<b>Converged.</b> The centres no longer move: these are the clusters." : "<b>Update:</b> each centre moves to the middle of its group. Dashed circles and arrows show where they came from."};
-    draw(); return moved; }
-  backB.onclick=()=>{ stopRun(); if(hist.length) restore(hist.pop()); };
+    phase=0; view={changed:null,prevC, msg: moved<1e-3 ? "<b>Converged.</b> The centres no longer move: these are the clusters." : "<b>Update:</b> each centre glides to the middle of its group. Dashed circles and arrows show where they came from."};
+    animate(prevC,before.cs,C_,P.map(p=>p.c),750); text(); return moved; }
+  backB.onclick=()=>{ stopRun(); if(!hist.length) return; const cur=snap(), sn=hist.pop();
+    C_=sn.C.map(c=>({...c})); P.forEach((p,i)=>p.c=sn.cs[i]); phase=sn.phase; stepNo=sn.stepNo; view=sn.view;
+    animate(cur.C,cur.cs,C_,sn.cs,600); text(); };
   document.getElementById("kmStep").onclick=()=>{ stopRun(); stepOnce(); };
   runB.onclick=()=>{ if(timer){ stopRun(); return; }
-    runB.textContent="Pause"; timer=setInterval(()=>{ const v=stepOnce(); if(phase===0 && v<1e-3) stopRun(); },700); };
+    runB.textContent="Pause"; timer=setInterval(()=>{ const v=stepOnce(); if(phase===0 && v<1e-3) stopRun(); },1000); };
   document.getElementById("kmReset").onclick=reset; kS.oninput=()=>{ document.getElementById("kmKv").textContent=kS.value; reset(); }; reset();
 })();
 
@@ -991,13 +1032,18 @@ function plotFrame(svg,w,h,m,xd,yd,xlab,ylab,xt,yt){ const x=scale(xd[0],xd[1],m
   const th=document.getElementById("anTh");
   const score=p=>{ const d=N.map(q=>Math.hypot((p[0]-q[0])/2.5,(p[1]-q[1])/35)).sort((a,b)=>a-b); return (d[0]+d[1]+d[2]+d[3]+d[4])/5; };
   const limit=()=>3.2-(+th.value/100)*2.6;
+  let newK=1;
   function draw(){ g.innerHTML=""; N.forEach(p=>el("circle",{cx:x(p[0]),cy:y(p[1]),r:4.5,fill:C.a,"fill-opacity":.75,stroke:"#fff","stroke-width":1},g));
-    ag.innerHTML=""; let last=null; added.forEach(p=>{ const sc=score(p), bad=sc>limit(); last={p,sc,bad};
-      el("circle",{cx:x(p[0]),cy:y(p[1]),r:7,fill:bad?C.b:"#fff",stroke:bad?C.b:C.acc,"stroke-width":3},ag); if(bad) el("circle",{cx:x(p[0]),cy:y(p[1]),r:14,fill:"none",stroke:C.b,"stroke-width":2,"stroke-dasharray":"4 3"},ag); });
+    ag.innerHTML=""; let last=null; added.forEach((p,i)=>{ const sc=score(p), bad=sc>limit(), isNew=i===added.length-1, k=isNew?newK:1; last={p,sc,bad};
+      const drop=isNew?(1-Math.min(1,k*1.6))*-40:0, rr=7*Math.min(1,k*1.6);
+      el("circle",{cx:x(p[0]),cy:y(p[1])+drop,r:rr,fill:bad&&k>0.6?C.b:"#fff",stroke:bad&&k>0.6?C.b:C.acc,"stroke-width":3},ag);
+      if(bad && k>0.6){ const pk=(k-0.6)/0.4; el("circle",{cx:x(p[0]),cy:y(p[1]),r:14+(isNew?(1-pk)*14:0),fill:"none",stroke:C.b,"stroke-width":2,"stroke-dasharray":"4 3",opacity:isNew?pk:1},ag); } });
     document.getElementById("anThv").textContent= +th.value<34?"low":+th.value<67?"medium":"high";
     const nb=added.filter(p=>score(p)>limit()).length;
     document.getElementById("anOut").innerHTML= last ? `Last transaction: €${Math.round(last.p[1])} at ${String(Math.floor(last.p[0])).padStart(2,"0")}:${String(Math.round((last.p[0]%1)*60)).padStart(2,"0")}: <b>${last.bad?"flagged as unusual":"looks normal"}</b><br>${nb} of ${added.length} added transactions flagged.` : "Click to add a transaction."; }
-  hit.addEventListener("click",e=>{ const pt=s.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const q=pt.matrixTransform(s.getScreenCTM().inverse()); added.push([Math.max(0,Math.min(24,xi(q.x))),Math.max(0,Math.min(400,yi(q.y)))]); draw(); });
+  let stopN=()=>{};
+  hit.addEventListener("click",e=>{ const pt=s.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const q=pt.matrixTransform(s.getScreenCTM().inverse()); added.push([Math.max(0,Math.min(24,xi(q.x))),Math.max(0,Math.min(400,yi(q.y)))]);
+    stopN(); stopN=tween(700,t=>{ newK=t; draw(); }); });
   th.oninput=draw; document.getElementById("anClear").onclick=()=>{ added.length=0; draw(); }; draw();
 })();
 
@@ -1006,19 +1052,21 @@ function plotFrame(svg,w,h,m,xd,yd,xlab,ylab,xt,yt){ const x=scale(xd[0],xd[1],m
   const s=document.getElementById("ssSvg"), W=600,H=370,m={l:20,r:20,t:20,b:20};
   const x=scale(0,10,m.l,W-m.r), y=scale(0,10,H-m.b,m.t);
   const r=rng(21), P=[]; for(let i=0;i<24;i++) P.push({x:2.4+gauss(r)*0.85,y:5.4+gauss(r)*1.5,lab:-1}); for(let i=0;i<24;i++) P.push({x:7.6+gauss(r)*0.85,y:4.8+gauss(r)*1.5,lab:-1});
-  const names=["Alice","Bob"], g=el("g",{},s); let named=0, timer=null;
-  function face(p,i){ const gg=el("g",{style:"cursor:pointer"},g), cx=x(p.x), cy=y(p.y), col=p.lab<0?"#b8c0cf":CAT[p.lab===0?0:1];
-    el("rect",{x:cx-11,y:cy-11,width:22,height:22,rx:4,fill:col,stroke:p.seed?C.ink:"#fff","stroke-width":p.seed?3:1.5},gg);
+  const names=["Alice","Bob"], g=el("g",{},s); let named=0, timer=null, loop=0;
+  function face(p,i){ const gg=el("g",{style:"cursor:pointer"},g), cx=x(p.x), cy=y(p.y);
+    const age=p.lab<0?0:(REDUCED?1:Math.min(1,(performance.now()-(p.at||0))/450)), col=p.lab<0?"#b8c0cf":mix("#b8c0cf",CAT[p.lab===0?0:1],ease(age)), sc=1+0.35*Math.sin(Math.PI*age)*(p.lab<0?0:1), hw=11*sc;
+    el("rect",{x:cx-hw,y:cy-hw,width:2*hw,height:2*hw,rx:4,fill:col,stroke:p.seed?C.ink:"#fff","stroke-width":p.seed?3:1.5},gg);
     el("circle",{cx,cy:cy-2,r:4,fill:"#fff","fill-opacity":.85},gg); el("path",{d:`M${cx-6} ${cy+8} Q${cx} ${cy+1} ${cx+6} ${cy+8}`,fill:"#fff","fill-opacity":.85},gg);
     if(p.seed){ const t=el("text",{x:cx,y:cy-17,"text-anchor":"middle","font-size":14,"font-weight":600,fill:C.ink},gg); t.textContent=names[p.lab]; }
-    gg.addEventListener("click",()=>{ if(named<2 && p.lab<0){ p.lab=named; p.seed=true; named++; draw(); } }); }
+    gg.addEventListener("click",()=>{ if(named<2 && p.lab<0){ p.lab=named; p.seed=true; p.at=performance.now(); named++; animateLoop(); } }); }
+  function animateLoop(){ cancelAnimationFrame(loop); (function f(){ draw(); const busy=P.some(p=>p.lab>=0 && performance.now()-(p.at||0)<460); if(busy) loop=requestAnimationFrame(f); })(); }
   function draw(){ g.innerHTML=""; P.forEach(face); const n=P.filter(p=>p.lab>=0).length;
     document.getElementById("ssOut").innerHTML= named<2 ? `${named} of 2 people named. Click a photo in the ${named===0?"left or right":"other"} group.` : `${n} of ${P.length} photos labelled${n===P.length?": the app can now name everyone, from just 2 human labels.":"."}`; }
   document.getElementById("ssSpread").onclick=()=>{ if(named<2){ document.getElementById("ssOut").innerHTML="Name one photo in each group first."; return; } clearInterval(timer);
     timer=setInterval(()=>{ const un=P.filter(p=>p.lab<0); if(!un.length){ clearInterval(timer); return; }
       let best=null; un.forEach(p=>{ P.filter(q=>q.lab>=0).forEach(q=>{ const d=Math.hypot(p.x-q.x,p.y-q.y); if(!best||d<best.d) best={p,q,d}; }); });
       const wave=un.filter(p=>P.some(q=>q.lab>=0 && Math.hypot(p.x-q.x,p.y-q.y)<best.d+0.9)).map(p=>{ let bq=null,bd=1e9; P.filter(q=>q.lab>=0).forEach(q=>{ const d=Math.hypot(p.x-q.x,p.y-q.y); if(d<bd){bd=d;bq=q;} }); return [p,bq.lab]; });
-      wave.forEach(([p,l])=>p.lab=l); draw(); },320); };
+      const now=performance.now(); wave.forEach(([p,l])=>{ p.lab=l; p.at=now; }); animateLoop(); },380); };
   document.getElementById("ssReset").onclick=()=>{ clearInterval(timer); P.forEach(p=>{p.lab=-1;p.seed=false;}); named=0; draw(); };
   draw();
 })();
@@ -1046,9 +1094,11 @@ function plotFrame(svg,w,h,m,xd,yd,xlab,ylab,xt,yt){ const x=scale(xd[0],xd[1],m
       for(let r2=0;r2<n;r2++){ if(r2===cc) continue; const f=A[r2][cc]/A[cc][cc]; for(let k=cc;k<n;k++) A[r2][k]-=f*A[cc][k]; bb[r2]-=f*bb[cc]; } }
     const wv=bb.map((v,i)=>v/A[i][i]), f=i=>wv.reduce((acc,wi,k)=>acc+wi*z(i)**k,0);
     predG.innerHTML=""; const idx=[]; for(let i=a;i<=b;i+=0.25) idx.push(i);
-    el("path",{d:idx.map((i,k)=>(k?"L":"M")+x(i).toFixed(1)+" "+y(f(i)).toFixed(1)).join(" "),fill:"none",stroke:C.acc,"stroke-width":3.5},predG);
+    const pp=el("path",{d:idx.map((i,k)=>(k?"L":"M")+x(i).toFixed(1)+" "+y(f(i)).toFixed(1)).join(" "),fill:"none",stroke:C.acc,"stroke-width":3.5},predG);
     const truth=[]; for(let i=a;i<=b;i++) truth.push(i);
-    el("path",{d:path(truth,sig),fill:"none",stroke:C.ink,"stroke-width":2,"stroke-dasharray":"4 4","stroke-opacity":.6},predG);
+    const tp=el("path",{d:path(truth,sig),fill:"none",stroke:C.ink,"stroke-width":2,"stroke-dasharray":"4 4","stroke-opacity":0},predG);
+    const L=pp.getTotalLength(); pp.setAttribute("stroke-dasharray",L); pp.setAttribute("stroke-dashoffset",L);
+    tween(900,t=>pp.setAttribute("stroke-dashoffset",L*(1-t)),()=>tween(400,t=>tp.setAttribute("stroke-opacity",0.6*t)));
     const err=Math.sqrt(truth.reduce((acc,i)=>acc+(f(i)-sig[i])**2,0)/truth.length);
     document.getElementById("selfOut").innerHTML=`Prediction (violet) vs. the hidden truth (dotted). Average error ${err.toFixed(2)}.<br>The "label" came from the data itself: no human was needed.`; };
   ms.oninput=draw; draw();
@@ -1063,10 +1113,10 @@ function plotFrame(svg,w,h,m,xd,yd,xlab,ylab,xt,yt){ const x=scale(xd[0],xd[1],m
   const isTrap=(c,rw)=>TRAPS.includes(key(c,rw)), isGoal=(c,rw)=>c===GOAL[0]&&rw===GOAL[1];
   function envStep(c,rw,a){ let nc=Math.max(0,Math.min(Wd-1,c+A[a][0])), nr=Math.max(0,Math.min(Hd-1,rw+A[a][1]));
     if(isGoal(nc,nr)) return [nc,nr,10,true]; if(isTrap(nc,nr)) return [nc,nr,-10,true]; return [nc,nr,-1,false]; }
-  function episode(){ let [c,rw]=START, tot=0; for(let t=0;t<80;t++){ const st=key(c,rw), qs=q(st);
+  function episode(){ let [c,rw]=START, tot=0; const path=[[c,rw]]; for(let t=0;t<80;t++){ const st=key(c,rw), qs=q(st);
       const a = r()<0.2 ? Math.floor(r()*4) : qs.indexOf(Math.max(...qs)); const [nc,nr,rew,done]=envStep(c,rw,a); tot+=rew;
-      const target = rew + (done?0:0.95*Math.max(...q(key(nc,nr)))); qs[a]+=0.5*(target-qs[a]); c=nc; rw=nr; if(done) break; }
-    eps++; lastR=tot; }
+      const target = rew + (done?0:0.95*Math.max(...q(key(nc,nr)))); qs[a]+=0.5*(target-qs[a]); c=nc; rw=nr; path.push([c,rw]); if(done) break; }
+    eps++; lastR=tot; return path; }
   const G=el("g",{},s), agent=el("circle",{r:16,fill:C.acc,stroke:"#fff","stroke-width":3},s);
   function draw(){ G.innerHTML="";
     for(let c=0;c<Wd;c++) for(let rw=0;rw<Hd;rw++){ const X=ox+c*cell, Y=oy+rw*cell, st=key(c,rw), v=Q[st]?Math.max(...Q[st]):0;
@@ -1080,13 +1130,22 @@ function plotFrame(svg,w,h,m,xd,yd,xlab,ylab,xt,yt){ const x=scale(xd[0],xd[1],m
     document.getElementById("rlOut").innerHTML = eps ? `Episodes played: <b>${eps}</b><br>Reward in the last episode: <b>${lastR}</b>` : "The agent knows nothing yet. Train it."; }
   const defs=el("defs",{},s), mk=el("marker",{id:"rlArrow",viewBox:"0 0 10 10",refX:"6",refY:"5",markerWidth:"5",markerHeight:"5",orient:"auto"},defs); el("path",{d:"M0,0 L10,5 L0,10 z",fill:C.ink},mk);
   const place=(c,rw)=>{ agent.setAttribute("cx",ox+c*cell+cell/2-1.5); agent.setAttribute("cy",oy+rw*cell+cell/2-1.5); };
-  let runT=null;
-  document.getElementById("rl1").onclick=()=>{ episode(); draw(); };
-  document.getElementById("rl50").onclick=()=>{ for(let i=0;i<50;i++) episode(); draw(); };
-  document.getElementById("rlRun").onclick=()=>{ clearInterval(runT); let [c,rw]=START, t=0, tot=0; place(c,rw);
-    runT=setInterval(()=>{ const qs=q(key(c,rw)), a=qs.indexOf(Math.max(...qs)); const [nc,nr,rew,done]=envStep(c,rw,a); tot+=rew; c=nc; rw=nr; place(c,rw); t++;
-      if(done||t>30){ clearInterval(runT); document.getElementById("rlOut").innerHTML=`Episodes played: <b>${eps}</b><br>Following its policy, the agent ${isGoal(c,rw)?"reached the goal":isTrap(c,rw)?"fell into a trap":"got lost"} (reward ${tot}).`; } },260); };
-  document.getElementById("rlReset").onclick=()=>{ clearInterval(runT); Q={}; eps=0; lastR=null; place(...START); draw(); };
+  const trailG=el("g",{},s); s.appendChild(agent);
+  let walking=null;
+  const cxy=(c,rw)=>[ox+c*cell+cell/2-1.5, oy+rw*cell+cell/2-1.5];
+  function walk(path, msPerStep, trail, done){ if(walking) walking(); let i=0, stopped=false, stopT=()=>{}; trailG.innerHTML="";
+    walking=()=>{ stopped=true; stopT(); };
+    (function next(){ if(stopped) return; if(i>=path.length-1){ walking=null; done&&done(); return; }
+      const [a0,b0]=cxy(...path[i]), [a1,b1]=cxy(...path[i+1]); i++;
+      if(trail) el("line",{x1:a0,y1:b0,x2:a1,y2:b1,stroke:C.acc,"stroke-width":3,"stroke-opacity":.35,"stroke-linecap":"round"},trailG);
+      stopT=tween(msPerStep,t=>{ agent.setAttribute("cx",lerp(a0,a1,t)); agent.setAttribute("cy",lerp(b0,b1,t)); },next); })(); }
+  document.getElementById("rl1").onclick=()=>{ const path=episode(); document.getElementById("rlOut").innerHTML=`Episode ${eps}: exploring (the faint trail is where it went)…`;
+    walk(path,110,true,()=>draw()); };
+  document.getElementById("rl50").onclick=()=>{ if(walking) walking(); trailG.innerHTML=""; for(let i=0;i<50;i++) episode(); place(...START); draw(); };
+  document.getElementById("rlRun").onclick=()=>{ let [c,rw]=START, tot=0; const path=[[c,rw]];
+    for(let t=0;t<30;t++){ const qs=q(key(c,rw)), a=qs.indexOf(Math.max(...qs)); const [nc,nr,rew,done]=envStep(c,rw,a); tot+=rew; c=nc; rw=nr; path.push([c,rw]); if(done) break; }
+    place(...START); walk(path,260,true,()=>{ document.getElementById("rlOut").innerHTML=`Episodes played: <b>${eps}</b><br>Following its policy, the agent ${isGoal(c,rw)?"reached the goal":isTrap(c,rw)?"fell into a trap":"got lost"} (reward ${tot}).`; }); };
+  document.getElementById("rlReset").onclick=()=>{ if(walking) walking(); trailG.innerHTML=""; Q={}; eps=0; lastR=null; place(...START); draw(); };
   place(...START); draw();
 })();
 
@@ -1100,7 +1159,7 @@ function plotFrame(svg,w,h,m,xd,yd,xlab,ylab,xt,yt){ const x=scale(xd[0],xd[1],m
   function sample(){ const xx=r()*10, drift=Math.min(6,t*0.03); return [xx, 1+0.8*xx+drift+gauss(r)*1.1, t]; }
   function fitLS(P){ const n=P.length, mx=P.reduce((a,p)=>a+p[0],0)/n, my=P.reduce((a,p)=>a+p[1],0)/n, b1=P.reduce((a,p)=>a+(p[0]-mx)*(p[1]-my),0)/P.reduce((a,p)=>a+(p[0]-mx)**2,0); return [my-b1*mx,b1]; }
   function reset(){ clearInterval(timer); timer=null; document.getElementById("boPlay").textContent="Play"; r=rng(13); t=0; pts=[]; for(let i=0;i<30;i++){ pts.push(sample()); t++; } batch=fitLS(pts); on=[...batch]; draw(); }
-  function draw(){ ptsG.innerHTML=""; const recent=pts.slice(-70); recent.forEach((p,i)=>el("circle",{cx:x(p[0]),cy:y(p[1]),r:4,fill:C.a,"fill-opacity":0.15+0.75*i/recent.length},ptsG));
+  function draw(){ ptsG.innerHTML=""; const recent=pts.slice(-70); recent.forEach((p,i)=>{ const isNew=i===recent.length-1 && timer; el("circle",{cx:x(p[0]),cy:y(p[1]),r:isNew?7:4,fill:isNew?C.acc:C.a,"fill-opacity":isNew?0.9:0.15+0.75*i/recent.length},ptsG); });
     [[bl,batch],[ol,on]].forEach(([L,w])=>{ L.setAttribute("x1",x(0)); L.setAttribute("x2",x(10)); L.setAttribute("y1",y(w[0])); L.setAttribute("y2",y(w[0]+w[1]*10)); });
     const last=pts.slice(-30), err=w=>Math.sqrt(last.reduce((a,p)=>a+(w[0]+w[1]*p[0]-p[1])**2,0)/last.length);
     out.innerHTML=`Points seen: <b>${pts.length}</b><br>Error on the latest data: batch <b>${err(batch).toFixed(2)}</b>, online <b>${err(on).toFixed(2)}</b>`; }
@@ -1145,9 +1204,9 @@ function plotFrame(svg,w,h,m,xd,yd,xlab,ylab,xt,yt){ const x=scale(xd[0],xd[1],m
     document.getElementById("kc2").innerHTML=v.nb.map(p=>`“${p.t}” → <b>${p.lab?"spam":"not spam"}</b>`).join("<br>");
     document.getElementById("kc3").innerHTML=`${v.sp} spam vs ${v.ham} not spam → <b style="color:${v.lab?C.b:C.a}">${v.lab?"spam":"not spam"}</b>`;
     if(rb.getAttribute("aria-pressed")==="true") regions(); }
-  hit.addEventListener("click",e=>{ const pt=s.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const c=pt.matrixTransform(s.getScreenCTM().inverse()); q={x:Math.max(-0.5,Math.min(4.9,xi(c.x))),y:Math.max(-0.5,Math.min(5.9,yi(c.y)))}; render(); });
+  let stopQ=()=>{}; hit.addEventListener("click",e=>{ const pt=s.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const c=pt.matrixTransform(s.getScreenCTM().inverse()); const q0={...q}, q1={x:Math.max(-0.5,Math.min(4.9,xi(c.x))),y:Math.max(-0.5,Math.min(5.9,yi(c.y)))}; stopQ(); stopQ=tween(650,t=>{ q={x:lerp(q0.x,q1.x,t),y:lerp(q0.y,q1.y,t)}; render(); }); });
   kS.oninput=render;
-  rb.onclick=()=>{ const on=rb.getAttribute("aria-pressed")!=="true"; rb.setAttribute("aria-pressed",on?"true":"false"); regG.setAttribute("opacity",on?1:0); if(on) regions(); };
+  let stopR=()=>{}; rb.onclick=()=>{ const on=rb.getAttribute("aria-pressed")!=="true"; rb.setAttribute("aria-pressed",on?"true":"false"); if(on) regions(); const o0=+regG.getAttribute("opacity"); stopR(); stopR=tween(450,t=>regG.setAttribute("opacity",lerp(o0,on?1:0,t))); };
   render();
 })();
 
