@@ -275,31 +275,6 @@ button.car{cursor:pointer} button.car:hover{border-color:var(--accent)} button.c
   <aside class="notes">Simulated measurements of three kinds of cells: round cocci (about 1 µm), short rods (about 2 µm long) and long rods (about 4.5 µm). Clustering detects groups without being told what they are; a microbiologist can then name each group ("Name the groups"). k is a hyperparameter: try 2 and 5. The other unsupervised tasks in Chapter 1: anomaly detection, dimensionality reduction and visualisation, association rule learning. Semi-supervised learning (a few labels plus many unlabelled examples) and reinforcement learning (an agent learning from rewards, like AlphaGo) are the other two categories. Covered properly in Session 5.</aside>
 </section>
 
-<!-- MODEL-BASED: FIT A LINE -->
-<section>
-  <div class="sheet">
-    <h2>Model-based learning: fit a line, measure the error</h2>
-    <div class="cols" style="grid-template-columns:1.2fr 1fr;gap:22px">
-      <div><p class="small" style="margin:0 0 4px;font-size:.56em">32 used Toyotas: price against kilometres. You are the learning algorithm: move the line.</p>
-        <svg id="lineSvg" class="fitchart" viewBox="0 0 640 410" role="img" aria-label="Price against kilometres with an adjustable line"></svg></div>
-      <div>
-        <p class="formula" style="font-size:.66em;margin-bottom:2px">price = <b id="t0v"></b> + <b id="t1v"></b> × km</p>
-        <div class="ctl"><label for="t0">θ₀ start price</label><input type="range" id="t0" min="0" max="30000" step="50" value="12000"></div>
-        <div class="ctl"><label for="t1">θ₁ € per km</label><input type="range" id="t1" min="-0.2" max="0.05" step="0.001" value="0"></div>
-        <div class="ctl" style="margin-top:0"><button id="fitBtn">Let the algorithm fit</button><button id="resetBtn">Reset</button></div>
-        <div class="fx" id="fxRmse" data-intro="The <b>cost function</b> says how bad the line is. Step through it on the chart.">
-          <div class="fx-eq">RMSE = <span class="t" data-t="sqrt">√</span>( <span class="t" data-t="avg">1/n Σ</span> <span class="t" data-t="sq">(</span><span class="t" data-t="err">actual − predicted</span><span class="t" data-t="sq">)²</span> ) = <b id="costV"></b></div>
-          <div class="fx-txt"></div>
-          <div class="ctl fx-ctl"><button class="fx-prev">Back</button><button class="fx-next">Step through</button><span class="fx-n small"></span></div>
-        </div>
-        <p class="small" id="bestV" style="margin:6px 0 0;font-size:.54em"></p>
-        <p class="small" id="predV" style="margin:0;font-size:.54em"></p>
-      </div>
-    </div>
-  </div>
-  <aside class="notes">Model selection: a linear model with one feature. Its parameters are θ₀ (the price at 0 km) and θ₁ (the change in price per km). Training means letting an algorithm find the parameters with the lowest cost. For the RMSE, step 2 draws each squared error as a real square on the chart; step 3 averages their areas; step 4 takes the side of that average square: the RMSE, back in euros. Inference: use the trained line for a new car (white circle, 90,000 km). In the book this example is life satisfaction against GDP; Code Example 1-1 is the same five lines: load, select model, fit, predict.</aside>
-</section>
-
 <!-- INSTANCE-BASED: KNN -->
 <section>
   <div class="sheet">
@@ -318,26 +293,60 @@ button.car{cursor:pointer} button.car:hover{border-color:var(--accent)} button.c
       </div>
     </div>
   </div>
-  <aside class="notes">Instance-based learning learns the examples by heart and uses a similarity measure: here the difference in kilometres. Model-based learning (previous slide) builds a model with parameters. k, the number of neighbours, is a hyperparameter: a setting of the learning algorithm chosen before training, not learned. In scikit-learn the book swaps the model by changing two lines: KNeighborsRegressor(n_neighbors=3).</aside>
+  <aside class="notes">Instance-based learning learns the examples by heart and uses a similarity measure: here the difference in kilometres. Model-based learning (next slide) builds a model with parameters instead. k, the number of neighbours, is a hyperparameter: a setting of the learning algorithm chosen before training, not learned. In scikit-learn the book swaps the model by changing two lines: KNeighborsRegressor(n_neighbors=3).</aside>
+</section>
+
+<!-- MODEL-BASED: FIT A LINE OR A CURVE -->
+<section>
+  <div class="sheet">
+    <h2>Model-based learning: fit a model, measure the error</h2>
+    <div class="cols" style="grid-template-columns:1.2fr 1fr;gap:22px">
+      <div><p class="small" style="margin:0 0 4px;font-size:.56em">32 used Toyotas: price against kilometres. You are the learning algorithm: move the sliders.</p>
+        <svg id="lineSvg" class="fitchart" viewBox="0 0 640 410" role="img" aria-label="Price against kilometres with an adjustable line or curve"></svg></div>
+      <div>
+        <div class="ctl modetabs" role="tablist" aria-label="Model" style="margin:0 0 4px"><button id="mLin" aria-pressed="true">Straight line</button><button id="mPoly" aria-pressed="false">Polynomial, degree 2</button></div>
+        <p class="formula" style="font-size:.64em;margin:0 0 2px">price = <b id="t0v"></b> + <b id="t1v"></b> × km<span id="t2part"> + <b id="t2v"></b> × km²</span></p>
+        <p class="small" id="polyNote" style="font-size:.52em;margin:0 0 2px"></p>
+        <div class="ctl" style="margin:2px 0"><label for="t0">θ₀ start price</label><input type="range" id="t0" min="0" max="30000" step="50" value="12000"></div>
+        <div class="ctl" style="margin:2px 0"><label for="t1">θ₁ per km</label><input type="range" id="t1" min="-0.2" max="0.05" step="0.001" value="0"></div>
+        <div class="ctl" style="margin:2px 0" id="t2row"><label for="t2">θ₂ per km²</label><input type="range" id="t2" min="-0.0000002" max="0.0000008" step="0.000000005" value="0"></div>
+        <div class="ctl" style="margin:2px 0 6px"><button id="fitBtn">Let the algorithm fit</button><button id="resetBtn">Reset</button></div>
+        <div class="fx" id="fxRmse" data-intro="The <b>cost function</b> says how bad the model is. Step through it on the chart." style="padding:8px 12px">
+          <div class="fx-eq" style="font-size:.6em">RMSE = <span class="t" data-t="sqrt">√</span>( <span class="t" data-t="avg">1/n Σ</span> <span class="t" data-t="sq">(</span><span class="t" data-t="err">actual − predicted</span><span class="t" data-t="sq">)²</span> ) = <b id="costV"></b></div>
+          <div class="fx-txt" style="font-size:.5em;min-height:2.9em"></div>
+          <div class="ctl fx-ctl"><button class="fx-prev">Back</button><button class="fx-next">Step through</button><span class="fx-n small"></span></div>
+        </div>
+        <p class="small" id="bestV" style="margin:4px 0 0;font-size:.52em"></p>
+        <p class="small" id="predV" style="margin:0;font-size:.52em"></p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Model selection: choose the type of model. A straight line has two parameters: θ₀ (the price at 0 km) and θ₁ (the change per km). A polynomial adds powers of km as extra features: km², km³ and so on. With km², the line can bend: prices fall fast at first, then level off. It is still fitted the same way, by finding the θs with the lowest cost, so it is called polynomial regression (Chapter 4). Training means letting an algorithm find those parameters. For the RMSE, step 2 draws each squared error as a real square; step 3 averages their areas; step 4 takes the side of the average square, back in euros. Inference: use the trained model for a new car (white circle, 90,000 km). The book's example is life satisfaction against GDP; Code Example 1-1 is the same few lines: load, select a model, fit, predict. Next slide: what happens with higher degrees.</aside>
 </section>
 
 <!-- OVER/UNDERFITTING -->
 <section>
   <div class="sheet">
     <h2>Underfitting and overfitting</h2>
-    <div class="cols" style="grid-template-columns:1.25fr 1fr;gap:22px">
+    <p class="small" style="margin:-10px 0 4px;font-size:.56em">Only 16 of the Toyotas this time: overfitting appears when a model is too complex for the amount of data.</p>
+    <div class="cols" style="grid-template-columns:1.2fr 1fr;gap:22px">
       <div>
         <div class="ctl"><label for="degS">Polynomial degree: <b id="degV">1</b></label><input type="range" id="degS" min="0" max="10" value="1"></div>
         <svg id="ofSvg" class="fitchart" viewBox="0 0 640 370" role="img" aria-label="A polynomial fitted to the cars"></svg>
+        <div class="readout" id="ofOut" aria-live="polite" style="font-size:.56em;min-height:2.6em;margin-top:4px"></div>
       </div>
       <div>
-        <div class="fx" style="padding:8px 12px"><div class="fx-eq" id="polyEq" style="font-size:.6em"></div></div>
-        <svg id="errSvg" viewBox="0 0 400 170" width="100%" role="img" aria-label="Training error and error on left-out cars"></svg>
-        <div class="readout" id="ofOut" aria-live="polite"></div>
+        <div class="fx" style="padding:6px 12px"><div class="fx-eq" id="polyEq" style="font-size:.56em;line-height:1.5"></div></div>
+        <svg id="errSvg" viewBox="0 0 420 190" width="100%" role="img" aria-label="Training error and left-out error for every degree"></svg>
+        <div class="fx" id="fxOf" data-intro="Two ways to measure the error. Step through them on the chart." style="padding:8px 12px">
+          <div class="fx-eq" style="font-size:.56em"><span class="t" data-t="tr">training error = RMSE on the cars the model learned from</span><br><span class="t" data-t="loo">left-out error = RMSE on each car, predicted by a model trained without it</span></div>
+          <div class="fx-txt" style="font-size:.5em;min-height:3.6em"></div>
+          <div class="ctl fx-ctl"><button class="fx-prev">Back</button><button class="fx-next">Step through</button><span class="fx-n small"></span></div>
+        </div>
       </div>
     </div>
   </div>
-  <aside class="notes">A higher degree adds terms, so more parameters. Degree 0 (a flat line) and degree 1 underfit: prices fall fast at first and then level off, which a straight line cannot follow, so even the training error is high. Degrees 2 to 3 follow the curve. High degrees pass close to every car and wiggle between them: training error keeps falling while the error on left-out cars (each predicted by a model trained without it) rises. That is overfitting: the model fits the noise. Cures for overfitting: a simpler model, more data, less noise, regularisation. Cures for underfitting: a more powerful model, better features, fewer constraints.</aside>
+  <aside class="notes">Degree is how many powers of km the model uses: degree 1 is the straight line, degree 2 the curve from the previous slide, and so on. More degrees mean more parameters. The training error is measured on the cars the model has already seen, so it can only go down as the model gets more flexible: it rewards memorising. The left-out error (leave-one-out cross-validation) hides one car, trains on the other 15, measures the error on the hidden car, repeats for all 16 and averages: an honest estimate of how the model does on new cars. Degree 0 and 1 underfit: both errors are high. Around degree 2 to 3 both are low. At high degrees the training error keeps dropping while the left-out error climbs: the gap between them is the signature of overfitting. Cures for overfitting: a simpler model, more data, less noise, regularisation (next slide). Cures for underfitting: a more powerful model, better features, fewer constraints.</aside>
 </section>
 
 <!-- REGULARISATION -->
@@ -769,57 +778,6 @@ const TOY=D.toyota, KMX=260000, PRY=30000;
   document.getElementById("kmReset").onclick=reset; kS.oninput=()=>{ document.getElementById("kmKv").textContent=kS.value; reset(); }; reset();
 })();
 
-/* ---------- model-based: fit a line, RMSE step by step ---------- */
-(function(){
-  const s=document.getElementById("lineSvg"), w=640,h=410,m={l:56,r:16,t:12,b:46}, P=TOY;
-  const x=scale(0,KMX,m.l,w-m.r), y=scale(0,PRY,h-m.b,m.t);
-  axes(s,x,y,[0,50000,100000,150000,200000,250000],[0,5000,10000,15000,20000,25000,30000],w,h,m,"kilometres","price (€)",kK);
-  s.querySelectorAll(".axis text").forEach(t=>{ if(/^\d+$/.test(t.textContent)&&+t.textContent>=1000&&+t.textContent<=30000&&t.getAttribute("text-anchor")==="end") t.textContent=kE(+t.textContent); });
-  const cp=clipRect(s,"lineClip",m,w,h), sqG=el("g",{"clip-path":cp},s), res=el("g",{"clip-path":cp},s);
-  P.forEach(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:6,fill:C.a,stroke:"#fff","stroke-width":1.5},s));
-  const line=el("line",{stroke:C.acc,"stroke-width":4,"clip-path":cp},s), cyG=el("g",{},s), avgG=el("g",{},s);
-  const o=ols(P), best=rmse(P,v=>o.t0+o.t1*v), s0=document.getElementById("t0"), s1=document.getElementById("t1");
-  let stage=-1, prog=1, stopP=()=>{}, sel=0;
-  const NEWKM=90000;
-  function render(){
-    const t0=+s0.value, t1=+s1.value, f=v=>t0+t1*v;
-    line.setAttribute("x1",x(0)); line.setAttribute("x2",x(KMX)); line.setAttribute("y1",y(f(0))); line.setAttribute("y2",y(f(KMX)));
-    res.innerHTML=""; sqG.innerHTML=""; avgG.innerHTML="";
-    const dpx=P.map(p=>y(f(p[1]))-y(p[2])), mspx=dpx.reduce((a,d)=>a+d*d,0)/P.length, side=Math.sqrt(mspx);
-    P.forEach((p,i)=>{ const hot=stage>=0&&stage<=1; el("line",{x1:x(p[1]),x2:x(p[1]),y1:y(p[2]),y2:lerp(y(p[2]),y(f(p[1])),stage===0?prog:1),stroke:hot?C.b:"#9aa3b5","stroke-width":hot?2.5:1.2},res); });
-    if(stage===1||stage===2){ const fade=stage===2?1-prog:1;
-      P.forEach((p,i)=>{ const d=Math.abs(dpx[i])*(stage===1?prog:1), x0=x(p[1]), yt=Math.min(y(p[2]),y(f(p[1]))), right=x0+d<w-m.r;
-        const tx=stage===2?lerp(right?x0:x0-d,w-m.r-side-12,prog):(right?x0:x0-d), ty=stage===2?lerp(yt,m.t+12,prog):yt;
-        el("rect",{x:tx,y:ty,width:d,height:d,fill:"rgba(244,114,48,.10)",stroke:"rgba(244,114,48,.55)","stroke-width":1,opacity:fade},sqG); }); }
-    if(stage>=2){ const a=stage===2?prog:1, X=w-m.r-side-12, Y=m.t+12;
-      el("rect",{x:X,y:Y,width:side,height:side,fill:"rgba(103,65,217,.16)",stroke:C.acc,"stroke-width":2.5,opacity:a},avgG);
-      txt(avgG,X+side/2,Y+side/2+5,"average square",{"text-anchor":"middle","font-size":12,fill:C.acc,opacity:a});
-      if(stage===3){ el("line",{x1:X-8,x2:X-8,y1:Y,y2:Y+side*prog,stroke:C.acc,"stroke-width":4},avgG);
-        txt(avgG,X-14,Y+side/2,`RMSE ${eur(Math.sqrt(P.reduce((a,p)=>a+(f(p[1])-p[2])**2,0)/P.length))}`,{"text-anchor":"end","font-size":14,"font-weight":700,fill:C.acc,stroke:"#fff","stroke-width":4,"paint-order":"stroke",opacity:prog}); } }
-    cyG.innerHTML=""; el("circle",{cx:x(NEWKM),cy:y(f(NEWKM)),r:8,fill:"#fff",stroke:C.ink,"stroke-width":3},cyG);
-    if(stage===0){ const p=P[sel], e=p[2]-f(p[1]); el("circle",{cx:x(p[1]),cy:y(p[2]),r:11,fill:"none",stroke:C.b,"stroke-width":3},cyG); }
-    const mse=P.reduce((a,p)=>a+(f(p[1])-p[2])**2,0)/P.length, c=Math.sqrt(mse);
-    document.getElementById("t0v").textContent=eur(t0); document.getElementById("t1v").textContent=(t1>=0?"+":"−")+Math.abs(t1).toFixed(3)+" €";
-    document.getElementById("costV").textContent=eur(c);
-    document.getElementById("bestV").innerHTML= c-best<5 ? "That's the minimum: no straight line can do better." : `Training finds the lowest possible RMSE: <b>${eur(best)}</b>.`;
-    document.getElementById("predV").innerHTML=`Prediction for a new Toyota with 90,000 km (white circle): <b>${eur(f(NEWKM))}</b>`;
-    fx&&fx.refreshText&&fx.refreshText(); }
-  const cur=()=>{ const t0=+s0.value,t1=+s1.value,f=v=>t0+t1*v, p=P[sel], e=p[2]-f(p[1]), mse=P.reduce((a,q)=>a+(f(q[1])-q[2])**2,0)/P.length; return {f,p,e,mse}; };
-  const steps=[{on:["err"],html:()=>{ const {f,p,e}=cur(); return `<b>Error</b> for each car = actual − predicted (orange lines). Circled car (${p[0]}): ${eur(p[2])} − ${eur(f(p[1]))} = <b>${eur(e)}</b>.`; }},
-               {on:["sq"],html:()=>{ const {e}=cur(); return `<b>Square</b> each error: the squares on the chart. Negative errors become positive, and big misses get much bigger squares. Circled car: (${eur(e)})² = ${Math.round(e*e).toLocaleString("en")} €².`; }},
-               {on:["avg"],html:()=>{ const {mse}=cur(); return `<b>Average</b> the squares: add the 32 areas and divide by 32. This is the mean squared error, MSE = <b>${Math.round(mse).toLocaleString("en")} €²</b>.`; }},
-               {on:["sqrt"],html:()=>{ const {mse}=cur(); return `<b>Square root</b>: the side of the average square, back in euros. RMSE = √${Math.round(mse).toLocaleString("en")} = <b>${eur(Math.sqrt(mse))}</b>: the line typically misses a car's price by about this much.`; }}];
-  let fx=null; fx=FX("fxRmse",steps,i=>{ stage=i; stopP(); stopP=tween(i>=0?900:0,t=>{ prog=t; render(); }); });
-  fx.refreshText=()=>{ const el_=document.querySelector("#fxRmse .fx-txt"); if(fx.i>=0) el_.innerHTML=steps[fx.i].html(); };
-  s0.oninput=render; s1.oninput=render; let an=null;
-  function animateTo(a0,a1){ cancelAnimationFrame(an); const f0=+s0.value,f1=+s1.value,st=performance.now();
-    (function step(now){ const k=Math.max(0,Math.min(1,(now-st)/900)), e=1-(1-k)**3; s0.value=f0+(a0-f0)*e; s1.value=f1+(a1-f1)*e; render(); if(k<1) an=requestAnimationFrame(step); })(st); }
-  document.getElementById("fitBtn").onclick=()=>animateTo(o.t0,o.t1);
-  document.getElementById("resetBtn").onclick=()=>animateTo(12000,0);
-  const hitG=el("g",{},s); P.forEach((p,i)=>{ const hc=el("circle",{cx:x(p[1]),cy:y(p[2]),r:12,fill:"transparent",style:"cursor:pointer"},hitG); hc.addEventListener("click",()=>{ sel=i; if(fx.i!==0) fx.go(0); else render(); }); });
-  sel=P.findIndex(p=>p[1]>100000); render();
-})();
-
 /* ---------- instance-based: k-NN on kilometres ---------- */
 (function(){
   const s=document.getElementById("knnSvg"), w=640,h=370,m={l:56,r:16,t:12,b:46}, P=TOY;
@@ -858,44 +816,130 @@ const TOY=D.toyota, KMX=260000, PRY=30000;
   render();
 })();
 
-/* ---------- under/overfitting: polynomial degree with leave-one-out error ---------- */
+/* ---------- least squares helper: polynomial of a given degree on standardised km ---------- */
+function polyFit(P,deg){ const mu=P.reduce((a,p)=>a+p[1],0)/P.length, sd=Math.sqrt(P.reduce((a,p)=>a+(p[1]-mu)**2,0)/P.length)||1, z=v=>(v-mu)/sd;
+  const n=deg+1, A=[...Array(n)].map(()=>Array(n).fill(0)), b=Array(n).fill(0);
+  P.forEach(p=>{ const xs=[...Array(n)].map((_,i)=>z(p[1])**i); for(let i=0;i<n;i++){ b[i]+=xs[i]*p[2]; for(let j=0;j<n;j++) A[i][j]+=xs[i]*xs[j]; } });
+  for(let i=0;i<n;i++) A[i][i]+=1e-6;
+  for(let c=0;c<n;c++){ let q=c; for(let r=c+1;r<n;r++) if(Math.abs(A[r][c])>Math.abs(A[q][c])) q=r; [A[c],A[q]]=[A[q],A[c]]; [b[c],b[q]]=[b[q],b[c]];
+    for(let r=0;r<n;r++){ if(r===c) continue; const f=A[r][c]/A[c][c]; for(let k=c;k<n;k++) A[r][k]-=f*A[c][k]; b[r]-=f*b[c]; } }
+  const wv=b.map((v,i)=>v/A[i][i]); return v=>wv.reduce((a,wi,i)=>a+wi*z(v)**i,0); }
+function axisK(s){ s.querySelectorAll(".axis text").forEach(t=>{ if(t.getAttribute("text-anchor")==="end"&&/^\d+$/.test(t.textContent)&&+t.textContent>=1000) t.textContent=kE(+t.textContent); }); }
+
+/* ---------- model-based: fit a line or a degree-2 curve, RMSE step by step ---------- */
 (function(){
-  const s=document.getElementById("ofSvg"), w=640,h=370,m={l:56,r:16,t:12,b:46}, P=TOY;
+  const s=document.getElementById("lineSvg"), w=640,h=410,m={l:56,r:16,t:12,b:46}, P=TOY;
   const x=scale(0,KMX,m.l,w-m.r), y=scale(0,PRY,h-m.b,m.t);
-  axes(s,x,y,[0,50000,100000,150000,200000,250000],[0,10000,20000,30000],w,h,m,"kilometres","price (€)",kK);
-  s.querySelectorAll(".axis text").forEach(t=>{ if(t.getAttribute("text-anchor")==="end"&&/^\d+$/.test(t.textContent)&&+t.textContent>=10000) t.textContent=kE(+t.textContent); });
-  const cp=clipRect(s,"ofClip",m,w,h), curve=el("path",{fill:"none",stroke:C.acc,"stroke-width":3,"clip-path":cp},s);
-  P.forEach(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:5.5,fill:C.a,stroke:"#fff","stroke-width":1.5},s));
-  const mu=P.reduce((a,p)=>a+p[1],0)/P.length, sd=Math.sqrt(P.reduce((a,p)=>a+(p[1]-mu)**2,0)/P.length), z=v=>(v-mu)/sd;
-  function fit(pts,deg){ const n=deg+1, A=[...Array(n)].map(()=>Array(n).fill(0)), b=Array(n).fill(0);
-    pts.forEach(p=>{ const xs=[...Array(n)].map((_,i)=>z(p[1])**i); for(let i=0;i<n;i++){ b[i]+=xs[i]*p[2]; for(let j=0;j<n;j++) A[i][j]+=xs[i]*xs[j]; } });
-    for(let i=0;i<n;i++) A[i][i]+=1e-6;
-    for(let c=0;c<n;c++){ let q=c; for(let r=c+1;r<n;r++) if(Math.abs(A[r][c])>Math.abs(A[q][c])) q=r; [A[c],A[q]]=[A[q],A[c]]; [b[c],b[q]]=[b[q],b[c]];
-      for(let r=0;r<n;r++){ if(r===c) continue; const f=A[r][c]/A[c][c]; for(let k=c;k<n;k++) A[r][k]-=f*A[c][k]; b[r]-=f*b[c]; } }
-    const wv=b.map((v,i)=>v/A[i][i]); return v=>wv.reduce((a,wi,i)=>a+wi*z(v)**i,0); }
-  const cache={}, CAP=8000;
-  function errors(deg){ if(cache[deg]) return cache[deg]; const f=fit(P,deg), tr=rmse(P,f);
-    const loo=Math.sqrt(P.reduce((a,p,i)=>{ const g=fit(P.filter((_,j)=>j!==i),deg); return a+Math.min((g(p[1])-p[2])**2,1e9); },0)/P.length);
-    return cache[deg]={f,tr,loo}; }
-  const es=document.getElementById("errSvg"), out=document.getElementById("ofOut"), ex=scale(0,CAP,130,380);
-  let curF=null, curE=[0,0], stopC=()=>{};
-  const cl=v=>Math.max(-20000,Math.min(60000,v));
-  function drawCurve(fa,fb,t){ let d=""; for(let v=0;v<=KMX;v+=1000){ const val=fb?lerp(cl(fa(v)),cl(fb(v)),t):cl(fa(v)); d+=(v===0?"M":"L")+x(v).toFixed(1)+" "+y(val).toFixed(1); } curve.setAttribute("d",d); }
+  axes(s,x,y,[0,50000,100000,150000,200000,250000],[0,5000,10000,15000,20000,25000,30000],w,h,m,"kilometres","price (€)",kK); axisK(s);
+  const cp=clipRect(s,"lineClip",m,w,h), sqG=el("g",{"clip-path":cp},s), res=el("g",{"clip-path":cp},s);
+  P.forEach(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:6,fill:C.a,stroke:"#fff","stroke-width":1.5},s));
+  const curve=el("path",{fill:"none",stroke:C.acc,"stroke-width":4,"clip-path":cp},s), cyG=el("g",{},s), avgG=el("g",{},s);
+  const s0=document.getElementById("t0"), s1=document.getElementById("t1"), s2=document.getElementById("t2");
+  // exact least-squares fits in raw units (km scaled by 1e5 for stability)
+  function lsq(deg){ const n=deg+1, A=[...Array(n)].map(()=>Array(n).fill(0)), b=Array(n).fill(0);
+    P.forEach(p=>{ const u=p[1]/1e5, xs=[...Array(n)].map((_,i)=>u**i); for(let i=0;i<n;i++){ b[i]+=xs[i]*p[2]; for(let j=0;j<n;j++) A[i][j]+=xs[i]*xs[j]; } });
+    for(let c=0;c<n;c++){ for(let r=0;r<n;r++){ if(r===c) continue; const f=A[r][c]/A[c][c]; for(let k=c;k<n;k++) A[r][k]-=f*A[c][k]; b[r]-=f*b[c]; } }
+    const a=b.map((v,i)=>v/A[i][i]); return [a[0],(a[1]||0)/1e5,(a[2]||0)/1e10]; }
+  const BEST={lin:lsq(1),poly:lsq(2)}; const bestR=k=>{ const c=BEST[k]; return rmse(P,v=>c[0]+c[1]*v+c[2]*v*v); };
+  let mode="lin", stage=-1, prog=1, stopP=()=>{}, sel=0;
+  const NEWKM=90000, row2=document.getElementById("t2row"), part2=document.getElementById("t2part");
+  const fnow=()=>{ const t0=+s0.value,t1=+s1.value,t2=mode==="poly"?+s2.value:0; return v=>t0+t1*v+t2*v*v; };
+  function render(){
+    const f=fnow(); let d=""; for(let v=0;v<=KMX;v+=2000) d+=(v?"L":"M")+x(v).toFixed(1)+" "+y(Math.max(-5000,Math.min(40000,f(v)))).toFixed(1); curve.setAttribute("d",d);
+    res.innerHTML=""; sqG.innerHTML=""; avgG.innerHTML="";
+    const dpx=P.map(p=>y(f(p[1]))-y(p[2])), side=Math.sqrt(dpx.reduce((a,q)=>a+q*q,0)/P.length);
+    P.forEach(p=>{ const hot=stage>=0&&stage<=1; el("line",{x1:x(p[1]),x2:x(p[1]),y1:y(p[2]),y2:lerp(y(p[2]),y(f(p[1])),stage===0?prog:1),stroke:hot?C.b:"#9aa3b5","stroke-width":hot?2.5:1.2},res); });
+    if(stage===1||stage===2){ const fade=stage===2?1-prog:1;
+      P.forEach((p,i)=>{ const dd=Math.abs(dpx[i])*(stage===1?prog:1), x0=x(p[1]), yt=Math.min(y(p[2]),y(f(p[1]))), right=x0+dd<w-m.r;
+        const tx=stage===2?lerp(right?x0:x0-dd,w-m.r-side-12,prog):(right?x0:x0-dd), ty=stage===2?lerp(yt,m.t+12,prog):yt;
+        el("rect",{x:tx,y:ty,width:dd,height:dd,fill:"rgba(244,114,48,.10)",stroke:"rgba(244,114,48,.55)","stroke-width":1,opacity:fade},sqG); }); }
+    if(stage>=2){ const a=stage===2?prog:1, X=w-m.r-side-12, Y=m.t+12;
+      el("rect",{x:X,y:Y,width:side,height:side,fill:"rgba(103,65,217,.16)",stroke:C.acc,"stroke-width":2.5,opacity:a},avgG);
+      txt(avgG,X-6,Y+side+16,"average square",{"text-anchor":"start","font-size":12,fill:C.acc,opacity:a});
+      if(stage===3){ el("line",{x1:X-8,x2:X-8,y1:Y,y2:Y+side*prog,stroke:C.acc,"stroke-width":4},avgG);
+        txt(avgG,X-14,Y+side/2+5,`RMSE ${eur(rmse(P,f))}`,{"text-anchor":"end","font-size":14,"font-weight":700,fill:C.acc,stroke:"#fff","stroke-width":4,"paint-order":"stroke",opacity:prog}); } }
+    cyG.innerHTML=""; el("circle",{cx:x(NEWKM),cy:y(f(NEWKM)),r:8,fill:"#fff",stroke:C.ink,"stroke-width":3},cyG);
+    if(stage===0){ const p=P[sel]; el("circle",{cx:x(p[1]),cy:y(p[2]),r:11,fill:"none",stroke:C.b,"stroke-width":3},cyG); }
+    const c=rmse(P,f), best=bestR(mode);
+    document.getElementById("t0v").textContent=eur(+s0.value); document.getElementById("t1v").textContent=(+s1.value>=0?"+":"−")+Math.abs(+s1.value).toFixed(3)+" €";
+    document.getElementById("t2v").textContent=(+s2.value*1e7).toFixed(2)+"×10⁻⁷ €";
+    document.getElementById("costV").textContent=eur(c);
+    document.getElementById("bestV").innerHTML= c-best<5 ? `That's the minimum for this model: RMSE ${eur(best)}.`+(mode==="lin"?` A curve can do better: try the polynomial.`:` Lower than the best straight line (${eur(bestR("lin"))}).`) : `Training finds the lowest possible RMSE for this model: <b>${eur(best)}</b>.`;
+    document.getElementById("predV").innerHTML=`Prediction for a Toyota with 90,000 km (white circle): <b>${eur(f(NEWKM))}</b>`;
+    if(fx&&fx.i>=0) document.querySelector("#fxRmse .fx-txt").innerHTML=steps[fx.i].html(); }
+  const cur=()=>{ const f=fnow(), p=P[sel], e=p[2]-f(p[1]), mse=P.reduce((a,q)=>a+(f(q[1])-q[2])**2,0)/P.length; return {f,p,e,mse}; };
+  const steps=[{on:["err"],html:()=>{ const {f,p,e}=cur(); return `<b>Error</b> for each car = actual − predicted (orange). Circled car (${p[0]}): ${eur(p[2])} − ${eur(f(p[1]))} = <b>${eur(e)}</b>.`; }},
+               {on:["sq"],html:()=>{ const {e}=cur(); return `<b>Square</b> each error: the squares on the chart. Negatives become positive, big misses get much bigger squares. Circled car: (${eur(e)})² = ${Math.round(e*e).toLocaleString("en")} €².`; }},
+               {on:["avg"],html:()=>{ const {mse}=cur(); return `<b>Average</b>: add the 32 areas, divide by 32. Mean squared error = <b>${Math.round(mse).toLocaleString("en")} €²</b>.`; }},
+               {on:["sqrt"],html:()=>{ const {mse}=cur(); return `<b>Square root</b>: the side of the average square, back in euros: <b>${eur(Math.sqrt(mse))}</b>. The model typically misses a price by about this much.`; }}];
+  let fx=null; fx=FX("fxRmse",steps,i=>{ stage=i; stopP(); stopP=tween(i>=0?900:0,t=>{ prog=t; render(); }); });
+  [s0,s1,s2].forEach(sl=>sl.oninput=render); let an=null;
+  function animateTo(a){ cancelAnimationFrame(an); const f0=[+s0.value,+s1.value,+s2.value],st=performance.now();
+    (function step(now){ const k=Math.max(0,Math.min(1,(now-st)/900)), e=1-(1-k)**3; [s0,s1,s2].forEach((sl,i)=>sl.value=f0[i]+(a[i]-f0[i])*e); render(); if(k<1) an=requestAnimationFrame(step); })(st); }
+  document.getElementById("fitBtn").onclick=()=>animateTo(BEST[mode]);
+  document.getElementById("resetBtn").onclick=()=>animateTo([12000,0,0]);
+  const bl=document.getElementById("mLin"), bp=document.getElementById("mPoly");
+  function setMode(k){ mode=k; bl.setAttribute("aria-pressed",k==="lin"?"true":"false"); bp.setAttribute("aria-pressed",k==="poly"?"true":"false");
+    row2.hidden=k!=="poly"; part2.hidden=k!=="poly"; if(k==="lin") s2.value=0;
+    document.getElementById("polyNote").innerHTML= k==="lin" ? "A straight line: 2 parameters, θ₀ and θ₁." :
+      "A <b>polynomial</b> adds powers of km as extra features. With km², the line can bend: 3 parameters, fitted the same way (lowest RMSE). Higher degrees, km³, km⁴ …, bend even more: next slide.";
+    render(); }
+  bl.onclick=()=>setMode("lin"); bp.onclick=()=>{ setMode("poly"); animateTo(BEST.poly); };
+  const hitG=el("g",{},s); P.forEach((p,i)=>{ const hc=el("circle",{cx:x(p[1]),cy:y(p[2]),r:12,fill:"transparent",style:"cursor:pointer"},hitG); hc.addEventListener("click",()=>{ sel=i; if(fx.i!==0) fx.go(0); else render(); }); });
+  sel=P.findIndex(p=>p[1]>100000); setMode("lin");
+})();
+
+/* ---------- under/overfitting: training error vs left-out error ---------- */
+(function(){
+  const s=document.getElementById("ofSvg"), w=640,h=370,m={l:56,r:16,t:12,b:46}, P=TOY.filter((_,i)=>i%2===0);
+  const x=scale(0,KMX,m.l,w-m.r), y=scale(0,PRY,h-m.b,m.t);
+  axes(s,x,y,[0,50000,100000,150000,200000,250000],[0,10000,20000,30000],w,h,m,"kilometres","price (€)",kK); axisK(s);
+  const cp=clipRect(s,"ofClip",m,w,h), resG=el("g",{"clip-path":cp},s), ghost=el("path",{fill:"none",stroke:C.b,"stroke-width":2.5,"stroke-dasharray":"7 5","clip-path":cp,opacity:0},s), curve=el("path",{fill:"none",stroke:C.acc,"stroke-width":3,"clip-path":cp},s);
+  const dots=P.map(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:5.5,fill:C.a,stroke:"#fff","stroke-width":1.5},s)), fxG=el("g",{},s);
+  const CAP=6000, E=[]; for(let d=0;d<=10;d++){ const f=polyFit(P,d), tr=rmse(P,f);
+    const loo=Math.sqrt(P.reduce((a,p,i)=>{ const g=polyFit(P.filter((_,j)=>j!==i),d); return a+Math.min((g(p[1])-p[2])**2,1e9); },0)/P.length); E.push({f,tr,loo}); }
+  const cl=v=>Math.max(-20000,Math.min(60000,v)), pathOf=f=>{ let d=""; for(let v=0;v<=KMX;v+=1000) d+=(v?"L":"M")+x(v).toFixed(1)+" "+y(cl(f(v))).toFixed(1); return d; };
+  // error-versus-degree chart
+  const es=document.getElementById("errSvg"), em={l:56,r:12,t:10,b:36}, EW=420, EH=190, ex=scale(0,10,em.l,EW-em.r), ey=scale(0,CAP,EH-em.b,em.t);
+  axes(es,ex,ey,[0,1,2,3,4,5,6,7,8,9,10],[0,2000,4000,6000],EW,EH,em,"polynomial degree",""); axisK(es);
+  const line=(k,col,dash)=>el("path",{d:E.map((e,d)=>(d?"L":"M")+ex(d)+" "+ey(Math.min(CAP,e[k]))).join(""),fill:"none",stroke:col,"stroke-width":2.5,"stroke-dasharray":dash||""},es);
+  const gapR=el("rect",{fill:"rgba(244,114,48,.18)",opacity:0},es);
+  const lTr=line("tr",C.ink), lLo=line("loo",C.acc,"6 4");
+  const mk=el("line",{y1:em.t,y2:EH-em.b,stroke:C.ink2,"stroke-width":1.5,"stroke-dasharray":"3 3"},es), dTr=el("circle",{r:5.5,fill:C.ink},es), dLo=el("circle",{r:5.5,fill:C.acc},es);
+  const vTr=txt(es,0,0,"",{"font-size":12.5,"font-weight":600}), vLo=txt(es,0,0,"",{"font-size":12.5,"font-weight":600,fill:C.acc});
+  txt(es,ex(2.2),em.t+12,"── training error",{"font-size":12}); txt(es,ex(2.2),em.t+28,"- - left-out error",{"font-size":12,fill:C.acc});
+  
+  let deg=1, curF=null, stopC=()=>{}, mdeg=1, st=-1, stopS=()=>{};
+  function marker(dv){ const d0=Math.floor(dv), d1=Math.min(10,d0+1), t=dv-d0, tr=lerp(Math.min(CAP,E[d0].tr),Math.min(CAP,E[d1].tr),t), lo=lerp(Math.min(CAP,E[d0].loo),Math.min(CAP,E[d1].loo),t);
+    mk.setAttribute("x1",ex(dv)); mk.setAttribute("x2",ex(dv)); dTr.setAttribute("cx",ex(dv)); dTr.setAttribute("cy",ey(tr)); dLo.setAttribute("cx",ex(dv)); dLo.setAttribute("cy",ey(lo));
+    const right=dv<7; [[vTr,tr,E[deg].tr],[vLo,lo,E[deg].loo]].forEach(([t_,v,real])=>{ t_.setAttribute("x",ex(dv)+(right?8:-8)); t_.setAttribute("text-anchor",right?"start":"end"); t_.setAttribute("y",ey(v)+(t_===vLo&&Math.abs(ey(tr)-ey(lo))<14?-8:4)); t_.textContent=real>CAP?"> €6k":eur(real); });
+    gapR.setAttribute("x",ex(dv)-7); gapR.setAttribute("width",14); gapR.setAttribute("y",ey(lo)); gapR.setAttribute("height",Math.max(0,ey(tr)-ey(lo))); }
   function eqn(d){ const sup=["","","²","³","⁴","⁵","⁶","⁷","⁸","⁹","¹⁰"], term=i=>i===0?"θ₀":`θ<sub>${i}</sub>·km${sup[i]}`;
     const terms= d<=4 ? [...Array(d+1)].map((_,i)=>term(i)) : [term(0),term(1),term(2),"…",term(d)];
-    return `price = ${terms.join(" + ")}<br><span class="small">${d+1} parameter${d?"s":""} to learn</span>`; }
-  function render(deg){
-    const {f,tr,loo}=errors(deg), fOld=curF, e0=[...curE];
-    stopC(); stopC=tween(fOld?550:0,t=>{ drawCurve(fOld||f, fOld?f:null, t); bars([lerp(e0[0],Math.min(tr,CAP),t), lerp(e0[1],Math.min(loo,CAP),t)], [tr,loo]); }, ()=>{ curF=f; curE=[Math.min(tr,CAP),Math.min(loo,CAP)]; });
-    document.getElementById("polyEq").innerHTML=eqn(deg);
-    out.innerHTML=`<b>Degree ${deg}.</b> `+(deg===0?"A flat line: the same price for every car. Too simple: <b>underfitting</b>.":deg===1?"A straight line cannot follow prices that fall fast and then level off: still <b>underfitting</b>.":deg<=3?"A gentle curve that follows the trend: training and left-out errors are both low.":"The curve bends to pass near every car. Training error keeps dropping, but cars it did not see are predicted badly: <b>overfitting</b>.");
-    document.getElementById("degV").textContent=deg; }
-  function bars(shown, real){ es.innerHTML="";
-    [["Training error",shown[0],C.ink,real[0]],["Left-out error",shown[1],C.acc,real[1]]].forEach(([n,v,col,rv],i)=>{ const yy=14+i*62, vv=Math.min(v,CAP);
-      txt(es,120,yy+25,n,{"text-anchor":"end","font-size":15});
-      el("rect",{x:130,y:yy+4,width:Math.max(2,ex(vv)-130),height:30,rx:4,fill:col},es);
-      const inside=ex(vv)>310, vt=txt(es,inside?ex(vv)-8:ex(vv)+8,yy+25,(rv>CAP&&v>=CAP-1)?"> €8,000":eur(v),{"text-anchor":inside?"end":"start","font-size":15,"font-weight":600,fill:inside?"#fff":C.ink}); });
-    txt(es,130,160,"RMSE in euros; left-out = each car predicted by a model trained without it",{"font-size":11.5,fill:C.ink2}); }
+    return `degree ${d}: price = ${terms.join(" + ")} &nbsp;<span class="small">(${d+1} parameter${d?"s":""})</span>`; }
+  function verdict(d){ return d===0?"Degree 0: the same price for every car. Too simple: <b>underfitting</b>. Both errors are high.":d===1?"Degree 1: a straight line cannot follow prices that fall fast and then level off: still <b>underfitting</b>.":d<=3?"A gentle curve that follows the trend: both errors are low and close together. A good fit.":"The curve bends to pass near every car. The training error keeps falling, but the left-out error rises: <b>overfitting</b>. The model memorises noise."; }
+  function render(d){ deg=d; document.getElementById("degV").textContent=d; document.getElementById("polyEq").innerHTML=eqn(d); document.getElementById("ofOut").innerHTML=verdict(d);
+    const fOld=curF, f=E[d].f, m0=mdeg; stopC();
+    stopC=tween(fOld?550:0,t=>{ let dd=""; for(let v=0;v<=KMX;v+=1000){ const val=fOld?lerp(cl(fOld(v)),cl(f(v)),t):cl(f(v)); dd+=(v?"L":"M")+x(v).toFixed(1)+" "+y(val).toFixed(1); } curve.setAttribute("d",dd); marker(lerp(m0,d,t)); },()=>{ curF=f; mdeg=d; });
+    if(st>=0) show(st); }
+  // step-through: training error, then leave-one-out, then the gap
+  function clearFx(){ stopS(); resG.innerHTML=""; fxG.innerHTML=""; ghost.setAttribute("opacity",0); dots.forEach(c=>{ c.setAttribute("opacity",1); c.setAttribute("fill",C.a); }); gapR.setAttribute("opacity",0); lTr.setAttribute("stroke-width",2.5); lLo.setAttribute("stroke-width",2.5); }
+  function show(i){ clearFx(); const f=E[deg].f;
+    if(i===0){ lTr.setAttribute("stroke-width",4.5);
+      stopS=tween(900,t=>{ resG.innerHTML=""; P.forEach(p=>el("line",{x1:x(p[1]),x2:x(p[1]),y1:y(p[2]),y2:lerp(y(p[2]),y(cl(f(p[1]))),t),stroke:C.b,"stroke-width":2.5},resG)); }); }
+    if(i===1){ lLo.setAttribute("stroke-width",4.5); const picks=[2,8,14].filter(k=>k<P.length), PH=1600;
+      stopS=tween(PH*picks.length,t=>{ const k=Math.min(picks.length-1,Math.floor(t*picks.length)), lt=t*picks.length-k, j=picks[k], p=P[j], g=polyFit(P.filter((_,q)=>q!==j),deg);
+        dots.forEach((c,q)=>{ c.setAttribute("opacity",q===j?0.25:1); }); ghost.setAttribute("opacity",Math.min(1,lt*3)); ghost.setAttribute("d",pathOf(g));
+        fxG.innerHTML=""; el("circle",{cx:x(p[1]),cy:y(p[2]),r:11,fill:"none",stroke:C.b,"stroke-width":2.5,"stroke-dasharray":"3 3"},fxG);
+        txt(fxG,x(p[1])+14,y(p[2])-10,`hidden car (example ${k+1} of 3)`,{"font-size":12.5,"font-weight":600,fill:C.b,stroke:"#fff","stroke-width":4,"paint-order":"stroke"});
+        if(lt>0.45){ const yy=y(cl(g(p[1]))), e=p[2]-g(p[1]); el("line",{x1:x(p[1]),x2:x(p[1]),y1:y(p[2]),y2:lerp(y(p[2]),yy,Math.min(1,(lt-.45)*3)),stroke:C.b,"stroke-width":3.5},fxG);
+          txt(fxG,x(p[1])+14,(y(p[2])+yy)/2+18,`error ${eur(e)}`,{"font-size":13,"font-weight":700,fill:C.b,stroke:"#fff","stroke-width":4,"paint-order":"stroke"}); } },
+        ()=>{ dots.forEach(c=>c.setAttribute("opacity",1)); }); }
+    if(i===2){ gapR.setAttribute("opacity",1); lTr.setAttribute("stroke-width",3.5); lLo.setAttribute("stroke-width",3.5); } }
+  const steps=[{on:["tr"],html:()=>`<b>Training error</b>: the orange lines are the misses on the 16 cars the curve was fitted to. RMSE = <b>${eur(E[deg].tr)}</b>. Try degree 9: it gets smaller and smaller, because the model has seen these cars.`},
+               {on:["loo"],html:()=>`<b>Left-out error</b>: hide one car, fit the curve to the other 15 (dashed), measure the miss on the hidden car. Repeat for all 16 cars and take the RMSE: <b>${E[deg].loo>CAP?eur(E[deg].loo)+" (off the chart)":eur(E[deg].loo)}</b>. This is how the model does on cars it has <b>not</b> seen.`},
+               {on:["tr","loo"],html:()=>`<b>Compare</b> (shaded gap in the chart): training ${eur(E[deg].tr)}, left-out ${E[deg].loo>CAP?eur(E[deg].loo)+" (off the chart)":eur(E[deg].loo)}. Both high = underfitting. Training low but left-out much higher = overfitting. Move the degree slider.`}];
+  const fx=FX("fxOf",steps,i=>{ st=i; if(i<0) clearFx(); else show(i); });
   const sl=document.getElementById("degS"); sl.oninput=()=>render(+sl.value); render(1);
 })();
 
