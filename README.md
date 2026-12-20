@@ -43,7 +43,7 @@ Full plan: [`docs/COURSE_PLAN.md`](docs/COURSE_PLAN.md).
 
 * **Notebooks are fully worked:** run each cell with Shift + Enter and read the explanation. Nothing to fill in.
 * **Slides** are interactive web pages: open them in any browser.
-* **Data** is the book's: the notebooks download it from the book's repository or with scikit-learn (MNIST), as the book's own notebooks do.
+* **Data:** mostly the book's datasets. Session 1 uses a simulated used-car table (`data/used_cars.csv`, made by `tools/make_used_cars.py`) and two real datasets that ship with scikit-learn (breast cancer, wine).
 * The book's official notebooks, with every code example: [github.com/ageron/handson-ml2](https://github.com/ageron/handson-ml2).
 * Extra visual learning tools: [`docs/LEARNING_TOOLS.md`](docs/LEARNING_TOOLS.md).
 

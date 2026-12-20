@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 1: The machine learning landscape and classification</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-condensed@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-condensed@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5/400.css">
+<style>
+:root{
+  --paper:#ffffff; --grid:#edf0f5;
+  --ink:#16233f; --ink-2:#55607a;
+  --accent:#6741d9;          /* model lines and UI */
+  --s-a:#257de0;             /* data points */
+  --s-b:#f47230;             /* highlighted / new data */
+  --s-c:#00b894;
+  --panel:#f5f6fa; --rule:#d9dde6;
+  --display:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+}
+/* graph paper */
+.reveal-viewport{background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:40px 40px}
+.reveal{font-family:var(--body);font-size:30px;color:var(--ink);line-height:1.38}
+.reveal .slides{text-align:left}
+.reveal .slides section{height:100%;padding:0}
+.reveal h1,.reveal h2,.reveal h3{font-family:var(--display);color:var(--ink);text-transform:none;letter-spacing:-.01em;margin:0 0 .45em}
+.reveal h1{font-size:3.2em;font-weight:700;line-height:1.0}
+.reveal h2{font-size:1.6em;font-weight:700;line-height:1.08;max-width:32ch}
+.reveal h3{font-size:1em;font-weight:600;margin-bottom:.3em}
+.reveal p{margin:0 0 .6em;max-width:34em}
+.reveal ul{margin:0 0 .5em 1.1em}
+.reveal li{margin:.18em 0}
+.reveal strong{font-weight:600}
+.reveal a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.reveal code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.9em}
+.small{font-size:.72em;color:var(--ink-2)}
+.lede{font-size:1.1em;max-width:28em}
+.sheet{background:rgba(255,255,255,.96);border-left:4px solid var(--accent);padding:34px 44px;position:absolute;inset:40px 40px 52px 40px;box-sizing:border-box}
+.sheet.plain{border-left-color:var(--ink)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.cols.wide-left{grid-template-columns:1.35fr 1fr}
+.cols.three{grid-template-columns:repeat(3,1fr);gap:24px}
+.box{background:var(--panel);padding:16px 20px;border-top:3px solid var(--ink)}
+.box.a{border-top-color:var(--s-a)} .box.b{border-top-color:var(--s-b)} .box.acc{border-top-color:var(--accent)}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+.cols.three .box p{font-size:.85em}
+/* title + dividers */
+.title-slide .sheet{inset:0;border:none;background:transparent;padding:80px 80px}
+.title-slide h1{max-width:13ch;font-size:2.7em;background:rgba(255,255,255,.92);display:inline;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 .1em}
+.title-slide .meta{margin-top:1.1em;font-size:.8em;color:var(--ink-2);background:rgba(255,255,255,.92);display:inline-block;padding:4px 10px}
+#titleCanvas{position:absolute;right:50px;bottom:60px;width:560px;height:380px}
+.divider .sheet{inset:0;background:transparent;border:none;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 80px}
+.divider h2{font-size:2.6em;max-width:16ch;background:rgba(255,255,255,.94);padding:0 .15em}
+.divider p{margin-top:.6em;background:rgba(255,255,255,.94);padding:4px 10px}
+.divider .rule{width:120px;height:6px;background:var(--accent);margin-bottom:24px}
+/* controls */
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.62em;margin:6px 0 10px}
+.ctl button{font:inherit;font-weight:600;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:6px 14px;border-radius:4px;cursor:pointer}
+.ctl button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.ctl button:focus-visible,.ctl input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ctl input[type=range]{width:200px;accent-color:var(--accent)}
+.ctl label{min-width:5.5em}
+.readout{font-size:.68em;background:var(--panel);padding:12px 16px;min-height:2.6em}
+svg text{font-family:var(--body)}
+.axis line{stroke:#9aa3b5} .axis text{fill:var(--ink-2);font-size:13px}
+.gridline{stroke:#e6e9f0}
+svg.fitchart{display:block;max-height:420px;width:100%}
+.flow{display:flex;align-items:center;gap:8px;font-size:.56em;margin:6px 0 10px}
+.flow .node{border:2px solid var(--ink);background:#fff;padding:8px 10px;text-align:center}
+.flow .node.hot{border-color:var(--accent);color:var(--accent);font-weight:600}
+.flow .arr{color:var(--ink-2);font-size:1.1em}
+pre.code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.56em;line-height:1.45;background:var(--ink);color:#fff;padding:14px 18px;margin:0 0 10px;box-shadow:none;width:auto;white-space:pre}
+pre.code .cm{color:#a9b9e0}
+ul.steps{list-style:none;margin:0;padding:0}
+ul.steps li{font-size:.78em;margin:0 0 12px;padding-left:14px;border-left:3px solid var(--accent)}
+.appgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.app{background:var(--panel);padding:12px 14px;border-top:3px solid var(--rule)}
+.app.on{border-top-color:var(--accent)}
+.app h3{font-size:.66em;margin-bottom:.2em}
+.app p{font-size:.55em;color:var(--ink-2);margin:0 0 .4em}
+.app .tech{font-size:.52em;color:var(--ink-2)} .app.on .tech{color:var(--ink);font-weight:600}
+.mapgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mapc{background:var(--panel);padding:10px 12px;position:relative;border-top:3px solid var(--rule)}
+.mapc h3{font-size:.64em;margin-bottom:.2em}
+.mapc p{font-size:.52em;color:var(--ink-2);margin:0}
+.mapc.on{background:#fff;outline:2px solid var(--accent);outline-offset:-2px;border-top-color:var(--accent)}
+.today{font-size:.5em;font-weight:600;background:var(--accent);color:#fff;padding:1px 7px;border-radius:3px;margin-left:6px;vertical-align:middle;font-style:normal}
+.mapc .today{position:absolute;top:8px;right:8px;margin:0}
+.pair{display:flex;gap:10px;font-size:.6em}
+.pair span{flex:1;background:var(--panel);padding:10px 12px;border-top:3px solid var(--rule)}
+.pair span.on{border-top-color:var(--accent)}
+details{background:var(--panel);margin:8px 0;padding:10px 16px;font-size:.68em}
+details summary{cursor:pointer;font-weight:600}
+details p{margin:.4em 0 0}
+.guess h3{margin-bottom:.2em}
+.guess .gdp{font-size:.7em;color:var(--ink-2)}
+.guess .answer{display:flex;justify-content:space-between;font-size:.66em;margin-top:10px;padding-top:8px;border-top:2px solid var(--accent)}
+.guess .answer[hidden]{display:none}
+table.data{border-collapse:collapse;font-size:.64em;width:100%}
+table.data th,table.data td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:left}
+table.data th{font-weight:600;color:var(--ink-2)}
+.legend-row{display:flex;gap:22px;font-size:.6em;margin-top:8px;flex-wrap:wrap}
+.legend-row span{display:inline-flex;align-items:center;gap:8px}
+.reveal .controls{color:var(--accent)}
+.reveal .progress{color:var(--accent);height:4px}
+.reveal .slide-number{top:10px;bottom:auto;right:14px;background:transparent;color:var(--ink-2);font-family:var(--body);font-size:14px}
+@media (prefers-reduced-motion: reduce){#titleCanvas{display:none}}
+
+.rmsebox{background:var(--panel);border-top:3px solid var(--accent);padding:10px 14px;margin-top:6px}
+.rmsebox h3{font-size:.62em;margin:0 0 4px}
+.rmsebox ol{font-size:.52em;margin:0 0 4px 1.2em;padding:0} .rmsebox li{margin:3px 0}
+.rmsebox .hint{color:var(--ink-2)}
+.rmsebox .verdict{font-size:.54em;margin:4px 0 0;padding-top:6px;border-top:1px solid var(--rule)}
+.knnsteps{display:flex;flex-direction:column;gap:8px}
+.kstep{display:flex;gap:10px;background:var(--panel);padding:10px 12px;font-size:.58em;border-left:3px solid var(--accent)}
+.kstep .n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-weight:600}
+.kstep .kv{margin-top:4px} .kstep .hint{color:var(--ink-2);margin-top:2px}
+[hidden]{display:none !important}
+.modetabs{margin:0 0 6px} .modetabs button{font-size:1em}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+.mail.pop{animation:pop .35s ease-out} .mail.pop .chip{animation:pop .45s ease-out}
+@media (prefers-reduced-motion: reduce){.mail.pop,.mail.pop .chip{animation:none}}
+/* ---- tour additions ---- */
+.stepper{display:flex;gap:6px;margin:0 0 12px}
+.st{font:inherit;font-size:.56em;font-weight:600;flex:1;border:2px solid var(--rule);background:#fff;color:var(--ink-2);padding:8px 10px;border-radius:4px;cursor:pointer;text-align:left}
+.st .n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--rule);color:var(--ink);margin-right:8px;font-size:.9em}
+.st.done{border-color:var(--accent);color:var(--ink)} .st.done .n{background:var(--accent);color:#fff}
+.st[aria-selected="true"]{border-color:var(--accent);background:var(--accent);color:#fff} .st[aria-selected="true"] .n{background:#fff;color:var(--accent)}
+.st:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stage{position:relative;height:430px}
+.pane{position:absolute;inset:0;opacity:0;transform:translateX(24px);transition:opacity .35s ease,transform .35s ease;pointer-events:none}
+.pane.on{opacity:1;transform:none;pointer-events:auto}
+@media (prefers-reduced-motion: reduce){.pane{transition:none;transform:none}}
+.stepnav{margin:0 0 0 8px;flex:none;font-size:.56em}
+.stepnav button{padding:6px 12px}
+.stepnav button:disabled,.ctl button:disabled{opacity:.35;cursor:default}
+.mailgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mail{font:inherit;font-size:.5em;text-align:left;background:#fff;border:1.5px solid var(--rule);border-left:5px solid var(--rule);padding:8px 10px;border-radius:4px;min-height:46px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;color:var(--ink)}
+button.mail{cursor:pointer} button.mail:hover{border-color:var(--accent)} button.mail:focus-visible{outline:3px solid var(--accent)}
+.mail.spam{border-left-color:var(--s-b)} .mail.ham{border-left-color:var(--s-a)}
+.chip{display:inline-block;font-size:.85em;font-weight:600;padding:1px 8px;border-radius:3px;color:#fff;align-self:flex-start}
+.chip.spam{background:var(--s-b)} .chip.ham{background:var(--s-a)}
+.tablewrap{max-height:290px;overflow:auto}
+table.feat{font-size:.5em} table.feat td,table.feat th{padding:4px 10px}
+table.feat th span{font-weight:400;color:var(--ink-2)}
+table.feat .fx{background:rgba(37,125,224,.10);text-align:center} table.feat .fy{background:rgba(244,114,48,.16);text-align:center;font-weight:600}
+ol.steps-ol{margin:0 0 10px 1.2em;padding:0} ol.steps-ol li{margin:2px 0;padding:1px 6px;border-radius:3px}
+ol.steps-ol li.act{background:rgba(103,65,217,.14);color:var(--ink);font-weight:600}
+.sw{display:inline-block;width:14px;height:14px;vertical-align:middle;margin-right:4px;border-radius:2px}
+.bars{margin:4px 0;font-size:.82em}
+.bar{display:flex;align-items:center;gap:8px;margin:1px 0}
+.bar span{width:6.5em;flex:none}
+.bar i{display:block;height:12px;background:var(--accent);border-radius:2px;width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bar i.grow{width:calc(var(--v) * 12em)}
+@media (prefers-reduced-motion: reduce){.bar i{transition:none}}
+.tygrid{display:flex;flex-direction:column;gap:16px;margin-top:8px}
+.tyrow h3{font-size:.7em;margin-bottom:6px}
+.tyopts{display:flex;gap:10px}
+.tyo{flex:1;font-size:.6em;padding:12px 14px;background:var(--panel);border:2px solid var(--rule);border-radius:4px;color:var(--ink-2);transition:background .45s ease,border-color .45s ease,color .45s ease,transform .45s ease}
+.tyo.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;transform:translateY(-3px)}
+@media (prefers-reduced-motion: reduce){.tyo{transition:none}}
+
+/* ---- formula step-through panels ---- */
+.fx{background:var(--panel);border-top:3px solid var(--accent);padding:10px 14px}
+.fx-eq{font-size:.64em;font-weight:500;line-height:1.75}
+.fx-eq .t{padding:1px 5px;border-radius:4px;transition:background .35s ease,color .35s ease}
+.fx-eq .t.on{background:var(--accent);color:#fff}
+.fx-eq .t.on .t{color:#fff}
+.fx-txt{font-size:.54em;min-height:3.3em;margin:4px 0 2px;line-height:1.45}
+.fx-ctl{margin:4px 0 0}
+.fx-n{font-size:.95em}
+@media (prefers-reduced-motion: reduce){.fx-eq .t{transition:none}}
+/* ---- car cards ---- */
+.cargrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.car{font:inherit;font-size:.5em;text-align:left;background:#fff;border:1.5px solid var(--rule);border-left:5px solid var(--s-a);padding:6px 10px;border-radius:4px;display:flex;flex-direction:column;gap:1px;color:var(--ink);min-height:54px}
+.car b{font-size:1.1em} .car span{color:var(--ink-2)}
+button.car{cursor:pointer} button.car:hover{border-color:var(--accent)} button.car:focus-visible{outline:3px solid var(--accent)}
+.car.priced{border-left-color:var(--s-b)}
+.chip.price{background:var(--s-b);color:#fff;margin-top:3px} .chip.q{background:var(--panel);color:var(--ink-2);margin-top:3px;font-weight:500}
+.car.pop .chip{animation:pop .45s ease-out}
+@media (prefers-reduced-motion: reduce){.car.pop .chip{animation:none}}
+</style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+<!-- TITLE -->
+<section class="title-slide">
+  <canvas id="titleCanvas" aria-hidden="true"></canvas>
+  <div class="sheet">
+    <h1>The machine learning landscape and classification</h1><br>
+    <div class="meta">Session 1 of 8, with Géron (2nd edition), Chapters 1 and 3</div>
+  </div>
+  <aside class="notes">Part 1 is a tour of Chapter 1 with one running example: predicting the price of a used car. Part 2 goes deep into Chapter 3, classification, with a real medical dataset: is a breast tumour malignant or benign? Every formula has a "Step through" button that walks through it on the figure. Keys: S notes, F full screen, Esc overview.</aside>
+</section>
+
+<!-- SUPERVISED: CAR PRICES -->
+<section>
+  <div class="sheet">
+    <h2>Supervised learning: predicting a used car's price</h2>
+    <div class="stepper" role="tablist" aria-label="Steps of supervised learning">
+      <button class="st" data-step="0" role="tab"><span class="n">1</span>Collect cars</button>
+      <button class="st" data-step="1" role="tab"><span class="n">2</span>Add the labels</button>
+      <button class="st" data-step="2" role="tab"><span class="n">3</span>Features X, label y</button>
+      <button class="st" data-step="3" role="tab"><span class="n">4</span>Train</button>
+      <button class="st" data-step="4" role="tab"><span class="n">5</span>Predict</button>
+      <span class="ctl stepnav"><button id="stepBack">Back</button><button id="stepNext">Next step</button></span>
+    </div>
+    <div class="stage">
+      <div class="pane" data-pane="0">
+        <p class="small">Twelve cars from a dealer's records. We know each car's details. Next, we add what we want to learn to predict.</p>
+        <div class="cargrid" id="carGrid0"></div>
+      </div>
+      <div class="pane" data-pane="1">
+        <p class="small"><b>Click a car</b> to reveal the price it actually sold for. That price is the <b>label</b>: the answer we want the model to learn. Examples that come with their answers make this <b>supervised</b> learning.</p>
+        <div class="cargrid" id="carGrid1"></div>
+        <div class="ctl" style="margin-top:8px"><button id="revealAll">Reveal all prices</button><span id="labCount" class="small"></span></div>
+      </div>
+      <div class="pane" data-pane="2">
+        <p class="small">A model needs numbers. Each car becomes a row of <b>features (X)</b>. Brand and gearbox become 0/1. Its price is the <b>label (y)</b>. The task is <b>regression</b> because the label is a number.</p>
+        <div class="tablewrap"><table class="data feat" id="featTable"></table></div>
+      </div>
+      <div class="pane" data-pane="3">
+        <div class="cols" style="grid-template-columns:1fr 1fr;gap:26px">
+          <div class="fx" id="fxTrain" data-intro="Training finds the values of θ₀ … θ₄ that make the predicted prices closest to the real ones. Press <b>Train</b>, then step through the result.">
+            <div class="fx-eq">predicted price = <span class="t" data-t="b">θ₀</span> + <span class="t" data-t="km">θ₁ × km</span> + <span class="t" data-t="age">θ₂ × age</span> + <span class="t" data-t="pr">θ₃ × premium</span> + <span class="t" data-t="au">θ₄ × automatic</span></div>
+            <div class="fx-txt"></div>
+            <div class="ctl fx-ctl"><button id="trainBtn">Train on 1,000 cars</button><button class="fx-prev">Back</button><button class="fx-next">Step through</button><span class="fx-n small"></span></div>
+          </div>
+          <svg id="coefSvg" viewBox="0 0 520 330" width="100%" role="img" aria-label="Learned parameters as bars"></svg>
+        </div>
+      </div>
+      <div class="pane" data-pane="4">
+        <div class="cols" style="grid-template-columns:1.2fr 1fr;gap:24px">
+          <svg id="wfSvg" viewBox="0 0 620 360" width="100%" role="img" aria-label="Prediction built term by term"></svg>
+          <div>
+            <div class="readout" id="newCar" style="min-height:3em"></div>
+            <div class="fx" id="fxPred" style="margin-top:8px" data-intro="Press <b>Step through</b> to build the prediction one term at a time.">
+              <div class="fx-eq">price = <span class="t" data-t="b">θ₀</span> + <span class="t" data-t="km">θ₁ × km</span> + <span class="t" data-t="age">θ₂ × age</span> + <span class="t" data-t="pr">θ₃ × premium</span> + <span class="t" data-t="au">θ₄ × auto</span></div>
+              <div class="fx-txt"></div>
+              <div class="ctl fx-ctl"><button class="fx-prev">Back</button><button class="fx-next">Step through</button><span class="fx-n small"></span><button id="nextCar">Next car</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Chapter 1's definition of supervised learning: the training data includes the desired solutions, called labels. The book's own regression example is the price of a car from features such as mileage, age and brand. The data is a simulated table of 1,000 used cars (data/used_cars.csv). Vocabulary: instance, feature, label, model, parameter, training, prediction (inference). A typical supervised task is classification (spam or not); predicting a number is regression.</aside>
+</section>
+
+<!-- UNSUPERVISED: BACTERIA -->
+<section>
+  <div class="sheet">
+    <h2>Unsupervised learning: grouping bacteria nobody labelled</h2>
+    <div class="cols" style="grid-template-columns:1.25fr 1fr;gap:24px">
+      <div>
+        <div class="ctl"><label for="kmK" style="min-width:0">k = <b id="kmKv">3</b></label><input type="range" id="kmK" min="2" max="5" value="3" style="width:110px">
+          <button id="kmBack">Back</button><button id="kmStep">One step</button><button id="kmRun">Run</button><button id="kmReset">Reset</button><button id="kmName">Name the groups</button></div>
+        <svg id="kmSvg" class="fitchart" viewBox="0 0 600 370" role="img" aria-label="Bacteria cells by length and width, grouped by k-means"></svg>
+      </div>
+      <div>
+        <p class="small" style="font-size:.6em;margin-bottom:6px">Cells measured under a microscope: <b>length</b> and <b>width</b>. No species names, <b>no labels</b>. k-means finds the groups by itself.</p>
+        <ol class="small steps-ol" id="kmList" style="font-size:.56em"><li>place k centres at random</li><li>assign each cell to its nearest centre</li><li>move each centre to the average of its group</li><li>repeat until nothing changes</li></ol>
+        <div class="fx" id="fxKm"><div class="fx-eq" id="kmEq" style="font-size:.58em"></div><div class="fx-txt" id="kmOut" aria-live="polite"></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Simulated measurements of three kinds of cells: round cocci (about 1 µm), short rods (about 2 µm long) and long rods (about 4.5 µm). Clustering detects groups without being told what they are; a microbiologist can then name each group ("Name the groups"). k is a hyperparameter: try 2 and 5. The other unsupervised tasks in Chapter 1: anomaly detection, dimensionality reduction and visualisation, association rule learning. Semi-supervised learning (a few labels plus many unlabelled examples) and reinforcement learning (an agent learning from rewards, like AlphaGo) are the other two categories. Covered properly in Session 5.</aside>
+</section>
+
+<!-- MODEL-BASED: FIT A LINE -->
+<section>
+  <div class="sheet">
+    <h2>Model-based learning: fit a line, measure the error</h2>
+    <div class="cols" style="grid-template-columns:1.2fr 1fr;gap:22px">
+      <div><p class="small" style="margin:0 0 4px;font-size:.56em">32 used Toyotas: price against kilometres. You are the learning algorithm: move the line.</p>
+        <svg id="lineSvg" class="fitchart" viewBox="0 0 640 410" role="img" aria-label="Price against kilometres with an adjustable line"></svg></div>
+      <div>
+        <p class="formula" style="font-size:.66em;margin-bottom:2px">price = <b id="t0v"></b> + <b id="t1v"></b> × km</p>
+        <div class="ctl"><label for="t0">θ₀ start price</label><input type="range" id="t0" min="0" max="30000" step="50" value="12000"></div>
+        <div class="ctl"><label for="t1">θ₁ € per km</label><input type="range" id="t1" min="-0.2" max="0.05" step="0.001" value="0"></div>
+        <div class="ctl" style="margin-top:0"><button id="fitBtn">Let the algorithm fit</button><button id="resetBtn">Reset</button></div>
+        <div class="fx" id="fxRmse" data-intro="The <b>cost function</b> says how bad the line is. Step through it on the chart.">
+          <div class="fx-eq">RMSE = <span class="t" data-t="sqrt">√</span>( <span class="t" data-t="avg">1/n Σ</span> <span class="t" data-t="sq">(</span><span class="t" data-t="err">actual − predicted</span><span class="t" data-t="sq">)²</span> ) = <b id="costV"></b></div>
+          <div class="fx-txt"></div>
+          <div class="ctl fx-ctl"><button class="fx-prev">Back</button><button class="fx-next">Step through</button><span class="fx-n small"></span></div>
+        </div>
+        <p class="small" id="bestV" style="margin:6px 0 0;font-size:.54em"></p>
+        <p class="small" id="predV" style="margin:0;font-size:.54em"></p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Model selection: a linear model with one feature. Its parameters are θ₀ (the price at 0 km) and θ₁ (the change in price per km). Training means letting an algorithm find the parameters with the lowest cost. For the RMSE, step 2 draws each squared error as a real square on the chart; step 3 averages their areas; step 4 takes the side of that average square: the RMSE, back in euros. Inference: use the trained line for a new car (white circle, 90,000 km). In the book this example is life satisfaction against GDP; Code Example 1-1 is the same five lines: load, select model, fit, predict.</aside>
+</section>
+
+<!-- INSTANCE-BASED: KNN -->
+<section>
+  <div class="sheet">
+    <h2>Instance-based learning: k-nearest neighbours</h2>
+    <div class="cols" style="grid-template-columns:1.25fr 1fr;gap:22px">
+      <div>
+        <div class="ctl"><label for="kS" style="min-width:0">k = <b id="kV">3</b></label><input type="range" id="kS" min="1" max="7" value="3" style="width:120px">
+          <button id="kCurve" aria-pressed="false">Show predictions for every km</button></div>
+        <svg id="knnSvg" class="fitchart" viewBox="0 0 640 370" role="img" aria-label="k-nearest neighbours: click to choose a new car's kilometres"></svg>
+        <p class="small" style="font-size:.52em;margin:2px 0 0">Click the chart to place another car.</p>
+      </div>
+      <div class="fx" id="fxKnn" data-intro="No formula with parameters to learn: the model keeps all the cars and compares. Step through how it predicts.">
+        <div class="fx-eq">prediction = <span class="t" data-t="avg">(1/k)</span> × <span class="t" data-t="sum">sum of the prices of the</span> <span class="t" data-t="near">k cars with the smallest |km − km<sub>i</sub>|</span></div>
+        <div class="fx-txt"></div>
+        <div class="ctl fx-ctl"><button class="fx-prev">Back</button><button class="fx-next">Step through</button><span class="fx-n small"></span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Instance-based learning learns the examples by heart and uses a similarity measure: here the difference in kilometres. Model-based learning (previous slide) builds a model with parameters. k, the number of neighbours, is a hyperparameter: a setting of the learning algorithm chosen before training, not learned. In scikit-learn the book swaps the model by changing two lines: KNeighborsRegressor(n_neighbors=3).</aside>
+</section>
+
+<!-- OVER/UNDERFITTING -->
+<section>
+  <div class="sheet">
+    <h2>Underfitting and overfitting</h2>
+    <div class="cols" style="grid-template-columns:1.25fr 1fr;gap:22px">
+      <div>
+        <div class="ctl"><label for="degS">Polynomial degree: <b id="degV">1</b></label><input type="range" id="degS" min="0" max="10" value="1"></div>
+        <svg id="ofSvg" class="fitchart" viewBox="0 0 640 370" role="img" aria-label="A polynomial fitted to the cars"></svg>
+      </div>
+      <div>
+        <div class="fx" style="padding:8px 12px"><div class="fx-eq" id="polyEq" style="font-size:.6em"></div></div>
+        <svg id="errSvg" viewBox="0 0 400 170" width="100%" role="img" aria-label="Training error and error on left-out cars"></svg>
+        <div class="readout" id="ofOut" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">A higher degree adds terms, so more parameters. Degree 0 (a flat line) and degree 1 underfit: prices fall fast at first and then level off, which a straight line cannot follow, so even the training error is high. Degrees 2 to 3 follow the curve. High degrees pass close to every car and wiggle between them: training error keeps falling while the error on left-out cars (each predicted by a model trained without it) rises. That is overfitting: the model fits the noise. Cures for overfitting: a simpler model, more data, less noise, regularisation. Cures for underfitting: a more powerful model, better features, fewer constraints.</aside>
+</section>
+
+<!-- REGULARISATION -->
+<section>
+  <div class="sheet">
+    <h2>Regularisation: keep the model simple on purpose</h2>
+    <div class="cols" style="grid-template-columns:1.25fr 1fr;gap:22px">
+      <div>
+        <div class="ctl"><label for="alS">Regularisation α: <b id="alV">none</b></label><input type="range" id="alS" min="0" max="100" value="0"></div>
+        <svg id="regSvg" class="fitchart" viewBox="0 0 640 370" role="img" aria-label="Regularised line trained on low-kilometre cars"></svg>
+      </div>
+      <div>
+        <p class="small" style="font-size:.56em;margin-bottom:6px">The dashed line learns only from cars under 130,000 km (<b>circles</b>). The <b>squares</b> are high-km cars it never sees.</p>
+        <div class="fx" id="fxReg" data-intro="Regularisation adds a penalty to the cost. Step through it.">
+          <div class="fx-eq">cost = <span class="t" data-t="mse">MSE(θ₀, θ₁)</span> + <span class="t" data-t="pen"><span class="t" data-t="a">α</span> × θ₁²</span></div>
+          <svg id="regBars" viewBox="0 0 400 96" width="100%" role="img" aria-label="The two parts of the cost"></svg>
+          <div class="fx-txt"></div>
+          <div class="ctl fx-ctl"><button class="fx-prev">Back</button><button class="fx-next">Step through</button><span class="fx-n small"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Book, Figure 1-23 and its Ridge example. Forcing θ₁ = 0 would leave one degree of freedom (a flat line at the average price); a penalty on θ₁ keeps the slope small, somewhere between one and two degrees of freedom. The line then fits the circles slightly worse, but generalises better to cars it never saw. α is a hyperparameter: chosen before training, fixed during training. Too large and the model underfits.</aside>
+</section>
+
+<!-- TESTING AND VALIDATING -->
+<section>
+  <div class="sheet">
+    <h2>Testing and validating: holdout validation</h2>
+    <div class="stepper" role="tablist" aria-label="Steps of holdout validation" id="hoSteps">
+      <button class="st ho" data-step="0" role="tab"><span class="n">1</span>Set the test set aside</button>
+      <button class="st ho" data-step="1" role="tab"><span class="n">2</span>Hold out a validation set</button>
+      <button class="st ho" data-step="2" role="tab"><span class="n">3</span>Retrain the winner on all training data</button>
+      <button class="st ho" data-step="3" role="tab"><span class="n">4</span>Test once</button>
+      <span class="ctl stepnav"><button id="hoNext">Next step</button></span>
+    </div>
+    <svg id="hoSvg" viewBox="0 0 1160 290" width="100%" role="img" aria-label="The 1,000 cars split into training, validation and test sets"></svg>
+    <div class="cols" style="margin-top:6px">
+      <div class="readout" id="hoOut" aria-live="polite" style="min-height:5.2em"></div>
+      <div>
+        <div class="ctl" style="margin:0"><button id="hoCv" aria-pressed="false">Show repeated cross-validation</button></div>
+        <p class="small" style="font-size:.54em;margin-top:6px">Validation set too small: noisy scores, maybe the wrong winner. Too large: candidates trained on much less data than the final model. Cross-validation uses many small validation sets and averages them, at the cost of more training.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The only way to know how well a model generalises is to try it on new cases. The error on the test set estimates the generalisation error. Training error low but generalisation error high means overfitting. A common split is 80% training, 20% test. Holdout validation: train candidates on the reduced training set, pick the best on the validation set, retrain it on the full training set, evaluate once on the test set. Not on these slides but in the book: non-representative data and data mismatch.</aside>
+</section>
+
+<!-- TUNING TRAP -->
+<section>
+  <div class="sheet">
+    <h2>Hyperparameter tuning: the test-set trap</h2>
+    <div class="cols wide-left">
+      <div>
+        <div class="ctl"><button id="trA">1. Train 100 models, score each on the test set</button><button id="trB" disabled>2. Launch the best</button></div>
+        <div class="ctl" style="margin-top:-4px"><button id="trC">3. Do it right: pick with a validation set</button><button id="trR">Reset</button></div>
+        <svg id="trSvg" class="fitchart" viewBox="0 0 640 340" role="img" aria-label="Error of 100 car-price models with different regularisation strength"></svg>
+      </div>
+      <div>
+        <p class="small">100 car-price models, each with a different value of α. Each dot is the price error (RMSE) <b>measured</b> on a set of cars.</p>
+        <div class="readout" id="trOut" aria-live="polite" style="min-height:8em">Press 1.</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The book's story: try 100 values of the regularisation hyperparameter, keep the one with the lowest test error, and production is worse than promised. You measured on the same test set 100 times and kept the luckiest result: the choice was fitted to that test set. The grey curve is each model's true error on new cars, which nobody can see. Step 3: pick on a validation set, then measure once on a test set nobody looked at.</aside>
+</section>
+
+<!-- ===================== PART 2: CLASSIFICATION ===================== -->
+<!-- C1 DATA -->
+<section>
+  <div class="sheet">
+    <h2>Part 2, classification: is a breast tumour malignant?</h2>
+    <div class="cols" style="grid-template-columns:1.15fr 1fr;gap:24px">
+      <div>
+        <div class="ctl"><button id="bcHide" aria-pressed="false">Hide the diagnosis</button><span class="small" style="font-size:.9em">Click a patient.</span></div>
+        <svg id="bcSvg" class="fitchart" viewBox="0 0 600 380" role="img" aria-label="Biopsies by mean nucleus radius and concave points, coloured by diagnosis"></svg>
+      </div>
+      <div>
+        <p class="small" style="font-size:.58em;margin-bottom:6px">Real data: <b>569 biopsies</b> (Wisconsin breast cancer dataset). A digitised image of each fine-needle sample gives <b>30 measurements</b> of the cell nuclei: size, texture, shape. A pathologist's diagnosis is the label.</p>
+        <div class="fx" style="padding:8px 12px"><div class="fx-eq" style="font-size:.6em">features <b>x</b> = (x₁, x₂, …, x₃₀) &nbsp;→&nbsp; label y = <span style="color:var(--s-b);font-weight:600">malignant</span> or <span style="color:var(--s-a);font-weight:600">benign</span></div></div>
+        <table class="data" id="bcTable" style="font-size:.5em;margin-top:6px"></table>
+        <div class="readout" id="bcOut" style="margin-top:6px;font-size:.56em;min-height:2.4em"></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Breast Cancer Wisconsin (diagnostic), in scikit-learn as load_breast_cancer(). 212 of the 569 tumours are malignant (37%). As in the book, a test set (20%, 114 biopsies) is set aside first; everything in this part uses the 455 training biopsies. Two of the 30 features are plotted: the mean radius of the nuclei and the mean number of concave points on their outline. Malignant nuclei tend to be larger and more irregular. This is a binary classifier: two classes, like the book's 5-detector.</aside>
+</section>
+
+<!-- C2 ACCURACY -->
+<section>
+  <div class="sheet">
+    <h2>Accuracy with cross-validation, and why it can fool you</h2>
+    <div class="cols">
+      <div>
+        <h3>SGDClassifier, 3-fold cross-validation</h3>
+        <div class="ctl"><button id="cvPlay">Run the 3 folds</button></div>
+        <svg id="cvSvg" viewBox="0 0 560 300" width="100%" role="img" aria-label="Three rounds of cross-validation with their accuracy"></svg>
+      </div>
+      <div>
+        <h3>A "classifier" that always says "benign"</h3>
+        <div class="ctl"><button id="nvPlay">Run it on 100 patients</button></div>
+        <svg id="nvSvg" viewBox="0 0 560 300" width="100%" role="img" aria-label="100 patients, all classified as benign"></svg>
+      </div>
+    </div>
+    <p class="small" id="cvOut" aria-live="polite" style="margin-top:6px">accuracy = number of correct predictions / number of predictions</p>
+  </div>
+  <aside class="notes">cross_val_score(clf, X_train, y_train, cv=3, scoring="accuracy"), with the inputs scaled. A dumb classifier that never predicts malignant is right for every benign tumour, so its accuracy equals the share of benign cases, about 63%, while it misses every cancer. In the book's MNIST example only 10% are 5s, so "never 5" scores 90%. The more skewed the classes, the more misleading accuracy becomes.</aside>
+</section>
+
+<!-- C3 CONFUSION MATRIX -->
+<section>
+  <div class="sheet">
+    <h2>The confusion matrix, precision, recall and F1</h2>
+    <div class="cols" style="grid-template-columns:1.15fr 1fr;gap:24px">
+      <svg id="cmSvg" viewBox="0 0 600 460" width="100%" role="img" aria-label="Two by two confusion matrix with a formula underneath"></svg>
+      <div>
+        <div class="ctl"><button id="cmFill">Count the predictions</button><button id="cmPerfect" aria-pressed="false">A perfect classifier</button></div>
+        <div class="fx" id="fxCm" data-intro="Rows are the <b>actual</b> diagnosis, columns the <b>predicted</b> one. Press <b>Step through</b> to build each measure from the cells.">
+          <div class="fx-eq">precision = <span class="t" data-t="p">TP / (TP + FP)</span><br>recall = <span class="t" data-t="r">TP / (TP + FN)</span><br>F1 = <span class="t" data-t="f">2 × precision × recall / (precision + recall)</span></div>
+          <div class="fx-txt"></div>
+          <div class="ctl fx-ctl"><button class="fx-prev">Back</button><button class="fx-next">Step through</button><span class="fx-n small"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">cross_val_predict gives a clean prediction for every training biopsy, made by a model that never saw it; confusion_matrix(y_train, y_train_pred). Precision: when the model says malignant, how often is it right? Recall, also called sensitivity or true positive rate: of all malignant tumours, how many does it catch? F1 is the harmonic mean, high only when both are high. In medicine a false negative (a missed cancer) is usually worse than a false positive (an extra follow-up), so recall matters most here.</aside>
+</section>
+
+<!-- C4 TRADE-OFF -->
+<section>
+  <div class="sheet">
+    <h2>The precision/recall trade-off</h2>
+    <p class="small" style="margin:-8px 0 4px">Patients sorted by the model's score. Everyone right of the threshold is called "malignant". <b>Drag the threshold.</b> Each shape is drawn from the patient's nucleus size and irregularity.</p>
+    <svg id="toSvg" viewBox="0 0 1180 290" width="100%" role="img" aria-label="Patients ordered by score with a movable decision threshold"></svg>
+    <div class="cols" style="grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:4px">
+      <div class="box acc"><h3>Precision <span id="toP"></span></h3><p class="small" id="toPx" style="font-size:.56em"></p></div>
+      <div class="box b"><h3>Recall <span id="toR"></span></h3><p class="small" id="toRx" style="font-size:.56em"></p></div>
+      <div class="box"><h3>Decision rule</h3><p class="small" style="font-size:.56em">predict malignant if score ≥ threshold. Raise it: fewer false alarms, more missed cancers. Lower it: the reverse.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Book Figure 3-3. The classifier computes a score with its decision function and compares it with a threshold (0 by default). Scikit-Learn doesn't let you set the threshold directly, but decision_function() returns the scores. Precision can occasionally go down when the threshold goes up; recall can only go down.</aside>
+</section>
+
+<!-- C5 THRESHOLD CURVES -->
+<section>
+  <div class="sheet">
+    <h2>Choosing a threshold on all 455 training biopsies</h2>
+    <div class="ctl"><label for="thS" style="min-width:0">Threshold</label><input type="range" id="thS" min="-100" max="150" step="0.5" value="0" style="width:340px"><b id="thV"></b>
+      <button id="th99">Catch at least 99% of cancers</button><button id="th0">Back to the default (0)</button></div>
+    <div class="cols" style="gap:24px">
+      <svg id="thSvg" viewBox="0 0 560 320" width="100%" role="img" aria-label="Precision and recall as functions of the threshold"></svg>
+      <svg id="prSvg" viewBox="0 0 560 320" width="100%" role="img" aria-label="Precision against recall"></svg>
+    </div>
+    <p class="small" id="thOut" aria-live="polite" style="margin:2px 0 0"></p>
+  </div>
+  <aside class="notes">Figures 3-4 and 3-5, linked. precision_recall_curve(y_train, y_scores) gives precision and recall for every threshold. The book aims for 90% precision; for cancer screening we aim for high recall instead and accept more false alarms. If someone says "let's reach 99% recall", ask "at what precision?"</aside>
+</section>
+
+<!-- C6 ROC -->
+<section>
+  <div class="sheet">
+    <h2>The ROC curve and its area</h2>
+    <div class="cols wide-left">
+      <div>
+        <div class="ctl"><label for="rocS" style="min-width:0">Threshold</label><input type="range" id="rocS" min="-100" max="150" step="0.5" value="0" style="width:240px"><button id="rocRF" aria-pressed="false">Add a Random Forest</button><button id="rocAUC" aria-pressed="false">Show the area (AUC)</button></div>
+        <svg id="rocSvg" class="fitchart" viewBox="0 0 560 400" role="img" aria-label="ROC curve: true positive rate against false positive rate"></svg>
+      </div>
+      <div>
+        <div class="fx" style="padding:10px 14px"><div class="fx-eq" style="font-size:.6em">TPR (recall) = <span id="rocTPR"></span><br>FPR = <span id="rocFPR"></span></div></div>
+        <div class="readout" id="rocOut" aria-live="polite" style="min-height:5em;margin-top:6px;font-size:.6em"></div>
+        <p class="small" style="font-size:.54em;margin-top:8px"><b>Rule of thumb:</b> prefer the precision/recall curve when the positive class is rare or false positives matter most. Otherwise ROC. The dashed diagonal is a random classifier.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">roc_curve(y_train, y_scores). FPR = FP / (FP + TN) = 1 − specificity. AUC: 1 for a perfect classifier, 0.5 for a random one (roc_auc_score). RandomForestClassifier has no decision_function, so the book uses predict_proba and the probability of the positive class as the score. On this dataset both models are excellent and close; on MNIST the forest wins clearly.</aside>
+</section>
+
+<!-- C7 MULTICLASS -->
+<section>
+  <div class="sheet">
+    <h2>Multiclass: which grape is this wine from?</h2>
+    <div class="ctl modetabs" role="tablist" aria-label="Strategy">
+      <button id="mcOvr" role="tab" aria-pressed="true">One-versus-the-rest</button>
+      <button id="mcOvo" role="tab" aria-pressed="false">One-versus-one</button>
+      <button id="mcGo">Run it</button>
+    </div>
+    <div class="cols" style="grid-template-columns:170px 1fr 300px;gap:20px">
+      <div><p class="small" style="font-size:.5em;margin:0 0 4px">Test wine. Bars: <span style="color:#257de0">alcohol</span>, <span style="color:#00a383">flavanoids</span>, <span style="color:#c2255c">colour</span>.</p><svg id="mcPick" viewBox="0 0 160 300" width="160" role="img" aria-label="Choose a test wine"></svg></div>
+      <svg id="mcSvg" viewBox="0 0 640 360" width="100%" role="img" aria-label="Scores of each binary classifier"></svg>
+      <div>
+        <div class="readout" id="mcOut" aria-live="polite" style="min-height:8em;font-size:.6em"></div>
+        <div class="fx" style="margin-top:8px;padding:8px 12px"><div class="fx-eq" style="font-size:.56em">one-versus-one needs N × (N − 1) / 2 classifiers:<br>3 cultivars: 3 × 2 / 2 = <b>3</b>. 10 digits: 10 × 9 / 2 = <b>45</b>.</div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Real data: the chemical analysis of 178 Italian wines from three grape cultivars, with 13 measurements each (load_wine). Each wine glyph shows three of them: alcohol, flavanoids and colour intensity. Some algorithms handle several classes directly (SGD, Random Forest); others are binary (SVM, Logistic Regression). OvR trains one detector per class and takes the highest score. OvO trains one classifier per pair and counts wins. SVC uses OvO automatically; these models are SVCs on scaled inputs.</aside>
+</section>
+
+<!-- C8 ERROR ANALYSIS -->
+<section>
+  <div class="sheet">
+    <h2>Error analysis, and why scaling matters</h2>
+    <div class="cols" style="grid-template-columns:430px 1fr;gap:24px">
+      <div>
+        <div class="ctl"><button id="eaRaw" aria-pressed="true">Raw inputs</button><button id="eaSc" aria-pressed="false">Scaled inputs</button><button id="eaRate" aria-pressed="false">Show error rates</button></div>
+        <svg id="eaSvg" viewBox="0 0 430 360" width="100%" role="img" aria-label="3 by 3 confusion matrix of the wine classifier. Click a cell to see its wines."></svg>
+        <p class="small" id="eaAcc" style="font-size:.56em;margin:2px 0 0"></p>
+      </div>
+      <div>
+        <div class="fx" id="fxEa" data-intro="Step through the two formulas behind this slide.">
+          <div class="fx-eq" style="font-size:.6em"><span class="t" data-t="z">scaled value = (x − mean) / standard deviation</span><br><span class="t" data-t="rate">error rate = cell / row total</span></div>
+          <div class="fx-txt"></div>
+          <div class="ctl fx-ctl"><button class="fx-prev">Back</button><button class="fx-next">Step through</button><span class="fx-n small"></span></div>
+        </div>
+        <p class="small" id="eaOut" style="font-size:.56em;margin:6px 0 2px">Click a cell to see its wines.</p>
+        <svg id="eaEx" viewBox="0 0 560 130" width="100%" role="img" aria-label="Wines in the selected cell"></svg>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Same SGDClassifier, same wines, cross-validated. On raw inputs, features with large numbers (proline, in the hundreds to over 1,600) dominate those with small ones (hue, around 1), and SGD struggles: many errors. StandardScaler puts every feature on the same scale and the errors almost disappear. In error analysis, divide each row by its total so classes of different sizes can be compared, then look at the bright off-diagonal cells: they say which classes the model confuses. On MNIST the book finds 3s and 5s confused and many digits misread as 8.</aside>
+</section>
+
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5/plugin/notes/notes.js"></script>
+<script>
+const D = __DATA__;
+const NS = "http://www.w3.org/2000/svg";
+/* ---------- motion helpers: every change glides from where it was to where it goes ---------- */
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+const lerp = (a,b,t) => a+(b-a)*t;
+function tween(ms, fn, done){ let id=0, stopped=false;
+  if(REDUCED||ms<=0){ fn(1); done&&done(); return ()=>{}; }
+  const st=performance.now();
+  (function f(now){ if(stopped) return; const k=Math.max(0,Math.min(1,(now-st)/ms)); fn(ease(k)); if(k<1) id=requestAnimationFrame(f); else done&&done(); })(st);
+  return ()=>{ stopped=true; cancelAnimationFrame(id); }; }
+function hex2rgb(h){ h=h.replace("#",""); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)); }
+function mix(c1,c2,t){ const a=hex2rgb(c1), b=hex2rgb(c2); return "rgb("+a.map((v,i)=>Math.round(lerp(v,b[i],t))).join(",")+")"; }
+const C = {a:"#257de0", b:"#f47230", acc:"#6741d9", ink:"#16233f", ink2:"#55607a"};
+function el(tag, attrs={}, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function scale(d0,d1,r0,r1){ return v => r0+(v-d0)/(d1-d0)*(r1-r0); }
+function axes(svg,x,y,xt,yt,w,h,m,xlab,ylab,xfmt){
+  const g=el("g",{class:"axis"},svg);
+  yt.forEach(t=>{ el("line",{x1:m.l,x2:w-m.r,y1:y(t),y2:y(t),class:"gridline"},g); const tx=el("text",{x:m.l-8,y:y(t)+4,"text-anchor":"end"},g); tx.textContent=t; });
+  xt.forEach(t=>{ const tx=el("text",{x:x(t),y:h-m.b+20,"text-anchor":"middle"},g); tx.textContent=xfmt?xfmt(t):t; });
+  el("line",{x1:m.l,x2:w-m.r,y1:h-m.b,y2:h-m.b},g);
+  if(xlab){ const t=el("text",{x:(m.l+w-m.r)/2,y:h-4,"text-anchor":"middle"},g); t.textContent=xlab; }
+  if(ylab){ const t=el("text",{x:14,y:(m.t+h-m.b)/2,"text-anchor":"middle",transform:`rotate(-90 14 ${(m.t+h-m.b)/2})`},g); t.textContent=ylab; }
+}
+function clipRect(svg,id,m,w,h){ const c=el("clipPath",{id},svg); el("rect",{x:m.l,y:m.t,width:w-m.l-m.r,height:h-m.t-m.b},c); return `url(#${id})`; }
+const k$ = v => "$"+Math.round(v/1000)+"k";
+const rmse=(pts,f)=>Math.sqrt(pts.reduce((a,p)=>a+(f(p[1])-p[2])**2,0)/pts.length);
+function ols(P){ const n=P.length, mx=P.reduce((a,p)=>a+p[1],0)/n, my=P.reduce((a,p)=>a+p[2],0)/n;
+  const sxy=P.reduce((a,p)=>a+(p[1]-mx)*(p[2]-my),0), sxx=P.reduce((a,p)=>a+(p[1]-mx)**2,0); return {mx,my,sxx,sxy,t1:sxy/sxx,t0:my-sxy/sxx*mx}; }
+function svgX(svg,e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()).x; }
+
+/* ================= shared small helpers for the new slides ================= */
+function rng(seed){ let s=seed>>>0||1; return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+function gauss(r){ let u=0,v=0; while(!u) u=r(); v=r(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+const CAT=["#257de0","#f47230","#00b894","#e64980","#fab005"];
+function plotFrame(svg,w,h,m,xd,yd,xlab,ylab,xt,yt){ const x=scale(xd[0],xd[1],m.l,w-m.r), y=scale(yd[0],yd[1],h-m.b,m.t); axes(svg,x,y,xt||[],yt||[],w,h,m,xlab,ylab); return {x,y}; }
+
+/* ---------- formula step-through panel: highlights terms and drives the figure ---------- */
+function FX(id, steps, onStep){
+  const root=document.getElementById(id), eq=root.querySelector(".fx-eq"), txt=root.querySelector(".fx-txt"), cnt=root.querySelector(".fx-n"),
+        prev=root.querySelector(".fx-prev"), next=root.querySelector(".fx-next");
+  let i=-1;
+  function go(k){ i=Math.max(-1,Math.min(steps.length-1,k));
+    eq.querySelectorAll("[data-t]").forEach(t=>t.classList.toggle("on", i>=0 && steps[i].on.includes(t.dataset.t)));
+    const st=i>=0?steps[i]:null; if(txt) txt.innerHTML = st ? (typeof st.html==="function"?st.html():st.html) : (root.dataset.intro||"");
+    if(cnt) cnt.textContent = i<0 ? "" : `${i+1} of ${steps.length}`; if(prev) prev.disabled = i<0;
+    if(next) next.textContent = i<0 ? "Step through" : (i===steps.length-1 ? "Start again" : "Next step");
+    onStep&&onStep(i); }
+  if(next) next.onclick=()=>go(i===steps.length-1?-1:i+1); if(prev) prev.onclick=()=>go(i-1);
+  go(-1); return {go, get i(){ return i; }, refresh:()=>go(i)};
+}
+const eur=v=>(v<0?"−":"")+"€"+Math.round(Math.abs(v)).toLocaleString("en");
+const kmF=v=>Math.round(v).toLocaleString("en")+" km";
+const kE=v=>"€"+Math.round(v/1000)+"k", kK=v=>v===0?"0":(v/1000)+"k";
+
+function txt(parent,x,y,t,a={}){ const e=el("text",Object.assign({x,y,"font-size":14,fill:C.ink},a),parent); e.textContent=t; return e; }
+
+/*__P1__*/
+/* ===================== PART 1 ===================== */
+const TOY=D.toyota, KMX=260000, PRY=30000;
+
+/* ---------- title: a line learning to fit the cars ---------- */
+(function(){
+  const cv=document.getElementById("titleCanvas"); if(REDUCED) return;
+  const ctx=cv.getContext("2d"), o=ols(TOY); let t0=6000,t1=0.02,t=0;
+  const xs=v=>40+v/KMX*480, ys=v=>340-v/PRY*310;
+  function frame(){ const w=cv.clientWidth,h=cv.clientHeight,dpr=window.devicePixelRatio||1;
+    if(w&&cv.width!==w*dpr){cv.width=w*dpr;cv.height=h*dpr;}
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle="#d9dde6"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(40,340); ctx.lineTo(520,340); ctx.moveTo(40,30); ctx.lineTo(40,340); ctx.stroke();
+    TOY.forEach(p=>{ ctx.fillStyle=C.a; ctx.beginPath(); ctx.arc(xs(p[1]),ys(p[2]),6,0,7); ctx.fill(); });
+    const k=0.035; t0+=(o.t0-t0)*k; t1+=(o.t1-t1)*k; t++;
+    ctx.strokeStyle=C.acc; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(xs(0),ys(t0)); ctx.lineTo(xs(KMX),ys(t0+t1*KMX)); ctx.stroke();
+    if(t>260){ t=0; t0=4000+Math.random()*20000; t1=(Math.random()*2-1)*0.1; }
+    requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+})();
+
+/* ---------- supervised stepper: car prices ---------- */
+(function(){
+  const CARS=D.stepcars.map((c,i)=>({brand:c[0],year:c[1],km:c[2],fuel:c[3],gear:c[4],price:c[5],shown:false,i})), CF=D.coef;
+  const feats=c=>({km:c.km, age:2025-c.year, pr:(c.brand==="BMW"||c.brand==="Mercedes-Benz")?1:0, au:c.gear==="automatic"?1:0});
+  let step=0, lastClicked=null, trained=0, stopT=()=>{};
+  const steps=[...document.querySelectorAll(".st[data-step]:not(.ho)")], panes=[...document.querySelectorAll(".pane[data-pane]")];
+  function card(c,clickable,showPrice){ const d=document.createElement(clickable?"button":"div"); d.className="car"+(showPrice&&c.shown?" priced":"")+(clickable&&lastClicked===c.i?" pop":"");
+    d.innerHTML=`<b>${c.brand}</b><span>${c.year}, ${c.km.toLocaleString("en")} km</span><span>${c.fuel}, ${c.gear}</span>`+(showPrice&&c.shown?`<span class="chip price">${eur(c.price)}</span>`:showPrice?`<span class="chip q">price?</span>`:"");
+    if(clickable) d.onclick=()=>{ c.shown=true; lastClicked=c.i; grids(); lastClicked=null; }; return d; }
+  function grids(){ const g0=document.getElementById("carGrid0"), g1=document.getElementById("carGrid1"); g0.innerHTML=""; g1.innerHTML="";
+    CARS.forEach(c=>{ g0.appendChild(card(c,false,false)); g1.appendChild(card(c,true,true)); });
+    document.getElementById("labCount").textContent=`${CARS.filter(c=>c.shown).length} of ${CARS.length} labelled`; }
+  document.getElementById("revealAll").onclick=()=>{ CARS.forEach(c=>c.shown=true); grids(); };
+  function table(){ const t=document.getElementById("featTable");
+    t.innerHTML=`<tr><th>car</th><th class="fx">km</th><th class="fx">age<br><span>2025 − year</span></th><th class="fx">premium<br><span>BMW, Mercedes = 1</span></th><th class="fx">automatic<br><span>1 = yes</span></th><th class="fy">price (y)<br><span>label</span></th></tr>`+
+      CARS.map(c=>{ const f=feats(c); return `<tr><td>${c.brand} ${c.year}</td><td class="fx">${c.km.toLocaleString("en")}</td><td class="fx">${f.age}</td><td class="fx">${f.pr}</td><td class="fx">${f.au}</td><td class="fy">${c.price.toLocaleString("en")}</td></tr>`; }).join(""); }
+  // ---- training: learned parameters as bars
+  const cs=document.getElementById("coefSvg");
+  const ROWS=[["b","θ₀ start price",CF.b,"€"+Math.round(CF.b).toLocaleString("en")],["km","θ₁ × 10,000 km",CF.km*10000,""],["age","θ₂ × 1 year older",CF.age,""],["pr","θ₃ premium brand",CF.premium,""],["au","θ₄ automatic",CF.automatic,""]];
+  const X0=240, SX=v=>X0+v/26000*190;
+  txt(cs,X0,14,"effect on the predicted price",{"font-size":13,fill:C.ink2,"text-anchor":"middle"});
+  el("line",{x1:X0,x2:X0,y1:24,y2:320,stroke:"#9aa3b5","stroke-width":1.5},cs);
+  const bars=ROWS.map(([k,lab,v],i)=>{ const y=34+i*58; const hl=el("rect",{x:2,y:y-6,width:516,height:50,rx:5,fill:"rgba(103,65,217,.12)",opacity:0},cs);
+    txt(cs,10,y+24,lab,{"font-size":15}); return {k,v,hl,r:el("rect",{x:X0,y:y+6,height:26,rx:3,width:0,fill:v>=0?C.a:C.b},cs),t:txt(cs,X0,y+24,"",{"font-size":14,"font-weight":600})}; });
+  function drawBars(t){ bars.forEach(b=>{ const v=b.v*t, w=SX(v)-X0; b.r.setAttribute("x",Math.min(X0,X0+w)); b.r.setAttribute("width",Math.abs(w)); b.t.setAttribute("x",v>=0?X0+w+6:X0+w-6); b.t.setAttribute("text-anchor",v>=0?"start":"end"); b.t.textContent=t>0?eur(v):""; }); }
+  const TS=[["b",`<b>θ₀ = ${eur(CF.b)}</b>: the predicted price when every feature is 0, a new, manual, non-premium car.`],
+            ["km",`<b>θ₁ = ${CF.km.toFixed(3)} € per km</b>: each extra 10,000 km lowers the price by about <b>${eur(-CF.km*10000)}</b>.`],
+            ["age",`<b>θ₂ = ${eur(CF.age)} per year</b>: each year of age lowers the price by about ${eur(-CF.age)}.`],
+            ["pr",`<b>θ₃ = +${eur(CF.premium)}</b> if the brand is BMW or Mercedes-Benz (premium = 1), 0 otherwise.`],
+            ["au",`<b>θ₄ = +${eur(CF.automatic)}</b> for an automatic gearbox.`]];
+  const fxT=FX("fxTrain",TS.map(([k,h])=>({on:[k],html:()=>trained?h:"Press <b>Train</b> first."})),i=>bars.forEach((b,j)=>b.hl.setAttribute("opacity",i===j?1:0)));
+  document.getElementById("trainBtn").onclick=()=>{ stopT(); stopT=tween(1600,t=>{ trained=t; drawBars(t); document.querySelector("#fxTrain .fx-txt").innerHTML=t<1?"Adjusting θ₀ … θ₄ to reduce the error on 1,000 cars…":"Trained. Now step through what each θ means."; }); };
+  // ---- prediction waterfall
+  const ws=document.getElementById("wfSvg"), Wm={l:60,r:12,t:16,b:56}, WH=360, WW=620, wy=scale(0,45000,WH-Wm.b,Wm.t);
+  [0,10000,20000,30000,40000].forEach(v=>{ el("line",{x1:Wm.l,x2:WW-Wm.r,y1:wy(v),y2:wy(v),class:"gridline"},ws); txt(ws,Wm.l-8,wy(v)+4,kE(v),{"text-anchor":"end","font-size":13,fill:C.ink2}); });
+  const wfG=el("g",{},ws); let car=0, stopW=()=>{}, shownN=0;
+  const LAB=["θ₀","km","age","premium","automatic","prediction"];
+  function terms(c){ const f=feats(c); return [CF.b, CF.km*f.km, CF.age*f.age, CF.premium*f.pr, CF.automatic*f.au]; }
+  function drawW(n,t){ wfG.innerHTML=""; const c=CARS2[car], T=terms(c); let run=0; const BW=70, GAP=24;
+    for(let i=0;i<6;i++){ const x=Wm.l+16+i*(BW+GAP); txt(wfG,x+BW/2,WH-Wm.b+20,LAB[i],{"text-anchor":"middle","font-size":13,fill:C.ink2});
+      const vis=i<n?1:i===n?t:0; if(vis<=0) continue;
+      if(i<5){ const a=run, b=run+T[i]*vis; el("rect",{x,y:wy(Math.max(a,b)),width:BW,height:Math.abs(wy(a)-wy(b)),rx:3,fill:i===0?C.ink:(T[i]>=0?C.a:C.b),opacity:.9},wfG);
+        txt(wfG,x+BW/2,wy(Math.max(a,b))-6,(i?(T[i]>=0?"+":""):"")+eur(T[i]),{"text-anchor":"middle","font-size":12.5,"font-weight":600});
+        if(i<4) el("line",{x1:x+BW,x2:x+BW+GAP,y1:wy(run+T[i]),y2:wy(run+T[i]),stroke:"#9aa3b5","stroke-dasharray":"3 3"},wfG); run+=T[i]; }
+      else { const p=T.reduce((a,b)=>a+b,0); el("rect",{x,y:wy(p*vis),width:BW,height:wy(0)-wy(p*vis),rx:3,fill:C.acc},wfG);
+        txt(wfG,x+BW/2,wy(p*vis)-6,eur(p),{"text-anchor":"middle","font-size":13,"font-weight":700,fill:C.acc});
+        const ya=wy(c.price); el("line",{x1:x-6,x2:x+BW+6,y1:ya,y2:ya,stroke:C.ink,"stroke-width":2.5,"stroke-dasharray":"6 4",opacity:vis},wfG);
+        txt(wfG,x+BW+8,ya+4,`sold for ${eur(c.price)}`,{"font-size":12,fill:C.ink,opacity:vis,"text-anchor":"end",transform:`translate(-${BW+16} -10)`}); } } }
+  const CARS2=D.newcars.map(c=>({brand:c[0],year:c[1],km:c[2],fuel:c[3],gear:c[4],price:c[5]}));
+  function descr(){ const c=CARS2[car], f=feats(c); document.getElementById("newCar").innerHTML=`<b>New car: ${c.brand} ${c.year}</b>, ${c.km.toLocaleString("en")} km, ${c.fuel}, ${c.gear}<br><span class="small">km = ${c.km.toLocaleString("en")}, age = ${f.age}, premium = ${f.pr}, automatic = ${f.au}</span>`; }
+  const PS=[["b",c=>`Start from <b>θ₀ = ${eur(CF.b)}</b>.`],["km",c=>`${CF.km.toFixed(3)} × ${c.km.toLocaleString("en")} km = <b>${eur(CF.km*c.km)}</b>.`],
+            ["age",c=>`${eur(CF.age)} × ${2025-c.year} years = <b>${eur(CF.age*(2025-c.year))}</b>.`],["pr",c=>{ const f=feats(c); return `${eur(CF.premium)} × ${f.pr} = <b>${eur(CF.premium*f.pr)}</b>${f.pr?"":" (not a premium brand)"}.`; }],
+            ["au",c=>{ const f=feats(c); return `${eur(CF.automatic)} × ${f.au} = <b>${eur(CF.automatic*f.au)}</b>.`; }],
+            ["all",c=>{ const p=terms(c).reduce((a,b)=>a+b,0); return `Add it all up: predicted <b>${eur(p)}</b>. It sold for ${eur(c.price)}: an error of <b>${eur(c.price-p)}</b>.`; }]];
+  const fxP=FX("fxPred",PS.map(([k,h])=>({on:k==="all"?["b","km","age","pr","au"]:[k],html:()=>h(CARS2[car])})),i=>{ const n0=shownN, n1=i+1; stopW(); stopW=tween(500,t=>{ drawW(Math.min(n0,n1), n1>n0?t:1); if(n1<n0) drawW(n1,1); }); shownN=n1; });
+  document.getElementById("nextCar").onclick=()=>{ car=(car+1)%CARS2.length; descr(); shownN=0; fxP.go(-1); drawW(0,0); };
+  function show(k){ step=Math.max(0,Math.min(4,k));
+    steps.forEach((b,i)=>{ b.setAttribute("aria-selected",i===step?"true":"false"); b.classList.toggle("done",i<step); });
+    panes.forEach((p,i)=>p.classList.toggle("on",i===step));
+    document.getElementById("stepBack").disabled=step===0; document.getElementById("stepNext").textContent=step===4?"Start again":"Next step";
+    if(step===2){ CARS.forEach(c=>c.shown=true); grids(); table(); } }
+  steps.forEach((b,i)=>b.onclick=()=>show(i));
+  document.getElementById("stepBack").onclick=()=>show(step-1);
+  document.getElementById("stepNext").onclick=()=>{ if(step===4){ CARS.forEach(c=>c.shown=false); grids(); show(0); } else { if(step===1){ CARS.forEach(c=>c.shown=true); grids(); } show(step+1); } };
+  grids(); drawBars(0); descr(); drawW(0,0); show(0);
+})();
+
+/* ---------- unsupervised: k-means on bacteria ---------- */
+(function(){
+  const s=document.getElementById("kmSvg"), W=600,H=370,m={l:50,r:16,t:12,b:46};
+  const {x,y}=plotFrame(s,W,H,m,[0,6.5],[0.4,1.4],"cell length (µm)","cell width (µm)",[0,1,2,3,4,5,6],[0.4,0.6,0.8,1.0,1.2,1.4]);
+  const r=rng(11), P=[]; [[1.0,0.12,0.92,0.07,30],[2.3,0.3,0.72,0.06,30],[4.6,0.5,1.02,0.08,24]].forEach(([ml,sl,mw,sw,n])=>{ for(let i=0;i<n;i++) P.push({x:Math.max(.6,ml+gauss(r)*sl),y:Math.max(.45,Math.min(1.35,mw+gauss(r)*sw)),c:-1}); });
+  const ghostG=el("g",{},s), spG=el("g",{},s), ptsG=el("g",{},s), cenG=el("g",{},s), nameG=el("g",{},s);
+  const defs=el("defs",{},s), mk=el("marker",{id:"kmArrow",viewBox:"0 0 10 10",refX:"8",refY:"5",markerWidth:"6",markerHeight:"6",orient:"auto"},defs); el("path",{d:"M0,0 L10,5 L0,10 z",fill:C.ink2},mk);
+  const dots=P.map(p=>{ const w=6+p.x*3, h=4+p.y*5; return el("rect",{x:x(p.x)-w/2,y:y(p.y)-h/2,width:w,height:h,rx:h/2,stroke:"#fff","stroke-width":1}, ptsG); });
+  const rings=P.map(p=>el("circle",{cx:x(p.x),cy:y(p.y),r:11,fill:"none",stroke:C.ink,"stroke-width":1.8,opacity:0},ptsG));
+  let C_=[], phase=0, timer=null, stepNo=0, hist=[], view={msg:"",changed:null,prevC:null,spot:null}, stopA=()=>{};
+  const kS=document.getElementById("kmK"), out=document.getElementById("kmOut"), eq=document.getElementById("kmEq"), backB=document.getElementById("kmBack"), runB=document.getElementById("kmRun");
+  eq.innerHTML=`<span class="t" data-t="d">distance = √( (length − length<sub>centre</sub>)² + (width − width<sub>centre</sub>)² )</span><br><span class="t" data-t="m">new centre = average of its cells: (x₁ + x₂ + … + x<sub>n</sub>) / n</span>`;
+  const GREY="#b8c0cf", colOf=c=>c<0?GREY:CAT[c], f2=v=>v.toFixed(2);
+  const snap=()=>({C:C_.map(c=>({...c})), cs:P.map(p=>p.c), phase, stepNo, view});
+  function drawCentres(Cs){ cenG.innerHTML=""; Cs.forEach((c,i)=>{ const cx=x(c.x),cy=y(c.y); el("circle",{cx,cy,r:13,fill:"#fff",stroke:CAT[i],"stroke-width":4},cenG); el("path",{d:`M${cx-6} ${cy-6} L${cx+6} ${cy+6} M${cx+6} ${cy-6} L${cx-6} ${cy+6}`,stroke:C.ink,"stroke-width":2.5},cenG); }); }
+  function drawGhosts(t){ ghostG.innerHTML=""; if(!view.prevC) return;
+    view.prevC.forEach((pc,i)=>{ const c=C_[i]; if(Math.hypot(pc.x-c.x,pc.y-c.y)<0.03) return;
+      el("circle",{cx:x(pc.x),cy:y(pc.y),r:12,fill:"none",stroke:CAT[i],"stroke-width":2.5,"stroke-dasharray":"4 3",opacity:.7*t},ghostG);
+      el("line",{x1:x(pc.x),y1:y(pc.y),x2:x(lerp(pc.x,c.x,t)),y2:y(lerp(pc.y,c.y,t)),stroke:C.ink2,"stroke-width":2,"marker-end":"url(#kmArrow)",opacity:t},ghostG); }); }
+  function drawSpot(t){ spG.innerHTML=""; const sp=view.spot; if(!sp||sp.kind!=="d") return; const p=P[sp.i];
+    C_.forEach((c,j)=>{ const best=j===p.c; el("line",{x1:x(p.x),y1:y(p.y),x2:x(lerp(p.x,c.x,t)),y2:y(lerp(p.y,c.y,t)),stroke:best?CAT[j]:"#9aa3b5","stroke-width":best?3:1.5,"stroke-dasharray":best?"":"5 4"},spG);
+      if(t>.9) txt(spG,(x(p.x)+x(c.x))/2,(y(p.y)+y(c.y))/2-5,f2(Math.hypot(p.x-c.x,p.y-c.y)),{"text-anchor":"middle","font-size":12.5,"font-weight":600,fill:best?CAT[j]:C.ink2,stroke:"#fff","stroke-width":3,"paint-order":"stroke"}); });
+    el("circle",{cx:x(p.x),cy:y(p.y),r:13,fill:"none",stroke:C.acc,"stroke-width":3},spG); }
+  function text(){ out.innerHTML=(stepNo?`<b>Step ${stepNo}.</b> `:"")+view.msg;
+    const act=stepNo===0?0:(/Converged/.test(view.msg)?3:(phase===1?1:2));
+    document.querySelectorAll("#kmList li").forEach((li,i)=>li.classList.toggle("act",i===act)); backB.disabled=hist.length===0;
+    eq.querySelectorAll("[data-t]").forEach(t=>t.classList.toggle("on",!!view.spot&&view.spot.kind===t.dataset.t)); }
+  function animate(fromC, fromCs, toC, toCs, ms, after){
+    stopA(); const ch=new Set(view.changed||[]);
+    stopA=tween(ms,t=>{ const Cs=toC.map((c,i)=>({x:lerp((fromC[i]||c).x,c.x,t), y:lerp((fromC[i]||c).y,c.y,t)})); drawCentres(Cs);
+      P.forEach((p,i)=>{ const a=colOf(fromCs[i]), b=colOf(toCs[i]); dots[i].setAttribute("fill", a===b?b:mix(a,b,t)); rings[i].setAttribute("opacity",ch.has(i)?t:0); });
+      drawGhosts(t); drawSpot(t); }, after); }
+  function draw(){ animate(C_,P.map(p=>p.c),C_,P.map(p=>p.c),0); text(); }
+  function stopRun(){ clearInterval(timer); timer=null; runB.textContent="Run"; }
+  function reset(){ const k=+kS.value, r2=rng(3+k); C_=[...Array(k)].map(()=>({x:.5+r2()*5.5,y:.5+r2()*.8})); P.forEach(p=>p.c=-1); phase=0; stepNo=0; hist=[]; stopRun(); nameG.innerHTML="";
+    view={msg:"k centres placed at random. No cell belongs to a group yet. Press <b>One step</b>.",changed:null,prevC:null,spot:null}; draw(); }
+  function stepOnce(){ nameG.innerHTML="";
+    const before=snap(); hist.push(before); stepNo++;
+    if(phase===0){ const first=P.every(p=>p.c<0), changed=new Set(); P.forEach((p,i)=>{ let b=0,bd=1e9; C_.forEach((c,j)=>{ const d=(p.x-c.x)**2+(p.y-c.y)**2; if(d<bd){bd=d;b=j;} }); if(p.c>=0&&p.c!==b) changed.add(i); p.c=b; });
+      phase=1; const si=changed.size?[...changed][0]:(stepNo*7)%P.length, sp=P[si], ds=C_.map(c=>Math.hypot(sp.x-c.x,sp.y-c.y));
+      view={changed,prevC:null,spot:{kind:"d",i:si},msg:`<b>Assign</b> each cell to its nearest centre${first?"":`: ${changed.size} changed group (ringed)`}. Example, the circled cell (${f2(sp.x)} µm × ${f2(sp.y)} µm): distances ${ds.map(f2).join(", ")}. The smallest wins.`};
+      animate(before.C,before.cs,C_,P.map(p=>p.c),700); text(); return changed.size; }
+    const prevC=C_.map(c=>({...c})); let moved=0;
+    C_.forEach((c,i)=>{ const mem=P.filter(p=>p.c===i); if(mem.length){ const nx=mem.reduce((a,p)=>a+p.x,0)/mem.length, ny=mem.reduce((a,p)=>a+p.y,0)/mem.length; moved+=Math.hypot(nx-c.x,ny-c.y); c.x=nx; c.y=ny; } });
+    const g0=P.filter(p=>p.c===0), sum=g0.reduce((a,p)=>a+p.x,0);
+    phase=0; view={changed:null,prevC,spot:{kind:"m"},msg: moved<1e-3 ? "<b>Converged.</b> The centres no longer move: these are the groups. Press <b>Name the groups</b>." :
+      `<b>Update:</b> each centre moves to the average of its cells. Blue group, length: (${g0.slice(0,3).map(p=>f2(p.x)).join(" + ")} + …) / ${g0.length} = ${f2(sum)} / ${g0.length} = <b>${g0.length?f2(sum/g0.length):"–"} µm</b>.`};
+    animate(prevC,before.cs,C_,P.map(p=>p.c),800); text(); return moved; }
+  backB.onclick=()=>{ stopRun(); nameG.innerHTML=""; if(!hist.length) return; const cur=snap(), sn=hist.pop();
+    C_=sn.C.map(c=>({...c})); P.forEach((p,i)=>p.c=sn.cs[i]); phase=sn.phase; stepNo=sn.stepNo; view=sn.view; animate(cur.C,cur.cs,C_,sn.cs,600); text(); };
+  document.getElementById("kmStep").onclick=()=>{ stopRun(); stepOnce(); };
+  runB.onclick=()=>{ if(timer){ stopRun(); return; } runB.textContent="Pause"; timer=setInterval(()=>{ const v=stepOnce(); if(phase===0&&v<1e-3) stopRun(); },1100); };
+  document.getElementById("kmName").onclick=()=>{ nameG.innerHTML=""; if(P[0].c<0){ out.innerHTML="Run k-means first: there are no groups yet."; return; }
+    C_.forEach((c,i)=>{ const nm=c.x<1.6?"round: cocci":c.x<3.3?"short rods":"long rods", g=el("g",{opacity:0},nameG);
+      const t=txt(g,x(c.x),y(c.y)-22,nm,{"text-anchor":"middle","font-size":15,"font-weight":700,fill:CAT[i],stroke:"#fff","stroke-width":4,"paint-order":"stroke"}); tween(500,k=>g.setAttribute("opacity",k)); });
+    out.innerHTML="The algorithm found the groups; a microbiologist gives them names. k-means never saw these names."; };
+  document.getElementById("kmReset").onclick=reset; kS.oninput=()=>{ document.getElementById("kmKv").textContent=kS.value; reset(); }; reset();
+})();
+
+/* ---------- model-based: fit a line, RMSE step by step ---------- */
+(function(){
+  const s=document.getElementById("lineSvg"), w=640,h=410,m={l:56,r:16,t:12,b:46}, P=TOY;
+  const x=scale(0,KMX,m.l,w-m.r), y=scale(0,PRY,h-m.b,m.t);
+  axes(s,x,y,[0,50000,100000,150000,200000,250000],[0,5000,10000,15000,20000,25000,30000],w,h,m,"kilometres","price (€)",kK);
+  s.querySelectorAll(".axis text").forEach(t=>{ if(/^\d+$/.test(t.textContent)&&+t.textContent>=1000&&+t.textContent<=30000&&t.getAttribute("text-anchor")==="end") t.textContent=kE(+t.textContent); });
+  const cp=clipRect(s,"lineClip",m,w,h), sqG=el("g",{"clip-path":cp},s), res=el("g",{"clip-path":cp},s);
+  P.forEach(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:6,fill:C.a,stroke:"#fff","stroke-width":1.5},s));
+  const line=el("line",{stroke:C.acc,"stroke-width":4,"clip-path":cp},s), cyG=el("g",{},s), avgG=el("g",{},s);
+  const o=ols(P), best=rmse(P,v=>o.t0+o.t1*v), s0=document.getElementById("t0"), s1=document.getElementById("t1");
+  let stage=-1, prog=1, stopP=()=>{}, sel=0;
+  const NEWKM=90000;
+  function render(){
+    const t0=+s0.value, t1=+s1.value, f=v=>t0+t1*v;
+    line.setAttribute("x1",x(0)); line.setAttribute("x2",x(KMX)); line.setAttribute("y1",y(f(0))); line.setAttribute("y2",y(f(KMX)));
+    res.innerHTML=""; sqG.innerHTML=""; avgG.innerHTML="";
+    const dpx=P.map(p=>y(f(p[1]))-y(p[2])), mspx=dpx.reduce((a,d)=>a+d*d,0)/P.length, side=Math.sqrt(mspx);
+    P.forEach((p,i)=>{ const hot=stage>=0&&stage<=1; el("line",{x1:x(p[1]),x2:x(p[1]),y1:y(p[2]),y2:lerp(y(p[2]),y(f(p[1])),stage===0?prog:1),stroke:hot?C.b:"#9aa3b5","stroke-width":hot?2.5:1.2},res); });
+    if(stage===1||stage===2){ const fade=stage===2?1-prog:1;
+      P.forEach((p,i)=>{ const d=Math.abs(dpx[i])*(stage===1?prog:1), x0=x(p[1]), yt=Math.min(y(p[2]),y(f(p[1]))), right=x0+d<w-m.r;
+        const tx=stage===2?lerp(right?x0:x0-d,w-m.r-side-12,prog):(right?x0:x0-d), ty=stage===2?lerp(yt,m.t+12,prog):yt;
+        el("rect",{x:tx,y:ty,width:d,height:d,fill:"rgba(244,114,48,.10)",stroke:"rgba(244,114,48,.55)","stroke-width":1,opacity:fade},sqG); }); }
+    if(stage>=2){ const a=stage===2?prog:1, X=w-m.r-side-12, Y=m.t+12;
+      el("rect",{x:X,y:Y,width:side,height:side,fill:"rgba(103,65,217,.16)",stroke:C.acc,"stroke-width":2.5,opacity:a},avgG);
+      txt(avgG,X+side/2,Y+side/2+5,"average square",{"text-anchor":"middle","font-size":12,fill:C.acc,opacity:a});
+      if(stage===3){ el("line",{x1:X-8,x2:X-8,y1:Y,y2:Y+side*prog,stroke:C.acc,"stroke-width":4},avgG);
+        txt(avgG,X-14,Y+side/2,`RMSE ${eur(Math.sqrt(P.reduce((a,p)=>a+(f(p[1])-p[2])**2,0)/P.length))}`,{"text-anchor":"end","font-size":14,"font-weight":700,fill:C.acc,stroke:"#fff","stroke-width":4,"paint-order":"stroke",opacity:prog}); } }
+    cyG.innerHTML=""; el("circle",{cx:x(NEWKM),cy:y(f(NEWKM)),r:8,fill:"#fff",stroke:C.ink,"stroke-width":3},cyG);
+    if(stage===0){ const p=P[sel], e=p[2]-f(p[1]); el("circle",{cx:x(p[1]),cy:y(p[2]),r:11,fill:"none",stroke:C.b,"stroke-width":3},cyG); }
+    const mse=P.reduce((a,p)=>a+(f(p[1])-p[2])**2,0)/P.length, c=Math.sqrt(mse);
+    document.getElementById("t0v").textContent=eur(t0); document.getElementById("t1v").textContent=(t1>=0?"+":"−")+Math.abs(t1).toFixed(3)+" €";
+    document.getElementById("costV").textContent=eur(c);
+    document.getElementById("bestV").innerHTML= c-best<5 ? "That's the minimum: no straight line can do better." : `Training finds the lowest possible RMSE: <b>${eur(best)}</b>.`;
+    document.getElementById("predV").innerHTML=`Prediction for a new Toyota with 90,000 km (white circle): <b>${eur(f(NEWKM))}</b>`;
+    fx&&fx.refreshText&&fx.refreshText(); }
+  const cur=()=>{ const t0=+s0.value,t1=+s1.value,f=v=>t0+t1*v, p=P[sel], e=p[2]-f(p[1]), mse=P.reduce((a,q)=>a+(f(q[1])-q[2])**2,0)/P.length; return {f,p,e,mse}; };
+  const steps=[{on:["err"],html:()=>{ const {f,p,e}=cur(); return `<b>Error</b> for each car = actual − predicted (orange lines). Circled car (${p[0]}): ${eur(p[2])} − ${eur(f(p[1]))} = <b>${eur(e)}</b>.`; }},
+               {on:["sq"],html:()=>{ const {e}=cur(); return `<b>Square</b> each error: the squares on the chart. Negative errors become positive, and big misses get much bigger squares. Circled car: (${eur(e)})² = ${Math.round(e*e).toLocaleString("en")} €².`; }},
+               {on:["avg"],html:()=>{ const {mse}=cur(); return `<b>Average</b> the squares: add the 32 areas and divide by 32. This is the mean squared error, MSE = <b>${Math.round(mse).toLocaleString("en")} €²</b>.`; }},
+               {on:["sqrt"],html:()=>{ const {mse}=cur(); return `<b>Square root</b>: the side of the average square, back in euros. RMSE = √${Math.round(mse).toLocaleString("en")} = <b>${eur(Math.sqrt(mse))}</b>: the line typically misses a car's price by about this much.`; }}];
+  let fx=null; fx=FX("fxRmse",steps,i=>{ stage=i; stopP(); stopP=tween(i>=0?900:0,t=>{ prog=t; render(); }); });
+  fx.refreshText=()=>{ const el_=document.querySelector("#fxRmse .fx-txt"); if(fx.i>=0) el_.innerHTML=steps[fx.i].html(); };
+  s0.oninput=render; s1.oninput=render; let an=null;
+  function animateTo(a0,a1){ cancelAnimationFrame(an); const f0=+s0.value,f1=+s1.value,st=performance.now();
+    (function step(now){ const k=Math.max(0,Math.min(1,(now-st)/900)), e=1-(1-k)**3; s0.value=f0+(a0-f0)*e; s1.value=f1+(a1-f1)*e; render(); if(k<1) an=requestAnimationFrame(step); })(st); }
+  document.getElementById("fitBtn").onclick=()=>animateTo(o.t0,o.t1);
+  document.getElementById("resetBtn").onclick=()=>animateTo(12000,0);
+  const hitG=el("g",{},s); P.forEach((p,i)=>{ const hc=el("circle",{cx:x(p[1]),cy:y(p[2]),r:12,fill:"transparent",style:"cursor:pointer"},hitG); hc.addEventListener("click",()=>{ sel=i; if(fx.i!==0) fx.go(0); else render(); }); });
+  sel=P.findIndex(p=>p[1]>100000); render();
+})();
+
+/* ---------- instance-based: k-NN on kilometres ---------- */
+(function(){
+  const s=document.getElementById("knnSvg"), w=640,h=370,m={l:56,r:16,t:12,b:46}, P=TOY;
+  const x=scale(0,KMX,m.l,w-m.r), y=scale(0,PRY,h-m.b,m.t), xi=v=>(v-m.l)/(w-m.r-m.l)*KMX;
+  axes(s,x,y,[0,50000,100000,150000,200000,250000],[0,10000,20000,30000],w,h,m,"kilometres","price (€)",kK);
+  s.querySelectorAll(".axis text").forEach(t=>{ if(t.getAttribute("text-anchor")==="end"&&/^\d+$/.test(t.textContent)&&+t.textContent>=10000) t.textContent=kE(+t.textContent); });
+  const distG=el("g",{},s), bandG=el("g",{},s), curve=el("path",{fill:"none",stroke:C.acc,"stroke-width":2.5,"stroke-opacity":.6,opacity:0},s), ptsG=el("g",{},s), selG=el("g",{},s);
+  const hit=el("rect",{x:m.l,y:m.t,width:w-m.l-m.r,height:h-m.t-m.b,fill:"transparent",style:"cursor:crosshair"},s);
+  const kS=document.getElementById("kS"), cb=document.getElementById("kCurve"); let g=90000, st=-1, prog=1, stopP=()=>{};
+  const near=(v,k)=>P.map(p=>[Math.abs(p[1]-v),p]).sort((a,b)=>a[0]-b[0]).slice(0,k).map(d=>d[1]);
+  const pred=(v,k)=>near(v,k).reduce((a,p)=>a+p[2],0)/k;
+  function render(){
+    const k=+kS.value; document.getElementById("kV").textContent=k;
+    let d=""; for(let v=0;v<=KMX;v+=1000){ d+=(v===0?"M":"L")+x(v).toFixed(1)+" "+y(pred(v,k)).toFixed(1); } curve.setAttribute("d",d);
+    const nb=near(g,k), set=new Set(nb), pr=pred(g,k), full=st<0, showNear=full||st>=0, showSum=full||st>=1, showAvg=full||st>=2;
+    distG.innerHTML=""; if(st===0){ P.map(p=>[Math.abs(p[1]-g),p]).sort((a,b)=>a[0]-b[0]).slice(0,k+3).forEach(([dd,p],j)=>{ const yy=y(p[2]);
+        el("line",{x1:x(g),x2:lerp(x(g),x(p[1]),prog),y1:yy,y2:yy,stroke:j<k?C.b:"#b8c0cf","stroke-width":j<k?2.5:1.5,"stroke-dasharray":j<k?"":"4 3"},distG);
+        if(prog>.9) txt(distG,(x(g)+x(p[1]))/2,yy-5,kmF(dd),{"text-anchor":"middle","font-size":11.5,fill:j<k?C.b:C.ink2,stroke:"#fff","stroke-width":3,"paint-order":"stroke"}); }); }
+    const lo=Math.min(g,...nb.map(p=>p[1])), hi=Math.max(g,...nb.map(p=>p[1]));
+    bandG.innerHTML=""; if(showNear&&st!==0) el("rect",{x:x(lo)-8,y:m.t,width:x(hi)-x(lo)+16,height:h-m.t-m.b,fill:"rgba(244,114,48,.10)",stroke:"rgba(244,114,48,.45)","stroke-dasharray":"4 4"},bandG);
+    ptsG.innerHTML=""; P.forEach(p=>{ const on=set.has(p)&&showNear; el("circle",{cx:x(p[1]),cy:y(p[2]),r:on?8:5,fill:on?C.b:"#b8c0cf",stroke:"#fff","stroke-width":1.5},ptsG);
+      if(on&&st===1) txt(ptsG,x(p[1])+10,y(p[2])+4,eur(p[2]),{"font-size":12.5,"font-weight":600,fill:C.b,stroke:"#fff","stroke-width":3,"paint-order":"stroke",opacity:prog}); });
+    selG.innerHTML=""; el("line",{x1:x(g),x2:x(g),y1:h-m.b,y2:m.t,stroke:C.ink,"stroke-width":1.5,"stroke-dasharray":"5 4"},selG);
+    txt(selG,x(g)+6,m.t+14,`new car: ${kmF(g)}`,{"font-size":13,"font-weight":600,fill:C.ink});
+    if(showAvg){ const a=st===2?prog:1, yy=lerp(h-m.b,y(pr),a); el("line",{x1:x(lo)-8,x2:x(hi)+8,y1:yy,y2:yy,stroke:C.acc,"stroke-width":2.5,opacity:a},selG); el("circle",{cx:x(g),cy:yy,r:10,fill:C.acc,stroke:"#fff","stroke-width":3},selG);
+      txt(selG,x(g)+(x(g)>470?-14:14),yy-14,`prediction ${eur(pr)}`,{"text-anchor":x(g)>470?"end":"start","font-size":15,"font-weight":600,fill:C.acc,stroke:"#fff","stroke-width":4,"paint-order":"stroke",opacity:a}); }
+    if(fx) fx.text(); }
+  const nbs=()=>near(g,+kS.value).slice().sort((a,b)=>a[1]-b[1]);
+  const steps=[{on:["near"],html:()=>`<b>Distance</b> from the new car to every car: |${kmF(g)} − km<sub>i</sub>|. The <b>${kS.value}</b> smallest (orange): ${nbs().map(p=>kmF(Math.abs(p[1]-g))).join(", ")}.`},
+               {on:["sum"],html:()=>`<b>Add</b> their prices: ${nbs().map(p=>eur(p[2])).join(" + ")} = <b>${eur(nbs().reduce((a,p)=>a+p[2],0))}</b>.`},
+               {on:["avg"],html:()=>`<b>Divide by k</b>: ${eur(nbs().reduce((a,p)=>a+p[2],0))} / ${kS.value} = <b>${eur(pred(g,+kS.value))}</b>. That is the prediction.`}];
+  let fx=null; fx=FX("fxKnn",steps,i=>{ st=i; stopP(); stopP=tween(i>=0?800:0,t=>{ prog=t; render(); }); });
+  fx.text=()=>{ const t=document.querySelector("#fxKnn .fx-txt"); if(fx.i>=0) t.innerHTML=steps[fx.i].html(); };
+  let stopG=()=>{}; hit.addEventListener("click",e=>{ const g0=g, g1=Math.max(0,Math.min(KMX,xi(svgX(s,e)))); stopG(); stopG=tween(650,t=>{ g=lerp(g0,g1,t); render(); }); });
+  kS.oninput=render; cb.onclick=()=>{ const on=cb.getAttribute("aria-pressed")!=="true"; cb.setAttribute("aria-pressed",on?"true":"false"); curve.setAttribute("opacity",on?1:0); };
+  render();
+})();
+
+/* ---------- under/overfitting: polynomial degree with leave-one-out error ---------- */
+(function(){
+  const s=document.getElementById("ofSvg"), w=640,h=370,m={l:56,r:16,t:12,b:46}, P=TOY;
+  const x=scale(0,KMX,m.l,w-m.r), y=scale(0,PRY,h-m.b,m.t);
+  axes(s,x,y,[0,50000,100000,150000,200000,250000],[0,10000,20000,30000],w,h,m,"kilometres","price (€)",kK);
+  s.querySelectorAll(".axis text").forEach(t=>{ if(t.getAttribute("text-anchor")==="end"&&/^\d+$/.test(t.textContent)&&+t.textContent>=10000) t.textContent=kE(+t.textContent); });
+  const cp=clipRect(s,"ofClip",m,w,h), curve=el("path",{fill:"none",stroke:C.acc,"stroke-width":3,"clip-path":cp},s);
+  P.forEach(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:5.5,fill:C.a,stroke:"#fff","stroke-width":1.5},s));
+  const mu=P.reduce((a,p)=>a+p[1],0)/P.length, sd=Math.sqrt(P.reduce((a,p)=>a+(p[1]-mu)**2,0)/P.length), z=v=>(v-mu)/sd;
+  function fit(pts,deg){ const n=deg+1, A=[...Array(n)].map(()=>Array(n).fill(0)), b=Array(n).fill(0);
+    pts.forEach(p=>{ const xs=[...Array(n)].map((_,i)=>z(p[1])**i); for(let i=0;i<n;i++){ b[i]+=xs[i]*p[2]; for(let j=0;j<n;j++) A[i][j]+=xs[i]*xs[j]; } });
+    for(let i=0;i<n;i++) A[i][i]+=1e-6;
+    for(let c=0;c<n;c++){ let q=c; for(let r=c+1;r<n;r++) if(Math.abs(A[r][c])>Math.abs(A[q][c])) q=r; [A[c],A[q]]=[A[q],A[c]]; [b[c],b[q]]=[b[q],b[c]];
+      for(let r=0;r<n;r++){ if(r===c) continue; const f=A[r][c]/A[c][c]; for(let k=c;k<n;k++) A[r][k]-=f*A[c][k]; b[r]-=f*b[c]; } }
+    const wv=b.map((v,i)=>v/A[i][i]); return v=>wv.reduce((a,wi,i)=>a+wi*z(v)**i,0); }
+  const cache={}, CAP=8000;
+  function errors(deg){ if(cache[deg]) return cache[deg]; const f=fit(P,deg), tr=rmse(P,f);
+    const loo=Math.sqrt(P.reduce((a,p,i)=>{ const g=fit(P.filter((_,j)=>j!==i),deg); return a+Math.min((g(p[1])-p[2])**2,1e9); },0)/P.length);
+    return cache[deg]={f,tr,loo}; }
+  const es=document.getElementById("errSvg"), out=document.getElementById("ofOut"), ex=scale(0,CAP,130,380);
+  let curF=null, curE=[0,0], stopC=()=>{};
+  const cl=v=>Math.max(-20000,Math.min(60000,v));
+  function drawCurve(fa,fb,t){ let d=""; for(let v=0;v<=KMX;v+=1000){ const val=fb?lerp(cl(fa(v)),cl(fb(v)),t):cl(fa(v)); d+=(v===0?"M":"L")+x(v).toFixed(1)+" "+y(val).toFixed(1); } curve.setAttribute("d",d); }
+  function eqn(d){ const sup=["","","²","³","⁴","⁵","⁶","⁷","⁸","⁹","¹⁰"], term=i=>i===0?"θ₀":`θ<sub>${i}</sub>·km${sup[i]}`;
+    const terms= d<=4 ? [...Array(d+1)].map((_,i)=>term(i)) : [term(0),term(1),term(2),"…",term(d)];
+    return `price = ${terms.join(" + ")}<br><span class="small">${d+1} parameter${d?"s":""} to learn</span>`; }
+  function render(deg){
+    const {f,tr,loo}=errors(deg), fOld=curF, e0=[...curE];
+    stopC(); stopC=tween(fOld?550:0,t=>{ drawCurve(fOld||f, fOld?f:null, t); bars([lerp(e0[0],Math.min(tr,CAP),t), lerp(e0[1],Math.min(loo,CAP),t)], [tr,loo]); }, ()=>{ curF=f; curE=[Math.min(tr,CAP),Math.min(loo,CAP)]; });
+    document.getElementById("polyEq").innerHTML=eqn(deg);
+    out.innerHTML=`<b>Degree ${deg}.</b> `+(deg===0?"A flat line: the same price for every car. Too simple: <b>underfitting</b>.":deg===1?"A straight line cannot follow prices that fall fast and then level off: still <b>underfitting</b>.":deg<=3?"A gentle curve that follows the trend: training and left-out errors are both low.":"The curve bends to pass near every car. Training error keeps dropping, but cars it did not see are predicted badly: <b>overfitting</b>.");
+    document.getElementById("degV").textContent=deg; }
+  function bars(shown, real){ es.innerHTML="";
+    [["Training error",shown[0],C.ink,real[0]],["Left-out error",shown[1],C.acc,real[1]]].forEach(([n,v,col,rv],i)=>{ const yy=14+i*62, vv=Math.min(v,CAP);
+      txt(es,120,yy+25,n,{"text-anchor":"end","font-size":15});
+      el("rect",{x:130,y:yy+4,width:Math.max(2,ex(vv)-130),height:30,rx:4,fill:col},es);
+      const inside=ex(vv)>310, vt=txt(es,inside?ex(vv)-8:ex(vv)+8,yy+25,(rv>CAP&&v>=CAP-1)?"> €8,000":eur(v),{"text-anchor":inside?"end":"start","font-size":15,"font-weight":600,fill:inside?"#fff":C.ink}); });
+    txt(es,130,160,"RMSE in euros; left-out = each car predicted by a model trained without it",{"font-size":11.5,fill:C.ink2}); }
+  const sl=document.getElementById("degS"); sl.oninput=()=>render(+sl.value); render(1);
+})();
+
+/* ---------- regularisation: ridge on the low-km cars ---------- */
+(function(){
+  const s=document.getElementById("regSvg"), w=640,h=370,m={l:56,r:16,t:12,b:46};
+  const x=scale(0,KMX,m.l,w-m.r), y=scale(0,PRY,h-m.b,m.t);
+  axes(s,x,y,[0,50000,100000,150000,200000,250000],[0,10000,20000,30000],w,h,m,"kilometres","price (€)",kK);
+  s.querySelectorAll(".axis text").forEach(t=>{ if(t.getAttribute("text-anchor")==="end"&&/^\d+$/.test(t.textContent)&&+t.textContent>=10000) t.textContent=kE(+t.textContent); });
+  const PART=TOY.filter(p=>p[1]<130000), REST=TOY.filter(p=>p[1]>=130000), op=ols(PART);
+  const cp=clipRect(s,"regClip",m,w,h);
+  el("rect",{x:x(130000),y:m.t,width:x(KMX)-x(130000),height:h-m.t-m.b,fill:"rgba(244,114,48,.06)"},s);
+  PART.forEach(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:5.5,fill:C.a,stroke:"#fff","stroke-width":1.5},s));
+  REST.forEach(p=>el("rect",{x:x(p[1])-6,y:y(p[2])-6,width:12,height:12,fill:C.b,stroke:"#fff","stroke-width":1.5},s));
+  const rl=el("line",{stroke:C.acc,"stroke-width":3.5,"stroke-dasharray":"9 6","clip-path":cp},s);
+  const sl=document.getElementById("alS"), bs=document.getElementById("regBars"); let cur=null, stopL=()=>{}, hl=-1;
+  const drawL=(t0,t1)=>{ rl.setAttribute("x1",x(0)); rl.setAttribute("x2",x(KMX)); rl.setAttribute("y1",y(t0)); rl.setAttribute("y2",y(t0+t1*KMX)); };
+  const alphaOf=v=>v===0?0:Math.pow(10,9+v/100*3.6);
+  function parts(){ const a=alphaOf(+sl.value), t1=op.sxy/(op.sxx+a), t0=op.my-t1*op.mx, f=v=>t0+t1*v;
+    const mse=PART.reduce((s_,p)=>s_+(f(p[1])-p[2])**2,0)/PART.length; return {a,t0,t1,mse,pen:a*t1*t1,unseen:rmse(REST,f)}; }
+  function drawBars(){ const q=parts(), mx=Math.max(4e7,q.mse+q.pen); bs.innerHTML="";
+    [["fit error (MSE)",q.mse,C.a,"mse"],["penalty α·θ₁²",q.pen,C.acc,"pen"]].forEach(([n,v,col,k],i)=>{ const yy=6+i*30, on=(hl===0&&k==="mse")||(hl>=1&&k==="pen");
+      txt(bs,0,yy+16,n,{"font-size":12.5,"font-weight":on?700:400,fill:C.ink}); el("rect",{x:130,y:yy+2,height:20,rx:3,width:Math.max(1,v/mx*200),fill:col,opacity:hl<0||on?1:.35},bs);
+      txt(bs,136+v/mx*200,yy+17,Math.round(v/1e6).toLocaleString("en")+"M €²",{"font-size":12,fill:C.ink2}); });
+    txt(bs,0,86,`slope ${q.t1.toFixed(3)} €/km; error on the squares: ${eur(q.unseen)}`,{"font-size":12.5,"font-weight":600,fill:C.b}); }
+  function render(){ const q=parts(), from=cur||[q.t0,q.t1];
+    stopL(); stopL=tween(cur?380:0,t=>{ cur=[lerp(from[0],q.t0,t),lerp(from[1],q.t1,t)]; drawL(cur[0],cur[1]); });
+    document.getElementById("alV").textContent=+sl.value===0?"none":"10^"+Math.log10(q.a).toFixed(1); drawBars(); if(fx) fx.text(); }
+  const steps=[{on:["mse"],html:()=>`<b>MSE</b>: how badly the line fits the circles, as on the previous slides. Alone, training would only minimise this.`},
+               {on:["a"],html:()=>`<b>α</b> is a hyperparameter: you set it before training (the slider). Now α = ${parts().a?("10^"+Math.log10(parts().a).toFixed(1)):"0"}.`},
+               {on:["pen"],html:()=>{ const q=parts(); return `<b>Penalty α × θ₁²</b>: steep slopes cost extra (${Math.round(q.a).toExponential(1)} × ${q.t1.toFixed(3)}² = ${Math.round(q.pen/1e6)}M €²). To lower the total, training flattens the line. Move the slider and watch both bars and the error on the squares.`; }}];
+  let fx=null; fx=FX("fxReg",steps,i=>{ hl=i; drawBars(); }); fx.text=()=>{ const t=document.querySelector("#fxReg .fx-txt"); if(fx.i>=0) t.innerHTML=steps[fx.i].html(); };
+  sl.oninput=render; render();
+})();
+
+/* ================= tuning: the test-set trap ================= */
+(function(){
+  const s=document.getElementById("trSvg"), W=640,H=340,m={l:76,r:16,t:16,b:46};
+  const {x,y}=plotFrame(s,W,H,m,[0,99],[0,30],"regularisation α (100 values, weak → strong)","price error, RMSE",[],[0,10,20,30]);
+  s.querySelectorAll(".axis text").forEach(t=>{ if(/^\d+$/.test(t.textContent)) t.textContent=eur(+t.textContent*100); });
+  const pc=v=>eur(v*100);
+  const r=rng(19), TRUE=[...Array(100)].map((_,i)=>12+11*((i-58)/58)**2), TEST=TRUE.map(v=>v+gauss(r)*2.6), VAL=TRUE.map(v=>v+gauss(r)*2.6), FRESH=TRUE.map(v=>v+gauss(r)*1.6);
+  let tc=""; TRUE.forEach((v,i)=>tc+=(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1));
+  const trueP=el("path",{d:tc,fill:"none",stroke:"#9aa3b5","stroke-width":2.5,"stroke-dasharray":"6 5",opacity:0},s);
+  const trueL=el("text",{x:x(4),y:y(TRUE[4])-8,"font-size":12.5,fill:C.ink2,opacity:0},s); trueL.textContent="true error on new cars (unknown in practice)";
+  const dots=TRUE.map((_,i)=>el("circle",{cx:x(i),cy:y(32),r:4.2,fill:C.ink2,opacity:0},s));
+  const fx=el("g",{},s), out=document.getElementById("trOut"), bB=document.getElementById("trB");
+  let cur=TRUE.map(()=>32), stop=()=>{}, mode="";
+  const argmin=a=>a.reduce((b,v,i)=>v<a[b]?i:b,0);
+  function place(target,col,ms,stagger,done){ const from=[...cur]; stop();
+    stop=tween(ms,t=>{ dots.forEach((d,i)=>{ const k=Math.max(0,Math.min(1,(t*(1+stagger)-i/99*stagger))); const v=lerp(from[i],target[i],ease(k)); d.setAttribute("cy",y(v)); d.setAttribute("opacity",Math.min(1,k*3)); d.setAttribute("fill",col); }); },
+      ()=>{ cur=[...target]; done&&done(); }); }
+  function ring(i,v,col,label,below){ const g=el("g",{},fx); el("circle",{cx:x(i),cy:y(v),r:10,fill:"none",stroke:col,"stroke-width":3},g);
+    const t=el("text",{x:x(i)+(i>70?-14:14),y:y(v)+(below?22:-12),"text-anchor":i>70?"end":"start","font-size":13.5,"font-weight":600,fill:col,stroke:"#fff","stroke-width":4,"paint-order":"stroke"},g); t.textContent=label; return g; }
+  function arrow(i,v0,v1,col,label){ const g=el("g",{},fx), ln=el("line",{x1:x(i),x2:x(i),y1:y(v0),y2:y(v0),stroke:col,"stroke-width":3},g), hd=el("circle",{cx:x(i),cy:y(v0),r:6,fill:col},g);
+    const t=el("text",{x:x(i)+14,y:y(v1)+5,"font-size":13.5,"font-weight":600,fill:col,stroke:"#fff","stroke-width":4,"paint-order":"stroke",opacity:0},g); t.textContent=label;
+    tween(900,k=>{ const yy=lerp(y(v0),y(v1),k); ln.setAttribute("y2",yy); hd.setAttribute("cy",yy); t.setAttribute("opacity",k); }); }
+  document.getElementById("trA").onclick=()=>{ fx.innerHTML=""; trueP.setAttribute("opacity",0); trueL.setAttribute("opacity",0); mode="test";
+    place(TEST,C.ink,1800,1.5,()=>{ const b=argmin(TEST); ring(b,TEST[b],C.b,`best on the test set: ${pc(TEST[b])}`,true); bB.disabled=false;
+      out.innerHTML=`Each model is scored on the <b>test set</b>, and the lowest error wins: <b>${pc(TEST[b])}</b>. Looks great.`; });
+    out.textContent="Training 100 models…"; };
+  bB.onclick=()=>{ const b=argmin(TEST); bB.disabled=true; trueP.setAttribute("opacity",1); trueL.setAttribute("opacity",1);
+    arrow(b,TEST[b],TRUE[b],C.b,`in production: ${pc(TRUE[b])}`);
+    out.innerHTML=`Launched. The test set promised <b>${pc(TEST[b])}</b>, production gives <b>${pc(TRUE[b])}</b>.<br>We measured 100 times on the same test set and kept the luckiest score: the choice was fitted to that test set.`; };
+  document.getElementById("trC").onclick=()=>{ fx.innerHTML=""; bB.disabled=true; trueP.setAttribute("opacity",1); trueL.setAttribute("opacity",1);
+    out.innerHTML="Now each model is scored on a <b>validation set</b> held out from the training data…";
+    place(VAL,"#00a383",1400,1.2,()=>{ const b=argmin(VAL); ring(b,VAL[b],"#00a383",`best on validation`,true);
+      setTimeout(()=>{ arrow(b,VAL[b],FRESH[b],C.ink,`test set, used once: ${pc(FRESH[b])}`);
+        out.innerHTML=`Winner chosen on the validation set. Then <b>one</b> measurement on the untouched test set: <b>${pc(FRESH[b])}</b>.<br>True error on new data: <b>${pc(TRUE[b])}</b>. An honest estimate.`; },500); }); };
+  document.getElementById("trR").onclick=()=>{ fx.innerHTML=""; bB.disabled=true; trueP.setAttribute("opacity",0); trueL.setAttribute("opacity",0); place(TRUE.map(()=>32),C.ink2,500,0); out.textContent="Press 1."; };
+})();
+
+/* ================= tuning: holdout validation steps ================= */
+(function(){
+  const s=document.getElementById("hoSvg"), X0=0, WD=1160, Y=34, HB=58;
+  const segs={tr:el("rect",{y:Y,height:HB,fill:C.a},s), va:el("rect",{y:Y,height:HB,fill:"#00b894"},s), te:el("rect",{y:Y,height:HB,fill:C.ink},s)};
+  const lab={tr:el("text",{y:Y+36,fill:"#fff","font-size":19,"font-weight":600},s), va:el("text",{y:Y+36,fill:C.ink,"font-size":17,"font-weight":600},s), te:el("text",{y:Y+36,fill:"#fff","font-size":19,"font-weight":600},s)};
+  const cap=el("text",{x:0,y:20,"font-size":15,fill:C.ink2},s); cap.textContent="All the data";
+  const below=el("g",{},s), cvG=el("g",{opacity:0},s);
+  let cur={tr:80,va:0,te:20}, stop=()=>{}, step=0;
+  function layout(p){ const xs=[0,p.tr,p.tr+p.va]; ["tr","va","te"].forEach((k,i)=>{ const x0=xs[i]/100*WD+(i?3:0), w=Math.max(0,p[k]/100*WD-(i?3:0));
+      segs[k].setAttribute("x",x0); segs[k].setAttribute("width",w); lab[k].setAttribute("x",x0+14); lab[k].setAttribute("opacity",w>120?1:0); }); }
+  function go(p){ const f={...cur}; stop(); stop=tween(800,t=>{ const q={tr:lerp(f.tr,p.tr,t),va:lerp(f.va,p.va,t),te:lerp(f.te,p.te,t)}; layout(q); },()=>cur=p); }
+  const STEPS=[
+    [{tr:80,va:0,te:20},"Training set: 800 cars","","Test: 200","Split the 1,000 cars: 80% training, 20% test. The test set goes in a drawer: nobody looks at it until the very end."],
+    [{tr:60,va:20,te:20},"Reduced training set: 600","Validation: 200","Test: 200","Train every candidate on the <b>reduced training set</b>, compare them on the <b>validation set</b>, keep the best."],
+    [{tr:80,va:0,te:20},"Full training set: 800 cars","","Test: 200","Retrain the winner on the <b>full training set</b>. This is the final model."],
+    [{tr:80,va:0,te:20},"Full training set: 800 cars","","Test ✓","Evaluate the final model <b>once</b> on the test set: an estimate of the generalisation error on new cases."]];
+  const CAND=[["linear, km only",.4971],["linear, 4 features",.3398],["k-NN, k = 3",.1586]];
+  function drawBelow(k){ below.innerHTML="";
+    if(k===1){ CAND.forEach(([n,v],i)=>{ const gx=150+i*300, g=el("g",{opacity:0},below);
+        el("rect",{x:gx,y:122,width:240,height:44,rx:6,fill:"#fff",stroke:i===2?"#00b894":C.ink2,"stroke-width":i===2?3:1.5},g);
+        el("text",{x:gx+12,y:150,"font-size":16,fill:C.ink},g).textContent=`model: ${n}`;
+        const bw=el("rect",{x:gx,y:176,height:18,rx:3,fill:"#00b894",width:0},g); const vt=el("text",{x:gx,y:214,"font-size":15,fill:C.ink},g); vt.textContent=`validation RMSE ${eur(v*10000)}`+(i===2?"  ← best":"");
+        tween(700,t=>{ g.setAttribute("opacity",Math.min(1,t*1.5)); bw.setAttribute("width",v*440*t); }); }); }
+    if(k===2){ const g=el("g",{opacity:0},below); el("rect",{x:150,y:122,width:300,height:44,rx:6,fill:"#fff",stroke:"#00b894","stroke-width":3},g); el("text",{x:162,y:150,"font-size":16,fill:C.ink},g).textContent="final model: k-NN, k = 3";
+      el("text",{x:480,y:150,"font-size":15,fill:C.ink2},g).textContent="trained on all 80% of the data"; tween(500,t=>g.setAttribute("opacity",t)); }
+    if(k===3){ const g=el("g",{opacity:0},below), x0=WD*0.9; el("path",{d:`M${x0} ${Y+HB+6} L${x0} 140`,stroke:C.ink,"stroke-width":3},g);
+      el("rect",{x:x0-300,y:140,width:300,height:46,rx:6,fill:C.ink},g); el("text",{x:x0-286,y:169,"font-size":16,fill:"#fff","font-weight":600},g).textContent="generalisation error ≈ €1,667";
+      tween(600,t=>g.setAttribute("opacity",t)); } }
+  const btns=[...document.querySelectorAll(".st.ho")], out=document.getElementById("hoOut");
+  function show(k){ step=k; btns.forEach((b,i)=>{ b.setAttribute("aria-selected",i===k?"true":"false"); b.classList.toggle("done",i<k); });
+    const [p,a,b,c,t]=STEPS[k]; lab.tr.textContent=a; lab.va.textContent=b; lab.te.textContent=c; go(p); drawBelow(k); out.innerHTML=t;
+    document.getElementById("hoNext").textContent=k===3?"Start again":"Next step"; }
+  btns.forEach((b,i)=>b.onclick=()=>show(i)); document.getElementById("hoNext").onclick=()=>show(step===3?0:step+1);
+  // cross-validation view
+  const K=5; for(let f=0;f<K;f++){ const yy=Y+HB+14+f*36; for(let j=0;j<K;j++) el("rect",{x:j*(WD*0.8/K)+2,y:yy,width:WD*0.8/K-4,height:26,rx:3,fill:j===f?"#00b894":"#9cc3f2"},cvG);
+    el("text",{x:WD*0.8+14,y:yy+19,"font-size":15,fill:C.ink},cvG).textContent=`round ${f+1}: validate on fold ${f+1}`; }
+  const cvb=document.getElementById("hoCv");
+  cvb.onclick=()=>{ const on=cvb.getAttribute("aria-pressed")!=="true"; cvb.setAttribute("aria-pressed",on?"true":"false"); below.setAttribute("opacity",on?0:1);
+    const o0=+cvG.getAttribute("opacity"); tween(500,t=>cvG.setAttribute("opacity",lerp(o0,on?1:0,t)));
+    if(on) out.innerHTML="Repeated cross-validation: the training set is cut into folds. Each round, one fold validates and the others train. Average the rounds for a more reliable score."; else show(step); };
+  layout(cur); show(0);
+})();
+
+
+/* ===================== PART 2: CLASSIFICATION ===================== */
+const ORANGE=C.b, GREEN="#00a383", RED="#e03131";
+const pct=v=>(v*100).toFixed(1)+"%", fmtN=v=>Math.round(v).toLocaleString("en");
+/* a cell-nucleus glyph: size from the mean radius, ragged outline from the concave points */
+function nucleus(parent,cx,cy,radius,concave,fill,size=1){ const R=(3+radius*0.55)*size, amp=Math.min(.45,concave*3.2), n=40, seed=Math.round(radius*100);
+  let d=""; for(let i=0;i<=n;i++){ const a=i/n*Math.PI*2, wob=1-amp*Math.max(0,Math.sin(a*5+seed))**3*1.1+amp*0.15*Math.sin(a*3+seed*.7); d+=(i?"L":"M")+(cx+Math.cos(a)*R*wob).toFixed(1)+" "+(cy+Math.sin(a)*R*wob).toFixed(1); }
+  return el("path",{d:d+"Z",fill,stroke:"#fff","stroke-width":1.2},parent); }
+const SHOW=[]; function onShow(id,fn){ SHOW.push([document.getElementById(id).closest("section"),fn]); }
+document.querySelector(".reveal").addEventListener("slidechanged",e=>SHOW.forEach(([sec,fn])=>{ if(sec===e.currentSlide) fn(); }));
+
+/* ---------- C1 the data ---------- */
+(function(){
+  const s=document.getElementById("bcSvg"), W=600,H=380,m={l:56,r:14,t:12,b:46};
+  const {x,y}=plotFrame(s,W,H,m,[5,30],[0,.21],"mean radius of the nuclei","mean concave points",[5,10,15,20,25,30],[0,.05,.1,.15,.2]);
+  const S=D.bc_scatter, g=el("g",{},s), selG=el("g",{},s); let hidden=false;
+  const dots=S.map((p,i)=>{ const c=el("circle",{cx:x(p[0]),cy:y(p[1]),r:4.5,fill:p[2]?ORANGE:C.a,"fill-opacity":.8,stroke:"#fff","stroke-width":.8,style:"cursor:pointer"},g);
+    c.addEventListener("click",()=>{ selG.innerHTML=""; el("circle",{cx:x(p[0]),cy:y(p[1]),r:10,fill:"none",stroke:C.ink,"stroke-width":2.5},selG);
+      document.getElementById("bcOut").innerHTML=`Mean radius <b>${p[0].toFixed(1)}</b>, concave points <b>${p[1].toFixed(3)}</b> (and 28 more measurements). Diagnosis: <b style="color:${p[2]?ORANGE:C.a}">${hidden?"?":p[2]?"malignant":"benign"}</b>`; }); return c; });
+  const lg=el("g",{},s); el("circle",{cx:m.l+16,cy:m.t+12,r:6,fill:C.a},lg); txt(lg,m.l+28,m.t+17,"benign",{"font-size":13}); el("circle",{cx:m.l+96,cy:m.t+12,r:6,fill:ORANGE},lg); txt(lg,m.l+108,m.t+17,"malignant",{"font-size":13});
+  const b=document.getElementById("bcHide");
+  b.onclick=()=>{ hidden=!hidden; b.setAttribute("aria-pressed",hidden?"true":"false"); b.textContent=hidden?"Show the diagnosis":"Hide the diagnosis";
+    tween(700,t=>dots.forEach((d,i)=>{ const c=S[i][2]?ORANGE:C.a; d.setAttribute("fill",hidden?mix(c,"#b8c0cf",t):mix("#b8c0cf",c,t)); }));
+    document.getElementById("bcOut").innerHTML=hidden?"This is what the model faces: measurements without the answer. It must predict the colour.":""; };
+  function grow(){ tween(1200,t=>dots.forEach((d,i)=>{ const k=Math.max(0,Math.min(1,t*2-i/S.length)); d.setAttribute("r",4.5*ease(k)); })); }
+  onShow("bcSvg",grow);
+  const T=D.bc_table; document.getElementById("bcTable").innerHTML=`<tr><th>radius</th><th>texture</th><th>area</th><th>concave pts</th><th>diagnosis (y)</th></tr>`+
+    T.slice(0,4).map(r=>`<tr><td>${r[0].toFixed(1)}</td><td>${r[1].toFixed(1)}</td><td>${Math.round(r[2])}</td><td>${r[3].toFixed(3)}</td><td style="color:${r[4]?ORANGE:C.a};font-weight:600">${r[4]?"malignant":"benign"}</td></tr>`).join("");
+})();
+
+/* ---------- C2 cross-validation and the "always benign" classifier ---------- */
+(function(){
+  const s=document.getElementById("cvSvg"), acc=D.bc_cv, FW=110, X0=10, rows=[];
+  for(let r=0;r<3;r++){ const y=30+r*80, g=el("g",{},s), parts=[];
+    for(let f=0;f<3;f++) parts.push(el("rect",{x:X0+f*(FW+4),y,width:FW,height:40,rx:3,fill:"#c8d3e6"},g));
+    txt(g,X0,y-8,`round ${r+1}`,{"font-size":13,fill:C.ink2});
+    rows.push({parts,bar:el("rect",{x:370,y:y+8,height:24,width:0,rx:3,fill:C.acc},g),val:txt(g,370,y+26,"",{"font-size":15,"font-weight":600})}); }
+  txt(s,370,22,"accuracy on the held-out fold",{"font-size":13,fill:C.ink2});
+  const lg=el("g",{},s); el("rect",{x:10,y:270,width:14,height:14,fill:C.a},lg); txt(lg,30,282,"train",{"font-size":13}); el("rect",{x:90,y:270,width:14,height:14,fill:ORANGE},lg); txt(lg,110,282,"evaluate",{"font-size":13});
+  const out=document.getElementById("cvOut");
+  document.getElementById("cvPlay").onclick=()=>{ rows.forEach(r=>{ r.parts.forEach(p=>p.setAttribute("fill","#c8d3e6")); r.bar.setAttribute("width",0); r.val.textContent=""; });
+    tween(3600,t=>rows.forEach((r,i)=>{ const k=Math.max(0,Math.min(1,t*3-i)); if(k<=0) return;
+      r.parts.forEach((p,f)=>p.setAttribute("fill",f===i?ORANGE:mix("#c8d3e6",C.a,Math.min(1,k*3))));
+      const e=ease(Math.max(0,(k-0.35)/0.65)), w=acc[i]*170*e; r.bar.setAttribute("width",w); r.val.setAttribute("x",376+w); r.val.textContent=e>0?pct(acc[i]):""; }),
+      ()=>{ out.innerHTML=`accuracy = correct / total: <b>${acc.map(pct).join(", ")}</b> on the three folds. Impressive? Now try the classifier on the right.`; }); };
+  const w=document.getElementById("nvSvg"), r=rng(4), nM=Math.round(D.bc_PN[0]/(D.bc_PN[0]+D.bc_PN[1])*100), sq=[], isM=Array(100).fill(false);
+  let c=0; while(c<nM){ const j=Math.floor(r()*100); if(!isM[j]){ isM[j]=true; c++; } }
+  for(let i=0;i<100;i++){ const x=10+(i%10)*27, y=14+Math.floor(i/10)*27; sq.push({r:el("rect",{x,y,width:23,height:23,rx:3,fill:isM[i]?ORANGE:"#c8d3e6"},w), m:el("path",{d:"",stroke:"#fff","stroke-width":2.5,fill:"none"},w), x, y}); }
+  txt(w,296,30,`${nM} of these 100 patients have a malignant tumour`,{"font-size":13.5,fill:C.ink2});
+  const fml=txt(w,296,90,"",{"font-size":17}), big=txt(w,296,140,"",{"font-size":44,"font-weight":700}), sub=txt(w,296,168,"",{"font-size":14,fill:RED});
+  document.getElementById("nvPlay").onclick=()=>{ tween(2600,t=>{ let correct=0, done=0; sq.forEach((q,i)=>{ if(t*100>i){ done++; q.r.setAttribute("fill",isM[i]?RED:GREEN);
+        q.m.setAttribute("d",isM[i]?`M${q.x+6} ${q.y+6} L${q.x+17} ${q.y+17} M${q.x+17} ${q.y+6} L${q.x+6} ${q.y+17}`:`M${q.x+5} ${q.y+12} L${q.x+10} ${q.y+17} L${q.x+18} ${q.y+6}`); if(!isM[i]) correct++; }
+        else { q.r.setAttribute("fill",isM[i]?ORANGE:"#c8d3e6"); q.m.setAttribute("d",""); } });
+      fml.textContent=`accuracy = ${correct} correct / ${done} = `; big.textContent=done?Math.round(correct/done*100)+"%":""; sub.textContent=done?`and ${done-correct} cancers missed`:""; },
+      ()=>{ out.innerHTML=`"Always benign", cross-validated on all 455 training biopsies: <b>${D.bc_never.map(pct).join(", ")}</b> accuracy, while it misses <b>every</b> cancer. On skewed data, accuracy alone tells you little.`; }); };
+})();
+
+/* ---------- C3 confusion matrix with flying numbers ---------- */
+(function(){
+  const s=document.getElementById("cmSvg"), REAL=D.bc_cm, PERF=[[D.bc_PN[1],0],[0,D.bc_PN[0]]];
+  const X0=150,Y0=60,CW=210,CH=150;
+  txt(s,X0+CW,20,"predicted",{"text-anchor":"middle","font-size":15,fill:C.ink2});
+  txt(s,X0+CW/2,46,"benign",{"text-anchor":"middle","font-size":17,"font-weight":600}); txt(s,X0+CW*1.5,46,"malignant",{"text-anchor":"middle","font-size":17,"font-weight":600});
+  txt(s,24,Y0+CH,"actual",{"text-anchor":"middle","font-size":15,fill:C.ink2,transform:`rotate(-90 24 ${Y0+CH})`});
+  txt(s,X0-12,Y0+CH/2+6,"benign",{"text-anchor":"end","font-size":17,"font-weight":600}); txt(s,X0-12,Y0+CH*1.5+6,"malignant",{"text-anchor":"end","font-size":17,"font-weight":600});
+  const NAMES=[["true negatives (TN)","false positives (FP)"],["false negatives (FN)","true positives (TP)"]], ST=D.bc_strip;
+  const ex=[[[],[]],[[],[]]]; ST.forEach(it=>{ const a=it[2], p=it[3]>0?1:0; if(ex[a][p].length<3) ex[a][p].push(it); });
+  const cells=[[0,0],[0,1],[1,0],[1,1]].map(([a,p])=>{ const x=X0+p*CW, y=Y0+a*CH, g=el("g",{},s);
+    const r=el("rect",{x:x+3,y:y+3,width:CW-6,height:CH-6,rx:4,fill:"#f5f6fa"},g);
+    const n=txt(g,x+CW/2,y+54,"0",{"text-anchor":"middle","font-size":34,"font-weight":700});
+    txt(g,x+CW/2,y+78,NAMES[a][p],{"text-anchor":"middle","font-size":13.5,fill:C.ink2});
+    ex[a][p].forEach((it,j)=>nucleus(g,x+CW/2-56+j*56,y+112,it[0],it[1],a?ORANGE:C.a,1.25));
+    return {a,p,r,n,cx:x+CW/2,cy:y+54}; });
+  const hl=el("rect",{fill:"none",stroke:C.acc,"stroke-width":5,rx:6,opacity:0},s), fmG=el("g",{},s);
+  let cur=[[0,0],[0,0]], stop=()=>{}, hlCur=null, mode=-1;
+  function paint(){ cells.forEach(c=>{ const v=cur[c.a][c.p]; c.n.textContent=fmtN(v); const good=c.a===c.p, t=Math.sqrt(v/Math.max(1,D.bc_PN[1]));
+      c.r.setAttribute("fill",mix("#f5f6fa",good?"#9fd8c6":"#f7b9a3",Math.min(1,t*1.2+(v>0?0.25:0)))); }); }
+  function go(T,after){ const f=cur.map(r=>[...r]); stop(); stop=tween(1200,t=>{ cur=f.map((r,a)=>r.map((v,p)=>lerp(v,T[a][p],t))); paint(); },()=>{ cur=T.map(r=>[...r]); paint(); after&&after(); }); }
+  function moveHL(box){ if(!box){ hl.setAttribute("opacity",0); hlCur=null; return; } const f=hlCur||box; hl.setAttribute("opacity",1);
+    tween(500,t=>{ const b=f.map((v,i)=>lerp(v,box[i],t)); ["x","y","width","height"].forEach((k,i)=>hl.setAttribute(k,b[i])); }); hlCur=box; }
+  const cell=(a,p)=>cells.find(c=>c.a===a&&c.p===p), FY=Y0+2*CH+50;
+  // fly numbers from the cells into a formula written under the matrix
+  function fly(parts,result,col){ fmG.innerHTML=""; let xx=40; const items=[];
+    parts.forEach(pp=>{ if(pp.lit){ const t=txt(fmG,xx,FY,pp.lit,{"font-size":19,fill:C.ink}); xx+=t.getComputedTextLength()+4; }
+      else { const c=cell(pp.a,pp.p), v=fmtN(cur[pp.a][pp.p]), t=txt(fmG,c.cx,c.cy,v,{"font-size":19,"font-weight":700,fill:pp.col,"text-anchor":"start"}); const w_=t.getComputedTextLength(); items.push({t,fx:c.cx-w_/2,fy:c.cy,tx:xx,ty:FY}); xx+=w_+4; } });
+    const res=txt(fmG,xx+6,FY,"= "+result,{"font-size":21,"font-weight":700,fill:col||C.acc,opacity:0});
+    tween(1100,t=>{ items.forEach(it=>{ it.t.setAttribute("x",lerp(it.fx,it.tx,t)); it.t.setAttribute("y",lerp(it.fy,it.ty,t)-Math.sin(t*Math.PI)*30); }); res.setAttribute("opacity",Math.max(0,t*2-1)); }); }
+  const PRF=()=>{ const [[tn,fp],[fn,tp]]=cur, P=tp/Math.max(1,tp+fp), R=tp/Math.max(1,tp+fn); return {tn,fp,fn,tp,P,R,F:2*P*R/Math.max(1e-9,P+R)}; };
+  const steps=[
+    {on:["p"],html:()=>{ const q=PRF(); return `<b>Precision</b> uses the <b>predicted malignant</b> column: of the ${fmtN(q.tp+q.fp)} biopsies the model flagged, ${fmtN(q.tp)} really are malignant. When it says "malignant", it is right <b>${pct(q.P)}</b> of the time.`; }},
+    {on:["r"],html:()=>{ const q=PRF(); return `<b>Recall</b> (sensitivity) uses the <b>actual malignant</b> row: of ${fmtN(q.tp+q.fn)} malignant tumours, it catches ${fmtN(q.tp)} and misses ${fmtN(q.fn)}. Recall = <b>${pct(q.R)}</b>.`; }},
+    {on:["f"],html:()=>{ const q=PRF(); return `<b>F1</b> = 2 × ${q.P.toFixed(3)} × ${q.R.toFixed(3)} / (${q.P.toFixed(3)} + ${q.R.toFixed(3)}) = <b>${pct(q.F)}</b>. The harmonic mean is pulled towards the lower value: F1 is high only if both are.`; }}];
+  function metric(i){ mode=i; const q=PRF();
+    if(i===0){ moveHL([X0+CW-2,Y0-2,CW+4,2*CH+4]); fly([{a:1,p:1,col:GREEN},{lit:"/ ("},{a:1,p:1,col:GREEN},{lit:"+"},{a:0,p:1,col:RED},{lit:")"}],pct(q.P)); }
+    else if(i===1){ moveHL([X0-2,Y0+CH-2,2*CW+4,CH+4]); fly([{a:1,p:1,col:GREEN},{lit:"/ ("},{a:1,p:1,col:GREEN},{lit:"+"},{a:1,p:0,col:RED},{lit:")"}],pct(q.R)); }
+    else if(i===2){ moveHL([X0-2,Y0-2,2*CW+4,2*CH+4]); fmG.innerHTML=""; const t=txt(fmG,40,FY,`F1 = 2 × ${pct(q.P)} × ${pct(q.R)} / (${pct(q.P)} + ${pct(q.R)}) = ${pct(q.F)}`,{"font-size":17,"font-weight":600,fill:C.acc,opacity:0}); tween(600,k=>t.setAttribute("opacity",k)); }
+    else { moveHL(null); fmG.innerHTML=""; } }
+  const fx=FX("fxCm",steps,i=>{ if(i>=0&&Math.max(...cur.flat())===0){ cur=REAL.map(r=>[...r]); paint(); } metric(i); });
+  document.getElementById("cmFill").onclick=()=>{ const pb=document.getElementById("cmPerfect"); pb.setAttribute("aria-pressed","false"); cur=[[0,0],[0,0]]; go(REAL,()=>fx.go(fx.i)); };
+  const pb=document.getElementById("cmPerfect");
+  pb.onclick=()=>{ const on=pb.getAttribute("aria-pressed")!=="true"; pb.setAttribute("aria-pressed",on?"true":"false"); go(on?PERF:REAL,()=>fx.go(fx.i)); };
+  paint();
+})();
+
+/* ---------- C4 trade-off strip of patients ---------- */
+(function(){
+  const s=document.getElementById("toSvg"), S=D.bc_strip, N=S.length, SP=1120/N, X0=30;
+  const P5=S.filter(it=>it[2]===1).length;
+  txt(s,X0,22,"lowest score",{"font-size":13,fill:C.ink2}); txt(s,1150,22,"highest score",{"font-size":13,fill:C.ink2,"text-anchor":"end"});
+  const df=el("defs",{},s), mk=el("marker",{id:"toArr",viewBox:"0 0 10 10",refX:"8",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto"},df); el("path",{d:"M0,0 L10,5 L0,10 z",fill:"#9aa3b5"},mk);
+  el("line",{x1:X0+90,x2:1050,y1:18,y2:18,stroke:"#9aa3b5","stroke-width":1.5,"marker-end":"url(#toArr)"},s);
+  const shade=el("rect",{y:34,height:140,fill:"rgba(244,114,48,.10)"},s);
+  const frames=S.map((it,i)=>{ const cx=X0+i*SP+SP/2; nucleus(s,cx,82,it[0],it[1],"#8b95a8",0.95);
+    const f=el("rect",{x:cx-18,y:62,width:36,height:40,rx:4,fill:"none","stroke-width":2.5,stroke:"transparent"},s);
+    if(it[2]===1) el("circle",{cx,cy:116,r:5,fill:ORANGE},s);
+    txt(s,cx,138,it[3]>=100||it[3]<=-100?Math.round(it[3]):it[3].toFixed(1),{"text-anchor":"middle","font-size":10.5,fill:C.ink2}); return f; });
+  txt(s,X0,166,"● = actually malignant.   Numbers: the model's score.",{"font-size":13,fill:C.ink2});
+  const line=el("line",{y1:34,y2:174,stroke:C.acc,"stroke-width":4},s), knob=el("rect",{y:176,width:24,height:24,rx:12,fill:C.acc,tabindex:0,style:"cursor:ew-resize",role:"slider","aria-label":"Decision threshold"},s);
+  const lt=txt(s,0,220,"",{"font-size":15,"font-weight":600,fill:C.acc,"text-anchor":"middle"});
+  const pos0=S.findIndex(it=>it[3]>0); let pos=pos0, stop=()=>{};
+  function render(p){ pos=p; const x=X0+p*SP; line.setAttribute("x1",x); line.setAttribute("x2",x); knob.setAttribute("x",x-12); shade.setAttribute("x",x); shade.setAttribute("width",Math.max(0,1150-x));
+    const g=Math.round(p); let tp=0,fp=0; frames.forEach((f,i)=>{ const on=i>=g; f.setAttribute("stroke",on?(S[i][2]===1?GREEN:RED):"transparent"); if(on){ S[i][2]===1?tp++:fp++; } });
+    const thr=g<=0?-Infinity:g>=N?Infinity:(S[g-1][3]+S[g][3])/2;
+    lt.setAttribute("x",Math.min(1080,Math.max(90,x))); lt.textContent=isFinite(thr)?`threshold ≈ ${thr.toFixed(1)}`:"";
+    document.getElementById("toP").textContent=tp+fp?pct(tp/(tp+fp)):"–"; document.getElementById("toR").textContent=pct(tp/P5);
+    document.getElementById("toPx").innerHTML=`TP / (TP + FP) = <b>${tp} / (${tp} + ${fp})</b>. Of the ${tp+fp} patients called malignant (framed), ${tp} are (green), ${fp} are not (red).`;
+    document.getElementById("toRx").innerHTML=`TP / (TP + FN) = <b>${tp} / (${tp} + ${P5-tp})</b>. Of the ${P5} malignant tumours (●), ${tp} are caught.`; }
+  function toX(e){ const pt=s.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; return pt.matrixTransform(s.getScreenCTM().inverse()).x; }
+  let drag=false;
+  s.addEventListener("pointerdown",e=>{ drag=true; s.setPointerCapture(e.pointerId); stop(); render(Math.max(0,Math.min(N,(toX(e)-X0)/SP))); });
+  s.addEventListener("pointermove",e=>{ if(drag) render(Math.max(0,Math.min(N,(toX(e)-X0)/SP))); });
+  s.addEventListener("pointerup",()=>{ drag=false; const p0=pos, p1=Math.round(pos); stop(); stop=tween(250,t=>render(lerp(p0,p1,t))); });
+  knob.addEventListener("keydown",e=>{ if(e.key==="ArrowLeft"||e.key==="ArrowRight"){ e.preventDefault(); e.stopPropagation(); const p0=pos, p1=Math.max(0,Math.min(N,Math.round(pos)+(e.key==="ArrowRight"?1:-1))); stop(); stop=tween(250,t=>render(lerp(p0,p1,t))); } });
+  render(pos0);
+})();
+
+/* ---------- C5 thresholds on all training biopsies ---------- */
+const BCU=D.bc_curve, bcAt=v=>{ let i=BCU.findIndex(c=>c[0]>=v); if(i<=0) return BCU[Math.max(0,i)]; if(i<0) return BCU[BCU.length-1]; const a=BCU[i-1], b=BCU[i], t=(v-a[0])/(b[0]-a[0]); return a.map((x,j)=>lerp(x,b[j],t)); };
+(function(){
+  const CU=BCU.filter(c=>c[0]>=-100&&c[0]<=150), sl=document.getElementById("thS");
+  const a=document.getElementById("thSvg"), b=document.getElementById("prSvg"), W=560,H=320,m={l:50,r:14,t:14,b:46};
+  const A=plotFrame(a,W,H,m,[-100,150],[0,1],"threshold","",[-100,-50,0,50,100,150],[0,.25,.5,.75,1]);
+  const B=plotFrame(b,W,H,m,[0,1],[0,1],"recall","precision",[0,.2,.4,.6,.8,1],[0,.2,.4,.6,.8,1]);
+  const pth=(f,S)=>CU.map((c,i)=>(i?"L":"M")+S.x(f(c)[0]).toFixed(1)+" "+S.y(f(c)[1]).toFixed(1)).join("");
+  el("path",{d:pth(c=>[c[0],c[1]],A),fill:"none",stroke:C.acc,"stroke-width":3,"stroke-dasharray":"8 4"},a);
+  el("path",{d:pth(c=>[c[0],c[2]],A),fill:"none",stroke:C.a,"stroke-width":3},a);
+  txt(a,A.x(60),A.y(0.86),"precision (dashed)",{"font-size":13,fill:C.acc,"font-weight":600}); txt(a,A.x(60),A.y(0.3),"recall",{"font-size":13,fill:C.a,"font-weight":600});
+  el("path",{d:BCU.map((c,i)=>(i?"L":"M")+B.x(c[2]).toFixed(1)+" "+B.y(c[1]).toFixed(1)).join(""),fill:"none",stroke:C.ink,"stroke-width":3},b);
+  const vl=el("line",{y1:m.t,y2:H-m.b,stroke:C.ink2,"stroke-width":1.5,"stroke-dasharray":"4 4"},a), dp=el("circle",{r:7,fill:C.acc,stroke:"#fff","stroke-width":2},a), dr=el("circle",{r:7,fill:C.a,stroke:"#fff","stroke-width":2},a);
+  const gx=el("line",{stroke:C.ink2,"stroke-width":1.2,"stroke-dasharray":"4 4"},b), gy=el("line",{stroke:C.ink2,"stroke-width":1.2,"stroke-dasharray":"4 4"},b), d2=el("circle",{r:8,fill:C.b,stroke:"#fff","stroke-width":2.5},b);
+  const out=document.getElementById("thOut"), P=D.bc_PN[0];
+  function render(){ const v=+sl.value, c=bcAt(v); document.getElementById("thV").textContent=v.toFixed(1);
+    vl.setAttribute("x1",A.x(v)); vl.setAttribute("x2",A.x(v)); dp.setAttribute("cx",A.x(v)); dp.setAttribute("cy",A.y(c[1])); dr.setAttribute("cx",A.x(v)); dr.setAttribute("cy",A.y(c[2]));
+    d2.setAttribute("cx",B.x(c[2])); d2.setAttribute("cy",B.y(c[1]));
+    gx.setAttribute("x1",B.x(c[2])); gx.setAttribute("x2",B.x(c[2])); gx.setAttribute("y1",B.y(c[1])); gx.setAttribute("y2",H-m.b);
+    gy.setAttribute("x1",m.l); gy.setAttribute("x2",B.x(c[2])); gy.setAttribute("y1",B.y(c[1])); gy.setAttribute("y2",B.y(c[1]));
+    const tp=Math.round(c[4]), fp=Math.round(c[5]);
+    out.innerHTML=`Threshold ${v.toFixed(1)}: precision = ${tp} / (${tp} + ${fp}) = <b>${pct(c[1])}</b>; recall = ${tp} / ${P} = <b>${pct(c[2])}</b>. ${P-tp} cancers missed, ${fp} false alarms.`; }
+  let stop=()=>{}; const glide=v=>{ const v0=+sl.value; stop(); stop=tween(1100,t=>{ sl.value=lerp(v0,v,t); render(); }); };
+  const t99=BCU.filter(c=>c[2]>=0.99).reduce((a,c)=>Math.max(a,c[0]),-100);
+  sl.oninput=render; document.getElementById("th99").onclick=()=>glide(t99); document.getElementById("th0").onclick=()=>glide(0); render();
+})();
+
+/* ---------- C6 ROC ---------- */
+(function(){
+  const s=document.getElementById("rocSvg"), W=560,H=400,m={l:54,r:16,t:14,b:46};
+  const {x,y}=plotFrame(s,W,H,m,[0,1],[0,1],"false positive rate (1 − specificity)","true positive rate (recall)",[0,.2,.4,.6,.8,1],[0,.2,.4,.6,.8,1]);
+  el("line",{x1:x(0),y1:y(0),x2:x(1),y2:y(1),stroke:"#9aa3b5","stroke-width":2,"stroke-dasharray":"6 5"},s);
+  const pth=R=>R.map((p,i)=>(i?"L":"M")+x(p[0]).toFixed(1)+" "+y(p[1]).toFixed(1)).join(""), area=R=>pth(R)+`L${x(1)} ${y(0)} L${x(0)} ${y(0)} Z`;
+  const cp=el("clipPath",{id:"rocClip"},s), cr=el("rect",{x:m.l,y:m.t,height:H-m.t-m.b,width:0},cp);
+  const aS=el("path",{d:area(D.bc_roc),fill:"rgba(103,65,217,.16)","clip-path":"url(#rocClip)"},s);
+  const pS=el("path",{d:pth(D.bc_roc),fill:"none",stroke:C.acc,"stroke-width":3},s), pR=el("path",{d:pth(D.rf_roc),fill:"none",stroke:"#00a383","stroke-width":3,"stroke-dasharray":"7 4",opacity:0},s);
+  el("line",{x1:x(0.55),x2:x(0.63),y1:y(0.2),y2:y(0.2),stroke:C.acc,"stroke-width":3},s); txt(s,x(0.65),y(0.2)+5,"SGD",{"font-size":14,"font-weight":600});
+  const lR=el("g",{opacity:0},s); el("line",{x1:x(0.55),x2:x(0.63),y1:y(0.11),y2:y(0.11),stroke:"#00a383","stroke-width":3,"stroke-dasharray":"7 4"},lR); txt(lR,x(0.65),y(0.11)+5,"Random Forest",{"font-size":14,"font-weight":600});
+  const dot=el("circle",{r:8,fill:C.b,stroke:"#fff","stroke-width":2.5},s), sl=document.getElementById("rocS"), out=document.getElementById("rocOut"), [P,N]=D.bc_PN;
+  let rf=false, auc=false;
+  function render(){ const c=bcAt(+sl.value), tp=Math.round(c[4]), fp=Math.round(c[5]); dot.setAttribute("cx",x(c[3])); dot.setAttribute("cy",y(c[2]));
+    document.getElementById("rocTPR").innerHTML=`TP / (TP + FN) = ${tp} / (${tp} + ${P-tp}) = <b>${pct(c[2])}</b>`;
+    document.getElementById("rocFPR").innerHTML=`FP / (FP + TN) = ${fp} / (${fp} + ${N-fp}) = <b>${pct(c[3])}</b>`;
+    out.innerHTML=`Each threshold gives one point (orange). Sliding it traces the curve.`+(auc?`<br>Area under the curve: SGD <b>${D.bc_auc.toFixed(3)}</b>`+(rf?`, Random Forest <b>${D.rf_auc.toFixed(3)}</b>`:"")+". 1 = perfect, 0.5 = random.":"")+(rf?"<br>Both models are very good here, and close.":""); }
+  sl.oninput=render;
+  const rb=document.getElementById("rocRF"); rb.onclick=()=>{ rf=rb.getAttribute("aria-pressed")!=="true"; rb.setAttribute("aria-pressed",rf?"true":"false");
+    const L=pR.getTotalLength(); tween(rf?1400:300,t=>{ const k=rf?t:1-t; pR.setAttribute("opacity",k>0?1:0); pR.setAttribute("stroke-dasharray",`${L*k} ${L}`); lR.setAttribute("opacity",k); },()=>{ if(rf) pR.setAttribute("stroke-dasharray","7 4"); }); render(); };
+  const ab=document.getElementById("rocAUC"); ab.onclick=()=>{ auc=ab.getAttribute("aria-pressed")!=="true"; ab.setAttribute("aria-pressed",auc?"true":"false"); tween(1000,t=>cr.setAttribute("width",(W-m.l-m.r)*(auc?t:1-t))); render(); };
+  render();
+})();
+
+/* ---------- C7 multiclass wine: OvR / OvO ---------- */
+const WR=D.wine_ranges, WCOL=["#7b2d8e","#c2255c","#e8a33d"], WNAME=["cultivar 1","cultivar 2","cultivar 3"];
+function wineGlyph(parent,x,y,f,sc=1){ const g=el("g",{transform:`translate(${x} ${y}) scale(${sc})`},parent); el("rect",{x:0,y:0,width:56,height:50,rx:6,fill:"#f5f6fa",stroke:"#d9dde6"},g);
+  f.forEach((v,i)=>{ const t=(v-WR[i][0])/(WR[i][1]-WR[i][0]), hh=4+t*36; el("rect",{x:7+i*16,y:45-hh,width:11,height:hh,rx:2,fill:["#257de0","#00b894","#c2255c"][i]},g); }); return g; }
+(function(){
+  const pk=document.getElementById("mcPick"), s=document.getElementById("mcSvg"), out=document.getElementById("mcOut"), O=D.wine_demo;
+  let cur=0, mode="ovr", stop=()=>{};
+  const sel=el("rect",{width:66,height:60,fill:"none",stroke:C.acc,"stroke-width":3,rx:6},pk);
+  O.forEach((o,i)=>{ const g=wineGlyph(pk,(i%2)*78+5,Math.floor(i/2)*72+5,o.f); g.style.cursor="pointer"; g.addEventListener("click",()=>{ cur=i; place(); draw(0); }); });
+  function place(){ sel.setAttribute("x",(cur%2)*78); sel.setAttribute("y",Math.floor(cur/2)*72); }
+  function draw(t){ s.innerHTML=""; const o=O[cur];
+    if(mode==="ovr"){ const sc=o.ovr, mx=Math.max(...sc.map(Math.abs)), win=sc.indexOf(Math.max(...sc)), x0=410, sx=v=>x0+v/mx*190;
+      el("line",{x1:x0,x2:x0,y1:30,y2:300,stroke:"#9aa3b5","stroke-width":1.5},s); txt(s,x0,20,"score",{"text-anchor":"middle","font-size":13,fill:C.ink2});
+      sc.forEach((v,d)=>{ const k=Math.max(0,Math.min(1,t*1.6-d*0.2)), e=ease(k), yy=50+d*84;
+        txt(s,10,yy+28,`${WNAME[d]} vs the rest`,{"font-size":15,fill:WCOL[d],"font-weight":600});
+        const w=sx(v*e)-x0; el("rect",{x:Math.min(x0,x0+w),y:yy,width:Math.abs(w),height:44,rx:4,fill:t>=1&&d===win?WCOL[d]:(v>0?"#9b8fd6":"#c8cfdc")},s);
+        if(k>0.5) txt(s,v>0?x0+w+6:x0+w-6,yy+28,v.toFixed(2),{"font-size":13,fill:C.ink2,"text-anchor":v>0?"start":"end"}); });
+      out.innerHTML=t<1?"Each detector scores the wine…":`Highest score: <b>${WNAME[win]}</b> (true: ${WNAME[o.y]}${win===o.y?"":", a mistake"}).<br><br>N = 3 detectors, each trained on all the wines: "my cultivar" against "the rest".`; }
+    else { const pairs=o.duels, shown=Math.floor(t*3+0.001), votes=[0,0,0];
+      pairs.forEach(([a,b,w],i)=>{ const yy=40+i*96, on=i<shown; if(on) votes[w]++;
+        txt(s,20,yy+30,`${WNAME[a]}  vs  ${WNAME[b]}`,{"font-size":15}); 
+        el("rect",{x:250,y:yy+8,width:130,height:36,rx:6,fill:on?WCOL[w]:"#f5f6fa",stroke:"#d9dde6"},s);
+        txt(s,315,yy+31,on?`${WNAME[w]} wins`:"…",{"text-anchor":"middle","font-size":13.5,"font-weight":600,fill:on?"#fff":C.ink2}); });
+      txt(s,430,30,"wins",{"font-size":13,fill:C.ink2});
+      votes.forEach((v,d)=>{ const yy=48+d*96; el("rect",{x:430,y:yy+8,height:30,rx:4,width:v*70,fill:WCOL[d],opacity:t>=1&&d!==o.pred?.45:1},s); txt(s,436+v*70,yy+29,v,{"font-size":14,"font-weight":600}); });
+      out.innerHTML=t<1?"Running one duel per pair of cultivars…":`<b>${WNAME[o.pred]}</b> wins the most duels (${votes[o.pred]} of its 2). True: ${WNAME[o.y]}${o.pred===o.y?"":", a mistake"}.<br><br>One classifier per pair, each trained only on the wines of its two cultivars.`; } }
+  function play(){ stop(); stop=tween(mode==="ovr"?1500:2400,t=>draw(t)); }
+  const bo=document.getElementById("mcOvr"), bv=document.getElementById("mcOvo");
+  bo.onclick=()=>{ mode="ovr"; bo.setAttribute("aria-pressed","true"); bv.setAttribute("aria-pressed","false"); play(); };
+  bv.onclick=()=>{ mode="ovo"; bv.setAttribute("aria-pressed","true"); bo.setAttribute("aria-pressed","false"); play(); };
+  document.getElementById("mcGo").onclick=play; place(); draw(0); out.textContent="Pick a test wine, then press Run it.";
+})();
+
+/* ---------- C8 error analysis and scaling ---------- */
+(function(){
+  const s=document.getElementById("eaSvg"), X0=100,Y0=60,CS=88, ex=document.getElementById("eaEx"), out=document.getElementById("eaOut");
+  const M={raw:D.wine_cm_raw,scaled:D.wine_cm_scaled};
+  txt(s,X0+1.5*CS,16,"predicted",{"text-anchor":"middle","font-size":14,fill:C.ink2}); txt(s,14,Y0+1.5*CS,"actual",{"text-anchor":"middle","font-size":14,fill:C.ink2,transform:`rotate(-90 14 ${Y0+1.5*CS})`});
+  const cells=[];
+  for(let a=0;a<3;a++){ txt(s,X0-8,Y0+a*CS+CS/2+5,WNAME[a],{"text-anchor":"end","font-size":13,"font-weight":600,fill:WCOL[a]}); txt(s,X0+a*CS+CS/2,Y0-10,WNAME[a],{"text-anchor":"middle","font-size":13,"font-weight":600,fill:WCOL[a]});
+    for(let b=0;b<3;b++){ const r=el("rect",{x:X0+b*CS+2,y:Y0+a*CS+2,width:CS-4,height:CS-4,rx:4,style:"cursor:pointer"},s), t=txt(s,X0+b*CS+CS/2,Y0+a*CS+CS/2+8,"",{"text-anchor":"middle","font-size":22,"font-weight":600,"pointer-events":"none"});
+      r.addEventListener("click",()=>pick(a,b)); cells.push({a,b,r,t}); } }
+  const rowT=[0,1,2].map(a=>txt(s,X0+3*CS+8,Y0+a*CS+CS/2+5,"",{"font-size":13,fill:C.ink2}));
+  const hl=el("rect",{fill:"none",stroke:C.acc,"stroke-width":4,rx:5,opacity:0},s), selR=el("rect",{width:CS,height:CS,fill:"none",stroke:C.b,"stroke-width":4,rx:5,opacity:0},s);
+  let src="raw", rate=false, curM=M.raw.map(r=>[...r]), u=0, stop=()=>{}, sel=[1,2];
+  const val=(Mx,a,b,r)=>{ const rs=Mx[a].reduce((x,y)=>x+y,0); return r?(a===b?0:Mx[a][b]/rs):Mx[a][b]; };
+  function paint(){ cells.forEach(c=>{ const cnt=curM[c.a][c.b], rs=curM[c.a].reduce((x,y)=>x+y,0), r_=c.a===c.b?0:cnt/rs;
+      const v=lerp(Math.sqrt(cnt/60),r_/0.6,u); c.r.setAttribute("fill",mix("#ffffff",C.ink,Math.min(1,v)));
+      c.t.setAttribute("fill",v>0.5?"#fff":C.ink); c.t.textContent=u<.5?Math.round(cnt):(c.a===c.b?"–":(r_*100).toFixed(0)+"%"); });
+    rowT.forEach((t,a)=>t.textContent=`total ${Math.round(curM[a].reduce((x,y)=>x+y,0))}`);
+    const acc=[0,1,2].reduce((s_,a)=>s_+curM[a][a],0)/curM.flat().reduce((x,y)=>x+y,0);
+    document.getElementById("eaAcc").innerHTML=`${src==="raw"?"Raw inputs":"Scaled inputs"}: accuracy <b>${pct(acc)}</b> (3-fold: ${D[src==="raw"?"wine_cv_raw":"wine_cv_scaled"].map(pct).join(", ")}).`; }
+  function setSrc(k){ src=k; document.getElementById("eaRaw").setAttribute("aria-pressed",k==="raw"?"true":"false"); document.getElementById("eaSc").setAttribute("aria-pressed",k==="raw"?"false":"true");
+    const f=curM.map(r=>[...r]), T=M[k]; stop(); stop=tween(1000,t=>{ curM=f.map((r,a)=>r.map((v,b)=>lerp(v,T[a][b],t))); paint(); }, ()=>pick(...sel)); }
+  function setRate(on){ rate=on; const b=document.getElementById("eaRate"); b.setAttribute("aria-pressed",on?"true":"false"); b.textContent=on?"Show counts":"Show error rates"; const u0=u; tween(900,t=>{ u=lerp(u0,on?1:0,t); paint(); }); }
+  document.getElementById("eaRaw").onclick=()=>setSrc("raw"); document.getElementById("eaSc").onclick=()=>setSrc("scaled"); document.getElementById("eaRate").onclick=()=>setRate(!rate);
+  function pick(a,b){ sel=[a,b]; selR.setAttribute("x",X0+b*CS); selR.setAttribute("y",Y0+a*CS); selR.setAttribute("opacity",1);
+    const L=D.wine_ex[`${src}${a}${b}`]||[], n=M[src][a][b]; ex.innerHTML="";
+    out.innerHTML=`Actual <b style="color:${WCOL[a]}">${WNAME[a]}</b>, predicted <b style="color:${WCOL[b]}">${WNAME[b]}</b>: <b>${n}</b> wines${a===b?", correct.":"."}`+(L.length?" Some of them:":"");
+    L.forEach((f,i)=>{ const g=wineGlyph(ex,i*68+4,8,f,1); g.setAttribute("opacity",0); tween(300+i*60,t=>g.setAttribute("opacity",t)); }); }
+  const steps=[{on:["z"],html:"<b>Scaling.</b> Proline runs from about 280 to 1,680, hue from about 0.5 to 1.7. Unscaled, the big numbers dominate. Subtract each feature's mean and divide by its standard deviation: every feature ends up around 0 with a spread of 1. Watch the matrix as it switches to scaled inputs."},
+               {on:["rate"],html:()=>`<b>Error rate.</b> Raw counts favour large classes. Divide each cell by its <b>row total</b> (the number of wines that really are that cultivar) and blank the diagonal: e.g. ${M.raw[2][1]} / ${M.raw[2].reduce((x,y)=>x+y,0)} = <b>${pct(M.raw[2][1]/M.raw[2].reduce((x,y)=>x+y,0))}</b> of cultivar 3 read as cultivar 2 (raw inputs).`}];
+  const fx=FX("fxEa",steps,i=>{ if(i===0){ hl.setAttribute("opacity",0); setRate(false); setSrc("raw"); setTimeout(()=>{ if(fx.i===0) setSrc("scaled"); },1400); }
+    else if(i===1){ setSrc("raw"); setRate(true); hl.setAttribute("x",X0-2); hl.setAttribute("y",Y0+2*CS-2); hl.setAttribute("width",3*CS+80); hl.setAttribute("height",CS+4); hl.setAttribute("opacity",1); pick(2,1); }
+    else hl.setAttribute("opacity",0); });
+  paint(); pick(2,1);
+})();
+
+Reveal.initialize({hash:true,width:1280,height:720,margin:0,center:false,transition:"fade",transitionSpeed:"fast",controls:true,progress:true,slideNumber:"c/t",plugins:[RevealNotes]});
+</script>
+</body>
+</html>

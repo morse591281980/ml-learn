@@ -14,4 +14,4 @@ Interactive HTML decks, one per session. Open a file in any browser, with no sof
 **Online link:** once the repository is public and GitHub Pages is switched on (Settings → Pages → Deploy from branch `main`, folder `/root`), each deck is at
 `https://morse591281980.github.io/ml-learn/slides/01_landscape_and_classification.html`
 
-**Editing:** decks are built from `tools/decks/` (template, slide fragments and data). Edit them, then run `python tools/decks/build_decks.py`. The digit results in Session 1 come from `tools/decks/precompute_ch3.py`.
+**Editing:** decks are built from `tools/decks/` (template, slide fragments and data). Edit them, then run `python tools/decks/build_decks.py`. Session 1's data comes from `tools/decks/precompute_session01.py`.
