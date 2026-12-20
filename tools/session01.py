@@ -20,7 +20,7 @@ def session01():
         md("""
 > 📖 This notebook follows the code of **Géron, 2nd edition**: the sections of **Chapter 1** we covered in class, then all of **Chapter 3**.
 >
-> ▶️ Every cell is complete. Run them in order with **Shift + Enter** and read the text in between. Part 2 trains several models on 60,000 images: some cells take a minute or two. The total run time is about 15 minutes on Colab."""),
+> ▶️ Every cell is complete. Run them in order with **Shift + Enter** and read the text in between. Part 2 trains several models on 60,000 images: some cells take a minute or two. The whole notebook takes about 15–20 minutes to run on Colab."""),
         code(SETUP),
 
         md("# Part 1: The Machine Learning landscape (Chapter 1)"),
@@ -455,7 +455,7 @@ print(ovr_clf.predict([some_digit]), "|", len(ovr_clf.estimators_), "binary clas
 print(sgd_clf.predict([some_digit]))
 sgd_clf.decision_function([some_digit]).round()'''),
         code('''cross_val_score(sgd_clf, X_train[:N_CV], y_train[:N_CV], cv=3, scoring="accuracy")'''),
-        md("Scaling the inputs (Chapter 2) improves the accuracy:"),
+        md("With recent versions of scikit-learn, this model may predict **3** for our first image, a 5: the scores for 3 and 5 are close (the book's run had a slight doubt about 3). Accuracy is still above 84%. Scaling the inputs (Chapter 2) improves it:"),
         code('''from sklearn.preprocessing import StandardScaler
 
 scaler = StandardScaler()
