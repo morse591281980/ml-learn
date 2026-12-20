@@ -5,7 +5,7 @@ body:
     id: session
     attributes:
       label: Session
-      options: ["00 Setup & Python", "01 ML landscape", "02 End-to-end project", "03 Classification", "04 Training models", "05 Trees, ensembles & unsupervised", "06 Neural networks", "07 CNNs", "08 ML in practice", "My own project", "Other"]
+      options: ["00 Setup & Python", "01 ML landscape and classification", "02 End-to-end project", "03 Training models", "04 Trees and ensembles", "05 Dimensionality reduction and unsupervised", "06 Neural networks", "07 CNNs", "08 ML in practice", "My own project", "Other"]
     validations:
       required: true
   - type: textarea

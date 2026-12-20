@@ -1,0 +1,142 @@
+<!-- C1 MNIST -->
+<section>
+  <div class="sheet">
+    <h2>Part 2, classification: MNIST, the "hello world" of ML</h2>
+    <div class="cols" style="grid-template-columns:330px 1fr;gap:30px">
+      <div>
+        <svg id="mnGal" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="The first 100 MNIST digits. Click one to inspect it."></svg>
+        <p class="small" style="font-size:.52em;margin-top:6px">The first 100 of 70,000 images. Click one.</p>
+      </div>
+      <div>
+        <div class="ctl"><button id="mnUnroll" aria-pressed="false">Unroll it into 784 features</button><span class="small" id="mnPix">Hover a pixel to read its value.</span></div>
+        <svg id="mnBig" viewBox="0 0 760 330" width="100%" role="img" aria-label="The selected digit as a 28 by 28 grid of pixel values"></svg>
+        <p class="small" id="mnOut" style="font-size:.58em;margin:4px 0 0"></p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">fetch_openml('mnist_784') returns 70,000 images, 784 features each: 28 × 28 pixels, from 0 (white) to 255 (black). The label is a string, so the book casts it to integers. MNIST is already split: the first 60,000 images for training, the last 10,000 for testing, and the training set is already shuffled. Unrolling shows what "784 features" means: the model sees one long row of numbers, not a picture.</aside>
+</section>
+
+<!-- C3 CROSS-VALIDATION AND NEVER5 -->
+<section>
+  <div class="sheet">
+    <h2>A 5-detector: accuracy with cross-validation can fool you</h2>
+    <div class="cols">
+      <div>
+        <h3>SGDClassifier: "5" or "not 5", 3-fold cross-validation</h3>
+        <div class="ctl"><button id="cvPlay">Run the 3 folds</button></div>
+        <svg id="cvSvg" viewBox="0 0 560 300" width="100%" role="img" aria-label="Three rounds of cross-validation with their accuracy"></svg>
+      </div>
+      <div>
+        <h3>A "classifier" that always says "not 5"</h3>
+        <div class="ctl"><button id="nvPlay">Run Never5Classifier</button></div>
+        <svg id="nvSvg" viewBox="0 0 560 300" width="100%" role="img" aria-label="100 digits, about 9 of them 5s, all classified as not 5"></svg>
+      </div>
+    </div>
+    <p class="small" id="cvOut" aria-live="polite" style="margin-top:6px">Accuracy = the share of correct predictions.</p>
+  </div>
+  <aside class="notes">cross_val_score(sgd_clf, X_train, y_train_5, cv=3, scoring="accuracy"). Above 93% on every fold in the book; a very dumb classifier that never predicts 5 gets over 90%, because only about 10% of the images are 5s. Accuracy is generally not the preferred measure for classifiers, especially on skewed datasets, where some classes are much more frequent than others.</aside>
+</section>
+
+<!-- C4 CONFUSION MATRIX -->
+<section>
+  <div class="sheet">
+    <h2>The confusion matrix</h2>
+    <div class="cols" style="grid-template-columns:1.15fr 1fr;gap:28px">
+      <svg id="cmSvg" viewBox="0 0 600 450" width="100%" role="img" aria-label="Two by two confusion matrix of the 5-detector"></svg>
+      <div>
+        <div class="ctl"><button id="cmFill">Count the predictions</button><button id="cmPerfect" aria-pressed="false">A perfect classifier</button></div>
+        <div class="ctl"><button class="cmM" data-m="p" aria-pressed="false">Precision</button><button class="cmM" data-m="r" aria-pressed="false">Recall</button><button class="cmM" data-m="f" aria-pressed="false">F1 score</button></div>
+        <div class="readout" id="cmOut" aria-live="polite" style="min-height:9.5em">Each row is an <b>actual</b> class, each column a <b>predicted</b> class.</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">cross_val_predict gives a clean prediction for every training image, made by a model that never saw it; then confusion_matrix(y_train_5, y_train_pred). Precision = TP / (TP + FP): the accuracy of the positive predictions. Recall = TP / (TP + FN), also called sensitivity or true positive rate. F1 is their harmonic mean, which gives much more weight to low values, so F1 is high only when both are high. Ask: when the detector says "5", how often is it right (precision)? Of all real 5s, how many does it find (recall)?</aside>
+</section>
+
+<!-- C5 PRECISION/RECALL TRADE-OFF -->
+<section>
+  <div class="sheet">
+    <h2>The precision/recall trade-off</h2>
+    <p class="small" style="margin:-8px 0 4px">Digits sorted by their score. Everything right of the threshold is called "5". <b>Drag the threshold.</b></p>
+    <svg id="toSvg" viewBox="0 0 1180 300" width="100%" role="img" aria-label="Digits ordered by score with a movable decision threshold"></svg>
+    <div class="cols" style="grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:4px">
+      <div class="box acc"><h3>Precision <span id="toP"></span></h3><p class="small" id="toPx" style="font-size:.56em"></p></div>
+      <div class="box b"><h3>Recall <span id="toR"></span></h3><p class="small" id="toRx" style="font-size:.56em"></p></div>
+      <div class="box"><h3>Two contexts</h3><p class="small" style="font-size:.52em">Videos safe for kids: prefer high precision. Shoplifter alerts: prefer high recall, false alarms are fine.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Figure 3-3. Raise the threshold: false positives become true negatives (precision up), but some 5s are missed (recall down). Precision can occasionally go down when you raise the threshold (watch it happen here), while recall can only go down: that is why the precision curve on the next slide is bumpier. Scikit-Learn doesn't let you set the threshold directly, but decision_function() returns the scores so you can apply any threshold.</aside>
+</section>
+
+<!-- C6 CHOOSING A THRESHOLD -->
+<section>
+  <div class="sheet">
+    <h2>Choosing a threshold on all 60,000 training digits</h2>
+    <div class="ctl"><label for="thS" style="min-width:0">Threshold</label><input type="range" id="thS" min="-30000" max="30000" step="100" value="0" style="width:380px"><b id="thV"></b>
+      <button id="th90">Aim for 90% precision</button><button id="th0">Back to the default (0)</button></div>
+    <div class="cols" style="gap:24px">
+      <svg id="thSvg" viewBox="0 0 560 330" width="100%" role="img" aria-label="Precision and recall as functions of the threshold"></svg>
+      <svg id="prSvg" viewBox="0 0 560 330" width="100%" role="img" aria-label="Precision against recall"></svg>
+    </div>
+    <p class="small" id="thOut" aria-live="polite" style="margin:2px 0 0"></p>
+  </div>
+  <aside class="notes">Figures 3-4 and 3-5, linked. precision_recall_curve(y_train_5, y_scores) gives precision and recall for every threshold. Precision falls sharply around 80% recall; pick a trade-off before that drop. To aim for 90% precision: threshold_90_precision = thresholds[np.argmax(precisions >= 0.90)], then predict with y_scores >= threshold_90_precision. If someone says "let's reach 99% precision", ask "at what recall?"</aside>
+</section>
+
+<!-- C7 ROC -->
+<section>
+  <div class="sheet">
+    <h2>The ROC curve and its area</h2>
+    <div class="cols wide-left">
+      <div>
+        <div class="ctl"><label for="rocS" style="min-width:0">Threshold</label><input type="range" id="rocS" min="-30000" max="30000" step="100" value="0" style="width:260px"><button id="rocRF" aria-pressed="false">Add a Random Forest</button><button id="rocAUC" aria-pressed="false">Show the area (AUC)</button></div>
+        <svg id="rocSvg" class="fitchart" viewBox="0 0 560 400" role="img" aria-label="ROC curve: true positive rate against false positive rate"></svg>
+      </div>
+      <div>
+        <p class="small">Recall (true positive rate) against the <b>false positive rate</b>: the share of real non-5s wrongly called 5. The dashed diagonal is a random classifier; good classifiers hug the top-left corner.</p>
+        <div class="readout" id="rocOut" aria-live="polite" style="min-height:6em"></div>
+        <p class="small" style="font-size:.56em;margin-top:8px"><b>Rule of thumb:</b> prefer the precision/recall curve when the positive class is rare or when false positives matter more than false negatives. Otherwise use ROC.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">roc_curve(y_train_5, y_scores); FPR = 1 − specificity (true negative rate). A perfect classifier has ROC AUC 1, a random one 0.5: roc_auc_score. The ROC curve looks excellent here partly because there are few positives (5s), which is why the PR curve is the better guide on skewed data. RandomForestClassifier has no decision_function, so the book uses predict_proba and takes the probability of the positive class as the score.</aside>
+</section>
+
+<!-- C8 MULTICLASS OVR / OVO -->
+<section>
+  <div class="sheet">
+    <h2>Multiclass: from binary detectors to 10 classes</h2>
+    <div class="ctl modetabs" role="tablist" aria-label="Strategy">
+      <button id="mcOvr" role="tab" aria-pressed="true">One-versus-the-rest: 10 detectors</button>
+      <button id="mcOvo" role="tab" aria-pressed="false">One-versus-one: 45 duels</button>
+      <button id="mcGo">Run it</button>
+    </div>
+    <div class="cols" style="grid-template-columns:150px 1fr 300px;gap:22px">
+      <div><p class="small" style="font-size:.52em;margin:0 0 4px">Test digit:</p><svg id="mcPick" viewBox="0 0 140 280" width="140" role="img" aria-label="Choose a test digit"></svg></div>
+      <svg id="mcSvg" viewBox="0 0 640 380" width="100%" role="img" aria-label="Scores of each binary classifier"></svg>
+      <div class="readout" id="mcOut" aria-live="polite" style="min-height:12em"></div>
+    </div>
+  </div>
+  <aside class="notes">Some algorithms (SGD, Random Forest, naive Bayes) handle several classes natively; others (Logistic Regression, SVM) are strictly binary. OvR trains one detector per class and picks the highest score. OvO trains a classifier for every pair: N × (N − 1) / 2 = 45 for 10 digits, each on only the two classes it must separate, and the class that wins the most duels wins. Scikit-Learn picks a strategy automatically: SVC uses OvO. These results are from SVC models trained on 5,000 training images to keep the deck light.</aside>
+</section>
+
+<!-- C10 ERROR ANALYSIS -->
+<section>
+  <div class="sheet">
+    <h2>Error analysis: where does the model get confused?</h2>
+    <div class="cols" style="grid-template-columns:400px 1fr;gap:26px">
+      <div>
+        <div class="ctl"><button id="eaCount" aria-pressed="true">All counts</button><button id="eaErr" aria-pressed="false">Errors only, as rates</button></div>
+        <svg id="eaSvg" viewBox="0 0 460 460" width="392" height="392" role="img" aria-label="10 by 10 confusion matrix of the digit classifier. Click a cell to see examples."></svg>
+      </div>
+      <div>
+        <div class="ctl"><button class="eaGo" data-c="35">3 read as 5</button><button class="eaGo" data-c="53">5 read as 3</button><button class="eaGo" data-c="98">9 read as 8</button><button class="eaGo" data-c="33">3 read as 3</button></div>
+        <p class="small" id="eaOut" style="font-size:.6em;margin:6px 0"></p>
+        <svg id="eaEx" viewBox="0 0 560 250" width="100%" role="img" aria-label="Example digits for the selected cell"></svg>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">Rows are actual classes, columns predicted. Divide each row by its count to compare error rates, fill the diagonal with zeros, and the errors stand out: a bright column 8 means many digits are misread as 8. The matrix is not symmetrical. 3s and 5s are confused in both directions: a linear model like SGD sums weighted pixel values, and 3s and 5s differ by a few pixels (the position of the small line joining the top line to the bottom arc). Fixes the book suggests: more training data for digits that look like 8s, new features such as counting closed loops, preprocessing to centre and straighten images. To close: Chapter 3 also covers multilabel classification (several yes/no labels per image, e.g. large and odd) and multioutput classification (a model that removes noise, one label per pixel). Both are worked in the notebook, sections 18 and 19.</aside>
+</section>
+

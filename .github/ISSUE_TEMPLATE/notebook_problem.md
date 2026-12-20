@@ -4,7 +4,7 @@ about: Something in a notebook doesn't run or looks wrong
 labels: bug
 ---
 
-**Session / notebook:** (e.g. 03_classification)
+**Session / notebook:** (e.g. 01_landscape_and_classification)
 
 **Which cell?** (copy the first line of the cell)
 

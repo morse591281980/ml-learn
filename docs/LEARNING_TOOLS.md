@@ -11,6 +11,6 @@ Free tools that make the ideas in each session easier to *see*. They are optiona
 | [3Blue1Brown: Neural networks](https://www.3blue1brown.com/topics/neural-networks) | Beautiful animated videos on what a neural network is and how backpropagation works | 06 |
 | [CNN Explainer](https://poloclub.github.io/cnn-explainer/) | Interactive view inside a convolutional network: filters, feature maps, pooling | 07 |
 | [StatQuest (YouTube)](https://www.youtube.com/@statquest) | Clear, short videos on almost every concept in the course (ROC/AUC, trees, gradient boosting, PCA…) | all |
-| [Géron's official notebooks (handson-ml3)](https://github.com/ageron/handson-ml3) | The book's own code, chapter by chapter, runnable in Colab | all |
+| [Géron's official notebooks (handson-ml2)](https://github.com/ageron/handson-ml2) | The book's own code, chapter by chapter, runnable in Colab | all |
 | [Kaggle Learn: Python](https://www.kaggle.com/learn/python) | Free micro-course if you want more Python practice after Session 00 | 00 |
 | Gemini in Colab (✨ button inside Colab) | Explains error messages and code line by line | all |

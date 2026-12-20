@@ -21,7 +21,7 @@ Send the repository link and ask students to do **Session 00** before Session 1.
 ## Day-to-day workflow
 * **Notebooks** are generated: edit `tools/build_notebooks.py` (and `tools/session01.py` etc.), then run `python tools/build_notebooks.py` and commit.
 * **Slides** are generated: edit the template in `tools/decks/`, then run `python tools/decks/build_decks.py`.
-* Notebooks follow the code of the book's official notebooks ([ageron/handson-ml3](https://github.com/ageron/handson-ml3)) and use the same datasets.
+* Notebooks follow the code of the book's official notebooks ([ageron/handson-ml2](https://github.com/ageron/handson-ml2)) and use the same datasets.
 * Notebooks are fully worked by design: every cell runs as is and nothing needs filling in.
 
 ## Optional: GitHub Classroom

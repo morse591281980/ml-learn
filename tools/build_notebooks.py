@@ -5,7 +5,7 @@
 Why generate notebooks from Python? One place to edit, consistent headers,
 setup cells and Colab badges in every notebook, and clean git diffs.
 Each session follows the matching chapter of Géron, Hands-On Machine Learning
-with Scikit-Learn, Keras & TensorFlow (3rd ed.), using the book's own datasets.
+with Scikit-Learn, Keras & TensorFlow (2nd ed., 2019), using the book's own datasets.
 """
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ FOOTER = """---
 ### 🧭 Where to go next
 * Questions? Post them in the course repository's **Discussions** tab (no question is too basic).
 * Save your work: **File → Save a copy in Drive** (otherwise your changes are lost when you close the tab).
-* The book's own notebooks, with every code example: [github.com/ageron/handson-ml3](https://github.com/ageron/handson-ml3)."""
+* The book's own notebooks, with every code example: [github.com/ageron/handson-ml2](https://github.com/ageron/handson-ml2)."""
 
 
 def md(s):
@@ -64,7 +64,7 @@ def header(num, title, chapters, minutes, objectives, path):
 {badge(path)}
 
 # Session {num}: {title}
-**{COURSE}** · Reference: Géron, *Hands-On Machine Learning with Scikit-Learn, Keras & TensorFlow* (3rd ed.), **{chapters}** · ⏱ {minutes}
+**{COURSE}** · Reference: Géron, *Hands-On Machine Learning with Scikit-Learn, Keras & TensorFlow* (2nd ed.), **{chapters}** · ⏱ {minutes}
 
 ### 🎯 By the end of this session you can
 {obj}
@@ -210,17 +210,7 @@ SESSIONS = [
          sections=["Look at the big picture", "Get the data", "Create a test set",
                    "Explore and visualise the data", "Prepare the data for ML algorithms",
                    "Select and train a model", "Fine-tune your model", "Launch, monitor and maintain your system"]),
-    dict(num="03", slug="classification", title="Classification", ch="Chapter 3", t="75 min",
-         obj=["Train a binary classifier.",
-              "Measure accuracy with cross-validation and explain why it can mislead.",
-              "Read a confusion matrix; compute precision, recall and F1.",
-              "Use the precision/recall trade-off and the ROC curve to choose a threshold.",
-              "Extend to multiclass, multilabel and multioutput classification."],
-         data="MNIST handwritten digits (the book's dataset)",
-         sections=["MNIST", "Training a binary classifier", "Performance measures", "The confusion matrix",
-                   "Precision and recall", "The precision/recall trade-off", "The ROC curve",
-                   "Multiclass classification", "Error analysis", "Multilabel and multioutput classification"]),
-    dict(num="04", slug="training_models", title="Training models", ch="Chapter 4", t="75 min",
+    dict(num="03", slug="training_models", title="Training models", ch="Chapter 4", t="75 min",
          obj=["Solve linear regression with the normal equation and with gradient descent.",
               "Compare batch, stochastic and mini-batch gradient descent.",
               "Fit polynomial models and read learning curves.",
@@ -230,17 +220,27 @@ SESSIONS = [
          sections=["Linear regression and the normal equation", "Gradient descent: batch, stochastic, mini-batch",
                    "Polynomial regression", "Learning curves", "Regularised linear models",
                    "Logistic regression", "Softmax regression"]),
-    dict(num="05", slug="trees_ensembles_unsupervised", title="Trees, ensembles & unsupervised learning",
-         ch="Chapters 6, 7 (+ selected parts of 8 and 9)", t="90 min",
+    dict(num="04", slug="trees_and_ensembles", title="Decision trees and ensemble learning", ch="Chapters 6 and 7", t="75 min",
          obj=["Train, visualise and regularise a decision tree.",
-              "Explain voting, bagging, random forests and boosting.",
+              "Explain how CART makes predictions and splits.",
+              "Explain voting, bagging and random forests.",
               "Use feature importance from a random forest.",
-              "Reduce dimensionality with PCA.",
-              "Cluster data with k-means."],
-         data="iris, moons and MNIST (as in the book)",
+              "Explain boosting: AdaBoost and gradient boosting."],
+         data="iris and moons (as in the book)",
          sections=["Training and visualising a decision tree", "Making predictions and the CART algorithm",
-                   "Regularisation hyperparameters", "Voting classifiers", "Bagging and random forests",
-                   "Boosting", "PCA (Chapter 8)", "k-means clustering (Chapter 9)"]),
+                   "Regularisation hyperparameters", "Regression trees", "Voting classifiers",
+                   "Bagging and random forests", "Feature importance", "Boosting"]),
+    dict(num="05", slug="dimensionality_reduction_unsupervised", title="Dimensionality reduction and unsupervised learning",
+         ch="Chapters 8 and 9", t="75 min",
+         obj=["Explain the curse of dimensionality.",
+              "Reduce dimensionality with PCA and choose the number of dimensions.",
+              "Cluster data with k-means and choose k.",
+              "Use DBSCAN and Gaussian mixtures.",
+              "Use clustering for anomaly detection and semi-supervised learning."],
+         data="MNIST and generated data (as in the book)",
+         sections=["The curse of dimensionality", "PCA", "Choosing the number of dimensions",
+                   "k-means", "Choosing the number of clusters", "Clustering for semi-supervised learning",
+                   "DBSCAN", "Gaussian mixtures and anomaly detection"]),
     dict(num="06", slug="neural_networks_keras", title="Neural networks with Keras", ch="Chapter 10 (+ key parts of 11)", t="75 min",
          obj=["Explain the perceptron, the multilayer perceptron and backpropagation.",
               "Build, compile, train and evaluate a model with the Keras Sequential API.",
