@@ -319,8 +319,7 @@ button.car{cursor:pointer} button.car:hover{border-color:var(--accent)} button.c
         <div class="ctl modetabs" role="tablist" aria-label="Model" style="margin:0 0 4px"><button id="mLin" aria-pressed="true">Straight line</button><button id="mPoly" aria-pressed="false">Polynomial, degree 2</button></div>
         <p class="formula yaxb" style="font-size:.66em;margin:0">y = <span id="t2part"><span class="pc">c</span>·x² + </span><span class="pa">a</span>·x + <span class="pb">b</span></p>
         <p class="formula yaxb" style="font-size:.6em;margin:0 0 2px">price = <span id="t2part2"><span class="pc" id="t2v"></span> × km² </span><span class="pa" id="t1v"></span> × km <span class="pb" id="t0v"></span></p>
-        <p class="small" style="font-size:.5em;margin:0 0 2px">y = price, x = km. <span class="pa">a = slope</span>: change in price per km. <span class="pb">b = intercept</span>: price at 0 km.<span id="cnote"> <span class="pc">c</span>: bend.</span></p>
-        <p class="small" id="polyNote" style="font-size:.52em;margin:0 0 2px"></p>
+        <p class="small" style="font-size:.5em;margin:0 0 2px">y = price, x = km. <span class="pb">b = intercept</span>: price at 0 km (green dot). <span class="pa">a = slope</span>: price change per km (pink triangle): <span id="slopeEq"></span><span id="cnote"> <span class="pc">c</span>: x² is an extra feature that lets the line bend.</span></p>
         <div class="ctl" style="margin:2px 0"><label for="t0"><span class="pb">b</span> intercept</label><input type="range" id="t0" min="0" max="30000" step="50" value="12000"></div>
         <div class="ctl" style="margin:2px 0"><label for="t1"><span class="pa">a</span> slope</label><input type="range" id="t1" min="-0.2" max="0.05" step="0.001" value="0"></div>
         <div class="ctl" style="margin:2px 0" id="t2row"><label for="t2"><span class="pc">c</span> bend (x²)</label><input type="range" id="t2" min="-0.0000002" max="0.0000008" step="0.000000005" value="0"></div>
@@ -871,10 +870,12 @@ function axisK(s){ s.querySelectorAll(".axis text").forEach(t=>{ if(t.getAttribu
     mkG.innerHTML=""; const hb=hot.b, ha=hot.a, hc=hot.c;
     const gb=el("g",{opacity:.35+.65*hb},mkG); el("circle",{cx:x(0),cy:y(f(0)),r:7+3*hb,fill:"#0c8a6c",stroke:"#fff","stroke-width":2},gb);
     txt(gb,x(0)+12,y(f(0))+(mode==="poly"?24:-10),`b = ${eur(bv)}`,{"font-size":13.5,"font-weight":700,fill:"#0c8a6c",stroke:"#fff","stroke-width":4,"paint-order":"stroke"});
-    const k0=mode==="poly"?0:150000, k1=k0+50000, ya=f(k0), yb2=f(k0)+av*(k1-k0), ga=el("g",{opacity:.35+.65*ha},mkG);
-    el("path",{d:`M${x(k0)} ${y(ya)} L${x(k1)} ${y(ya)} L${x(k1)} ${y(yb2)}`,fill:"none",stroke:"#d6336c","stroke-width":2+2*ha},ga);
-    txt(ga,(x(k0)+x(k1))/2,y(ya)+(av<0?-6:16),"50,000 km",{"text-anchor":"middle","font-size":12,fill:"#d6336c","font-weight":600,stroke:"#fff","stroke-width":3,"paint-order":"stroke"});
-    txt(ga,x(k1)+6,(y(ya)+y(yb2))/2+4,(mode==="poly"?"slope at 0 km: ":"")+`a × 50,000 = ${eur(av*50000)}`,{"font-size":12.5,"font-weight":700,fill:"#d6336c",stroke:"#fff","stroke-width":4,"paint-order":"stroke"});
+    const RUN=mode==="poly"?50000:100000, k0=mode==="poly"?0:110000, k1=k0+RUN, ya=f(k0), yb2=f(k0)+av*(k1-k0), ga=el("g",{opacity:.35+.65*ha},mkG);
+    el("path",{d:`M${x(k0)} ${y(ya)} L${x(k1)} ${y(ya)} L${x(k1)} ${y(yb2)} Z`,fill:"rgba(214,51,108,.10)",stroke:"none"},ga);
+    el("path",{d:`M${x(k0)} ${y(ya)} L${x(k1)} ${y(ya)} L${x(k1)} ${y(yb2)}`,fill:"none",stroke:"#d6336c","stroke-width":2.5+1.5*ha},ga);
+    txt(ga,(x(k0)+x(k1))/2,y(ya)+(av<0?-7:17),`+${RUN.toLocaleString("en")} km`,{"text-anchor":"middle","font-size":12.5,fill:"#d6336c","font-weight":700,stroke:"#fff","stroke-width":3,"paint-order":"stroke"});
+    txt(ga,x(k1)+6,(y(ya)+y(yb2))/2+4,`price ${av*RUN<0?"−":"+"}${eur(Math.abs(av*RUN))}`,{"font-size":12.5,"font-weight":700,fill:"#d6336c",stroke:"#fff","stroke-width":4,"paint-order":"stroke"});
+    document.getElementById("slopeEq").innerHTML=`<span class="pa">${av*RUN<0?"−":""}${eur(Math.abs(av*RUN))} ÷ ${RUN.toLocaleString("en")} km = ${av.toFixed(3)} € per km</span>${mode==="poly"?" (at 0 km)":""}.`;
     if(mode==="poly"){ const gc=el("g",{opacity:.35+.65*hc},mkG); txt(gc,x(KMX)-4,y(f(KMX))-12,"c bends the line",{"text-anchor":"end","font-size":12.5,"font-weight":700,fill:"#b07700",stroke:"#fff","stroke-width":4,"paint-order":"stroke"}); }
     document.querySelectorAll(".yaxb .pa").forEach(e=>e.classList.toggle("hot",ha>.5)); document.querySelectorAll(".yaxb .pb").forEach(e=>e.classList.toggle("hot",hb>.5)); document.querySelectorAll(".yaxb .pc").forEach(e=>e.classList.toggle("hot",hc>.5));
     document.getElementById("costV").textContent=eur(c);
@@ -895,8 +896,7 @@ function axisK(s){ s.querySelectorAll(".axis text").forEach(t=>{ if(t.getAttribu
   const bl=document.getElementById("mLin"), bp=document.getElementById("mPoly");
   function setMode(k){ mode=k; bl.setAttribute("aria-pressed",k==="lin"?"true":"false"); bp.setAttribute("aria-pressed",k==="poly"?"true":"false");
     row2.hidden=k!=="poly"; part2.hidden=k!=="poly"; document.getElementById("t2part2").hidden=k!=="poly"; document.getElementById("cnote").hidden=k!=="poly"; if(k==="lin") s2.value=0;
-    document.getElementById("polyNote").innerHTML= k==="lin" ? "" :
-      "<b>Polynomial:</b> x² becomes an extra feature, so the line can bend.";
+
     render(); }
   bl.onclick=()=>setMode("lin"); bp.onclick=()=>{ setMode("poly"); animateTo(BEST.poly); };
   const hitG=el("g",{},s); P.forEach((p,i)=>{ const hc=el("circle",{cx:x(p[1]),cy:y(p[2]),r:12,fill:"transparent",style:"cursor:pointer"},hitG); hc.addEventListener("click",()=>{ sel=i; if(fx.i!==0) fx.go(0); else render(); }); });
