@@ -195,6 +195,10 @@ button.car{cursor:pointer} button.car:hover{border-color:var(--accent)} button.c
 .bcfeat tr.sel td{outline:none;background:rgba(244,114,48,.14)}
 .bcfeat tbody tr{cursor:pointer}
 .bcfeat th span{font-weight:400;color:var(--ink-2)}
+.yaxb .pa,.yaxb .pb,.yaxb .pc{padding:0 4px;border-radius:4px;transition:background .3s ease,color .3s ease}
+.pa{color:#d6336c;font-weight:700} .pb{color:#0c8a6c;font-weight:700} .pc{color:#b07700;font-weight:700}
+.yaxb .pa.hot{background:#d6336c;color:#fff} .yaxb .pb.hot{background:#0c8a6c;color:#fff} .yaxb .pc.hot{background:#b07700;color:#fff}
+@media (prefers-reduced-motion: reduce){.yaxb .pa,.yaxb .pb,.yaxb .pc{transition:none}}
 </style>
 </head>
 <body>
@@ -313,23 +317,24 @@ button.car{cursor:pointer} button.car:hover{border-color:var(--accent)} button.c
         <svg id="lineSvg" class="fitchart" viewBox="0 0 640 410" role="img" aria-label="Price against kilometres with an adjustable line or curve"></svg></div>
       <div>
         <div class="ctl modetabs" role="tablist" aria-label="Model" style="margin:0 0 4px"><button id="mLin" aria-pressed="true">Straight line</button><button id="mPoly" aria-pressed="false">Polynomial, degree 2</button></div>
-        <p class="formula" style="font-size:.64em;margin:0 0 2px">price = <b id="t0v"></b> + <b id="t1v"></b> × km<span id="t2part"> + <b id="t2v"></b> × km²</span></p>
+        <p class="formula yaxb" style="font-size:.66em;margin:0">y = <span id="t2part"><span class="pc">c</span>·x² + </span><span class="pa">a</span>·x + <span class="pb">b</span></p>
+        <p class="formula yaxb" style="font-size:.6em;margin:0 0 2px">price = <span id="t2part2"><span class="pc" id="t2v"></span> × km² </span><span class="pa" id="t1v"></span> × km <span class="pb" id="t0v"></span></p>
+        <p class="small" style="font-size:.5em;margin:0 0 2px">y = price, x = km. <span class="pa">a = slope</span>: change in price per km. <span class="pb">b = intercept</span>: price at 0 km.<span id="cnote"> <span class="pc">c</span>: bend.</span></p>
         <p class="small" id="polyNote" style="font-size:.52em;margin:0 0 2px"></p>
-        <div class="ctl" style="margin:2px 0"><label for="t0">θ₀ start price</label><input type="range" id="t0" min="0" max="30000" step="50" value="12000"></div>
-        <div class="ctl" style="margin:2px 0"><label for="t1">θ₁ per km</label><input type="range" id="t1" min="-0.2" max="0.05" step="0.001" value="0"></div>
-        <div class="ctl" style="margin:2px 0" id="t2row"><label for="t2">θ₂ per km²</label><input type="range" id="t2" min="-0.0000002" max="0.0000008" step="0.000000005" value="0"></div>
+        <div class="ctl" style="margin:2px 0"><label for="t0"><span class="pb">b</span> intercept</label><input type="range" id="t0" min="0" max="30000" step="50" value="12000"></div>
+        <div class="ctl" style="margin:2px 0"><label for="t1"><span class="pa">a</span> slope</label><input type="range" id="t1" min="-0.2" max="0.05" step="0.001" value="0"></div>
+        <div class="ctl" style="margin:2px 0" id="t2row"><label for="t2"><span class="pc">c</span> bend (x²)</label><input type="range" id="t2" min="-0.0000002" max="0.0000008" step="0.000000005" value="0"></div>
         <div class="ctl" style="margin:2px 0 6px"><button id="fitBtn">Let the algorithm fit</button><button id="resetBtn">Reset</button></div>
         <div class="fx" id="fxRmse" data-intro="The <b>cost function</b> says how bad the model is. Step through it on the chart." style="padding:8px 12px">
           <div class="fx-eq" style="font-size:.6em">RMSE = <span class="t" data-t="sqrt">√</span>( <span class="t" data-t="avg">1/n Σ</span> <span class="t" data-t="sq">(</span><span class="t" data-t="err">actual − predicted</span><span class="t" data-t="sq">)²</span> ) = <b id="costV"></b></div>
-          <div class="fx-txt" style="font-size:.5em;min-height:2.9em"></div>
+          <div class="fx-txt" style="font-size:.5em;min-height:2.5em"></div>
           <div class="ctl fx-ctl"><button class="fx-prev">Back</button><button class="fx-next">Step through</button><span class="fx-n small"></span></div>
         </div>
-        <p class="small" id="bestV" style="margin:4px 0 0;font-size:.52em"></p>
-        <p class="small" id="predV" style="margin:0;font-size:.52em"></p>
+        <p class="small" id="bestV" style="margin:2px 0 0;font-size:.5em"></p>
       </div>
     </div>
   </div>
-  <aside class="notes">Model selection: choose the type of model. A straight line has two parameters: θ₀ (the price at 0 km) and θ₁ (the change per km). A polynomial adds powers of km as extra features: km², km³ and so on. With km², the line can bend: prices fall fast at first, then level off. It is still fitted the same way, by finding the θs with the lowest cost, so it is called polynomial regression (Chapter 4). Training means letting an algorithm find those parameters. For the RMSE, step 2 draws each squared error as a real square; step 3 averages their areas; step 4 takes the side of the average square, back in euros. Inference: use the trained model for a new car (white circle, 90,000 km). The book's example is life satisfaction against GDP; Code Example 1-1 is the same few lines: load, select a model, fit, predict. Next slide: what happens with higher degrees.</aside>
+  <aside class="notes">Model selection: choose the type of model. A straight line, y = a·x + b, has two parameters: the intercept b (the price at 0 km) and the slope a (the change in price per km). Moving a slider highlights its term and its marker on the chart. A polynomial adds powers of km as extra features: km², km³ and so on. With km², the line can bend: prices fall fast at first, then level off. It is still fitted the same way, by finding the θs with the lowest cost, so it is called polynomial regression (Chapter 4). Training means letting an algorithm find those parameters. For the RMSE, step 2 draws each squared error as a real square; step 3 averages their areas; step 4 takes the side of the average square, back in euros. Inference: use the trained model for a new car (white circle, 90,000 km). The book's example is life satisfaction against GDP; Code Example 1-1 is the same few lines: load, select a model, fit, predict. Next slide: what happens with higher degrees.</aside>
 </section>
 
 <!-- OVER/UNDERFITTING -->
@@ -829,7 +834,8 @@ function axisK(s){ s.querySelectorAll(".axis text").forEach(t=>{ if(t.getAttribu
   axes(s,x,y,[0,50000,100000,150000,200000,250000],[0,5000,10000,15000,20000,25000,30000],w,h,m,"kilometres","price (€)",kK); axisK(s);
   const cp=clipRect(s,"lineClip",m,w,h), sqG=el("g",{"clip-path":cp},s), res=el("g",{"clip-path":cp},s);
   P.forEach(p=>el("circle",{cx:x(p[1]),cy:y(p[2]),r:6,fill:C.a,stroke:"#fff","stroke-width":1.5},s));
-  const curve=el("path",{fill:"none",stroke:C.acc,"stroke-width":4,"clip-path":cp},s), cyG=el("g",{},s), avgG=el("g",{},s);
+  const curve=el("path",{fill:"none",stroke:C.acc,"stroke-width":4,"clip-path":cp},s), mkG=el("g",{},s), cyG=el("g",{},s), avgG=el("g",{},s);
+  const hot={a:0,b:0,c:0}, coolT={}; function heat(k){ hot[k]=1; clearTimeout(coolT[k]); coolT[k]=setTimeout(()=>{ tween(500,t=>{ hot[k]=1-t; render(); }); },1400); }
   const s0=document.getElementById("t0"), s1=document.getElementById("t1"), s2=document.getElementById("t2");
   // exact least-squares fits in raw units (km scaled by 1e5 for stability)
   function lsq(deg){ const n=deg+1, A=[...Array(n)].map(()=>Array(n).fill(0)), b=Array(n).fill(0);
@@ -857,11 +863,23 @@ function axisK(s){ s.querySelectorAll(".axis text").forEach(t=>{ if(t.getAttribu
     cyG.innerHTML=""; el("circle",{cx:x(NEWKM),cy:y(f(NEWKM)),r:8,fill:"#fff",stroke:C.ink,"stroke-width":3},cyG);
     if(stage===0){ const p=P[sel]; el("circle",{cx:x(p[1]),cy:y(p[2]),r:11,fill:"none",stroke:C.b,"stroke-width":3},cyG); }
     const c=rmse(P,f), best=bestR(mode);
-    document.getElementById("t0v").textContent=eur(+s0.value); document.getElementById("t1v").textContent=(+s1.value>=0?"+":"−")+Math.abs(+s1.value).toFixed(3)+" €";
-    document.getElementById("t2v").textContent=(+s2.value*1e7).toFixed(2)+"×10⁻⁷ €";
+    const av=+s1.value, bv=+s0.value, cv=+s2.value, sg=v=>v<0?"−":"";
+    document.getElementById("t1v").textContent=(mode==="poly"?(av<0?"− ":"+ "):sg(av))+Math.abs(av).toFixed(3);
+    document.getElementById("t0v").textContent=(bv<0?"− ":"+ ")+eur(Math.abs(bv));
+    document.getElementById("t2v").textContent=sg(cv)+(Math.abs(cv)*1e7).toFixed(2)+"×10⁻⁷";
+    // intercept marker (b) at x = 0, slope triangle (a) on the line
+    mkG.innerHTML=""; const hb=hot.b, ha=hot.a, hc=hot.c;
+    const gb=el("g",{opacity:.35+.65*hb},mkG); el("circle",{cx:x(0),cy:y(f(0)),r:7+3*hb,fill:"#0c8a6c",stroke:"#fff","stroke-width":2},gb);
+    txt(gb,x(0)+12,y(f(0))+(mode==="poly"?24:-10),`b = ${eur(bv)}`,{"font-size":13.5,"font-weight":700,fill:"#0c8a6c",stroke:"#fff","stroke-width":4,"paint-order":"stroke"});
+    const k0=mode==="poly"?0:150000, k1=k0+50000, ya=f(k0), yb2=f(k0)+av*(k1-k0), ga=el("g",{opacity:.35+.65*ha},mkG);
+    el("path",{d:`M${x(k0)} ${y(ya)} L${x(k1)} ${y(ya)} L${x(k1)} ${y(yb2)}`,fill:"none",stroke:"#d6336c","stroke-width":2+2*ha},ga);
+    txt(ga,(x(k0)+x(k1))/2,y(ya)+(av<0?-6:16),"50,000 km",{"text-anchor":"middle","font-size":12,fill:"#d6336c","font-weight":600,stroke:"#fff","stroke-width":3,"paint-order":"stroke"});
+    txt(ga,x(k1)+6,(y(ya)+y(yb2))/2+4,(mode==="poly"?"slope at 0 km: ":"")+`a × 50,000 = ${eur(av*50000)}`,{"font-size":12.5,"font-weight":700,fill:"#d6336c",stroke:"#fff","stroke-width":4,"paint-order":"stroke"});
+    if(mode==="poly"){ const gc=el("g",{opacity:.35+.65*hc},mkG); txt(gc,x(KMX)-4,y(f(KMX))-12,"c bends the line",{"text-anchor":"end","font-size":12.5,"font-weight":700,fill:"#b07700",stroke:"#fff","stroke-width":4,"paint-order":"stroke"}); }
+    document.querySelectorAll(".yaxb .pa").forEach(e=>e.classList.toggle("hot",ha>.5)); document.querySelectorAll(".yaxb .pb").forEach(e=>e.classList.toggle("hot",hb>.5)); document.querySelectorAll(".yaxb .pc").forEach(e=>e.classList.toggle("hot",hc>.5));
     document.getElementById("costV").textContent=eur(c);
     document.getElementById("bestV").innerHTML= c-best<5 ? `That's the minimum for this model: RMSE ${eur(best)}.`+(mode==="lin"?` A curve can do better: try the polynomial.`:` Lower than the best straight line (${eur(bestR("lin"))}).`) : `Training finds the lowest possible RMSE for this model: <b>${eur(best)}</b>.`;
-    document.getElementById("predV").innerHTML=`Prediction for a Toyota with 90,000 km (white circle): <b>${eur(f(NEWKM))}</b>`;
+    txt(cyG,x(NEWKM)-12,y(f(NEWKM))-12,`new car, 90,000 km → ${eur(f(NEWKM))}`,{"text-anchor":"end","font-size":13,"font-weight":700,fill:C.ink,stroke:"#fff","stroke-width":4,"paint-order":"stroke"});
     if(fx&&fx.i>=0) document.querySelector("#fxRmse .fx-txt").innerHTML=steps[fx.i].html(); }
   const cur=()=>{ const f=fnow(), p=P[sel], e=p[2]-f(p[1]), mse=P.reduce((a,q)=>a+(f(q[1])-q[2])**2,0)/P.length; return {f,p,e,mse}; };
   const steps=[{on:["err"],html:()=>{ const {f,p,e}=cur(); return `<b>Error</b> for each car = actual − predicted (orange). Circled car (${p[0]}): ${eur(p[2])} − ${eur(f(p[1]))} = <b>${eur(e)}</b>.`; }},
@@ -869,16 +887,16 @@ function axisK(s){ s.querySelectorAll(".axis text").forEach(t=>{ if(t.getAttribu
                {on:["avg"],html:()=>{ const {mse}=cur(); return `<b>Average</b>: add the 32 areas, divide by 32. Mean squared error = <b>${Math.round(mse).toLocaleString("en")} €²</b>.`; }},
                {on:["sqrt"],html:()=>{ const {mse}=cur(); return `<b>Square root</b>: the side of the average square, back in euros: <b>${eur(Math.sqrt(mse))}</b>. The model typically misses a price by about this much.`; }}];
   let fx=null; fx=FX("fxRmse",steps,i=>{ stage=i; stopP(); stopP=tween(i>=0?900:0,t=>{ prog=t; render(); }); });
-  [s0,s1,s2].forEach(sl=>sl.oninput=render); let an=null;
+  s0.oninput=()=>{ heat("b"); render(); }; s1.oninput=()=>{ heat("a"); render(); }; s2.oninput=()=>{ heat("c"); render(); }; let an=null;
   function animateTo(a){ cancelAnimationFrame(an); const f0=[+s0.value,+s1.value,+s2.value],st=performance.now();
     (function step(now){ const k=Math.max(0,Math.min(1,(now-st)/900)), e=1-(1-k)**3; [s0,s1,s2].forEach((sl,i)=>sl.value=f0[i]+(a[i]-f0[i])*e); render(); if(k<1) an=requestAnimationFrame(step); })(st); }
   document.getElementById("fitBtn").onclick=()=>animateTo(BEST[mode]);
   document.getElementById("resetBtn").onclick=()=>animateTo([12000,0,0]);
   const bl=document.getElementById("mLin"), bp=document.getElementById("mPoly");
   function setMode(k){ mode=k; bl.setAttribute("aria-pressed",k==="lin"?"true":"false"); bp.setAttribute("aria-pressed",k==="poly"?"true":"false");
-    row2.hidden=k!=="poly"; part2.hidden=k!=="poly"; if(k==="lin") s2.value=0;
-    document.getElementById("polyNote").innerHTML= k==="lin" ? "A straight line: 2 parameters, θ₀ and θ₁." :
-      "A <b>polynomial</b> adds powers of km as extra features. With km², the line can bend: 3 parameters, fitted the same way (lowest RMSE). Higher degrees, km³, km⁴ …, bend even more: next slide.";
+    row2.hidden=k!=="poly"; part2.hidden=k!=="poly"; document.getElementById("t2part2").hidden=k!=="poly"; document.getElementById("cnote").hidden=k!=="poly"; if(k==="lin") s2.value=0;
+    document.getElementById("polyNote").innerHTML= k==="lin" ? "" :
+      "<b>Polynomial:</b> x² becomes an extra feature, so the line can bend.";
     render(); }
   bl.onclick=()=>setMode("lin"); bp.onclick=()=>{ setMode("poly"); animateTo(BEST.poly); };
   const hitG=el("g",{},s); P.forEach((p,i)=>{ const hc=el("circle",{cx:x(p[1]),cy:y(p[2]),r:12,fill:"transparent",style:"cursor:pointer"},hitG); hc.addEventListener("click",()=>{ sel=i; if(fx.i!==0) fx.go(0); else render(); }); });
