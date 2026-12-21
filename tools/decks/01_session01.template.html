@@ -399,24 +399,25 @@ button.car{cursor:pointer} button.car:hover{border-color:var(--accent)} button.c
 </section>
 
 <!-- ===================== PART 2: CLASSIFICATION ===================== -->
-<!-- C1 DATA -->
+<!-- C1 DATA + HOW A LINEAR CLASSIFIER WORKS -->
 <section>
   <div class="sheet">
-    <h2>Part 2, classification: is a breast tumour malignant?</h2>
-    <div class="cols" style="grid-template-columns:1.15fr 1fr;gap:24px">
+    <h2>Part 2, classification: how a classifier decides</h2>
+    <p class="small" style="margin:-10px 0 4px;font-size:.56em">Real data: 569 breast biopsies, 30 measurements of the cell nuclei each, diagnosed <span style="color:var(--s-b);font-weight:600">malignant</span> or <span style="color:var(--s-a);font-weight:600">benign</span>. Here the model uses only the two plotted measurements, so we can see it.</p>
+    <div class="cols" style="grid-template-columns:1.2fr 1fr;gap:22px">
       <div>
-        <div class="ctl"><button id="bcHide" aria-pressed="false">Hide the diagnosis</button><span class="small" style="font-size:.9em">Click a patient.</span></div>
-        <svg id="bcSvg" class="fitchart" viewBox="0 0 600 380" role="img" aria-label="Biopsies by mean nucleus radius and concave points, coloured by diagnosis"></svg>
+        <svg id="bcSvg" class="fitchart" viewBox="0 0 600 400" role="img" aria-label="Biopsies by mean nucleus radius and concave points, with the classifier's decision boundary"></svg>
+        <p class="small" style="font-size:.5em;margin:2px 0 0">Click any patient to compute their score.</p>
       </div>
-      <div>
-        <p class="small" style="font-size:.58em;margin-bottom:6px">Real data: <b>569 biopsies</b> (Wisconsin breast cancer dataset). A digitised image of each fine-needle sample gives <b>30 measurements</b> of the cell nuclei: size, texture, shape. A pathologist's diagnosis is the label.</p>
-        <div class="fx" style="padding:8px 12px"><div class="fx-eq" style="font-size:.6em">features <b>x</b> = (x₁, x₂, …, x₃₀) &nbsp;→&nbsp; label y = <span style="color:var(--s-b);font-weight:600">malignant</span> or <span style="color:var(--s-a);font-weight:600">benign</span></div></div>
-        <table class="data" id="bcTable" style="font-size:.5em;margin-top:6px"></table>
-        <div class="readout" id="bcOut" style="margin-top:6px;font-size:.56em;min-height:2.4em"></div>
+      <div class="fx" id="fxBc" data-intro="A linear classifier (the book's <code>SGDClassifier</code>). Press <b>Step through</b>.">
+        <div class="fx-eq" style="font-size:.58em"><span class="t" data-t="score">score = <span class="t" data-t="th">θ₀ + θ₁ × radius + θ₂ × concave points</span></span><br><span class="t" data-t="rule">predict malignant if score ≥ 0, else benign</span></div>
+        <div class="fx-txt" style="font-size:.54em;min-height:8.6em"></div>
+        <div class="ctl fx-ctl"><button class="fx-prev">Back</button><button class="fx-next">Step through</button><span class="fx-n small"></span></div>
+        <div class="readout" id="bcOut" style="margin-top:8px;font-size:.54em;min-height:3.4em" aria-live="polite"></div>
       </div>
     </div>
   </div>
-  <aside class="notes">Breast Cancer Wisconsin (diagnostic), in scikit-learn as load_breast_cancer(). 212 of the 569 tumours are malignant (37%). As in the book, a test set (20%, 114 biopsies) is set aside first; everything in this part uses the 455 training biopsies. Two of the 30 features are plotted: the mean radius of the nuclei and the mean number of concave points on their outline. Malignant nuclei tend to be larger and more irregular. This is a binary classifier: two classes, like the book's 5-detector.</aside>
+  <aside class="notes">Breast Cancer Wisconsin (diagnostic), in scikit-learn as load_breast_cancer(). 212 of the 569 tumours are malignant (37%). As in the book, a test set (20%) is set aside first; the 455 training biopsies are plotted. A linear classifier computes a weighted sum of the features, the score, and compares it with a threshold (0). All points with score 0 form a straight line, the decision boundary. Training (stochastic gradient descent) looks at one patient at a time and nudges θ₀, θ₁, θ₂ whenever a patient is on the wrong side, or too close to the line. The full model on the next slides works the same way with all 30 measurements: the boundary is then a flat surface in 30 dimensions, which we cannot draw, but the score and the threshold are the same idea. The ringed mistakes are the false positives and false negatives that the confusion matrix counts.</aside>
 </section>
 
 <!-- C2 ACCURACY -->
@@ -1039,23 +1040,66 @@ function nucleus(parent,cx,cy,radius,concave,fill,size=1){ const R=(3+radius*0.5
 const SHOW=[]; function onShow(id,fn){ SHOW.push([document.getElementById(id).closest("section"),fn]); }
 document.querySelector(".reveal").addEventListener("slidechanged",e=>SHOW.forEach(([sec,fn])=>{ if(sec===e.currentSlide) fn(); }));
 
-/* ---------- C1 the data ---------- */
+/* ---------- C1 how a linear classifier decides ---------- */
 (function(){
-  const s=document.getElementById("bcSvg"), W=600,H=380,m={l:56,r:14,t:12,b:46};
-  const {x,y}=plotFrame(s,W,H,m,[5,30],[0,.21],"mean radius of the nuclei","mean concave points",[5,10,15,20,25,30],[0,.05,.1,.15,.2]);
-  const S=D.bc_scatter, g=el("g",{},s), selG=el("g",{},s); let hidden=false;
-  const dots=S.map((p,i)=>{ const c=el("circle",{cx:x(p[0]),cy:y(p[1]),r:4.5,fill:p[2]?ORANGE:C.a,"fill-opacity":.8,stroke:"#fff","stroke-width":.8,style:"cursor:pointer"},g);
-    c.addEventListener("click",()=>{ selG.innerHTML=""; el("circle",{cx:x(p[0]),cy:y(p[1]),r:10,fill:"none",stroke:C.ink,"stroke-width":2.5},selG);
-      document.getElementById("bcOut").innerHTML=`Mean radius <b>${p[0].toFixed(1)}</b>, concave points <b>${p[1].toFixed(3)}</b> (and 28 more measurements). Diagnosis: <b style="color:${p[2]?ORANGE:C.a}">${hidden?"?":p[2]?"malignant":"benign"}</b>`; }); return c; });
+  const s=document.getElementById("bcSvg"), W=600,H=400,m={l:56,r:14,t:12,b:46}, XR=[5,30], YR=[0,.21];
+  const {x,y}=plotFrame(s,W,H,m,XR,YR,"mean radius of the nuclei","mean concave points",[5,10,15,20,25,30],[0,.05,.1,.15,.2]);
+  const S=D.bc_scatter, n=S.length, out=document.getElementById("bcOut");
+  // standardise the two features, train a hinge-loss SGD classifier, keep a history of the weights
+  const mu=[0,1].map(k=>S.reduce((a,p)=>a+p[k],0)/n), sd=[0,1].map(k=>Math.sqrt(S.reduce((a,p)=>a+(p[k]-mu[k])**2,0)/n));
+  const Z=S.map(p=>[(p[0]-mu[0])/sd[0],(p[1]-mu[1])/sd[1],p[2]?1:-1]);
+  let w=[0.3,-0.8], b=0.6; const HIST=[[...w,b]], r=rng(42), order=[...Array(n).keys()];
+  for(let ep=0;ep<12;ep++){ for(let i=n-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+    order.forEach((i,k)=>{ const [z1,z2,t]=Z[i], eta=0.05/(1+ep*0.5), sc=w[0]*z1+w[1]*z2+b; w=w.map(v=>v*(1-eta*1e-3));
+      if(t*sc<1){ w[0]+=eta*t*z1; w[1]+=eta*t*z2; b+=eta*t; } if(ep<2&&k%40===39) HIST.push([...w,b]); });
+    HIST.push([...w,b]); }
+  const raw=h=>{ const t1=h[0]/sd[0], t2=h[1]/sd[1]; return [h[2]-t1*mu[0]-t2*mu[1],t1,t2]; };   // θ0, θ1, θ2 in real units
+  const scoreOf=(h,p)=>{ const [t0,t1,t2]=raw(h); return t0+t1*p[0]+t2*p[1]; };
+  // drawing layers
+  const cp=clipRect(s,"bcClip",m,W,H), half=el("polygon",{fill:"rgba(244,114,48,.10)","clip-path":cp},s), half2=el("polygon",{fill:"rgba(37,125,224,.07)","clip-path":cp},s);
+  const line=el("line",{stroke:C.acc,"stroke-width":3.5,"clip-path":cp},s), labG=el("g",{},s), dotG=el("g",{},s), ringG=el("g",{},s), selG=el("g",{},s);
+  const dots=S.map(p=>el("circle",{cx:x(p[0]),cy:y(p[1]),r:4.3,fill:p[2]?ORANGE:C.a,"fill-opacity":.8,stroke:"#fff","stroke-width":.7,style:"cursor:pointer"},dotG));
   const lg=el("g",{},s); el("circle",{cx:m.l+16,cy:m.t+12,r:6,fill:C.a},lg); txt(lg,m.l+28,m.t+17,"benign",{"font-size":13}); el("circle",{cx:m.l+96,cy:m.t+12,r:6,fill:ORANGE},lg); txt(lg,m.l+108,m.t+17,"malignant",{"font-size":13});
-  const b=document.getElementById("bcHide");
-  b.onclick=()=>{ hidden=!hidden; b.setAttribute("aria-pressed",hidden?"true":"false"); b.textContent=hidden?"Show the diagnosis":"Hide the diagnosis";
-    tween(700,t=>dots.forEach((d,i)=>{ const c=S[i][2]?ORANGE:C.a; d.setAttribute("fill",hidden?mix(c,"#b8c0cf",t):mix("#b8c0cf",c,t)); }));
-    document.getElementById("bcOut").innerHTML=hidden?"This is what the model faces: measurements without the answer. It must predict the colour.":""; };
-  function grow(){ tween(1200,t=>dots.forEach((d,i)=>{ const k=Math.max(0,Math.min(1,t*2-i/S.length)); d.setAttribute("r",4.5*ease(k)); })); }
-  onShow("bcSvg",grow);
-  const T=D.bc_table; document.getElementById("bcTable").innerHTML=`<tr><th>radius</th><th>texture</th><th>area</th><th>concave pts</th><th>diagnosis (y)</th></tr>`+
-    T.slice(0,4).map(r=>`<tr><td>${r[0].toFixed(1)}</td><td>${r[1].toFixed(1)}</td><td>${Math.round(r[2])}</td><td>${r[3].toFixed(3)}</td><td style="color:${r[4]?ORANGE:C.a};font-weight:600">${r[4]?"malignant":"benign"}</td></tr>`).join("");
+  let cur=HIST[HIST.length-1], showLine=false, colours=1, stopA=()=>{}, sel=-1, step=-1;
+  const X0=XR[0],X1=XR[1],Y0=YR[0],Y1=YR[1];
+  function drawLine(h,a){ const [t0,t1,t2]=raw(h), cy=v=>-(t0+t1*v)/t2;
+    line.setAttribute("x1",x(X0)); line.setAttribute("y1",y(cy(X0))); line.setAttribute("x2",x(X1)); line.setAttribute("y2",y(cy(X1))); line.setAttribute("opacity",a);
+    // malignant side = where score > 0 (above the line when θ2 > 0)
+    const up=t2>0, top=up?Y1+1:Y0-1, bot=up?Y0-1:Y1+1;
+    half.setAttribute("points",[[X0,cy(X0)],[X1,cy(X1)],[X1,top],[X0,top]].map(([a1,b1])=>x(a1)+","+y(Math.max(-1,Math.min(1.2,b1)))).join(" ")); half.setAttribute("opacity",a);
+    half2.setAttribute("points",[[X0,cy(X0)],[X1,cy(X1)],[X1,bot],[X0,bot]].map(([a1,b1])=>x(a1)+","+y(Math.max(-1,Math.min(1.2,b1)))).join(" ")); half2.setAttribute("opacity",a);
+    labG.innerHTML=""; if(a>0.5){ const sc=(u,v)=>t0+t1*u+t2*v, put=(u,v,anc)=>{ const pos=sc(u,v)>=0; txt(labG,x(u),y(v),pos?"score > 0: predict malignant":"score < 0: predict benign",{"text-anchor":anc,"font-size":13,"font-weight":600,fill:pos?ORANGE:C.a,stroke:"#fff","stroke-width":4,"paint-order":"stroke"}); };
+      put(29.5,.193,"end"); put(29.5,.008,"end");
+      const v0=Math.abs(t1)>1e-9?(-t2*.15-t0)/t1:15; if(v0>6&&v0<28) txt(labG,x(v0)+8,y(.15),"score = 0",{"font-size":12.5,"font-weight":700,fill:C.acc,stroke:"#fff","stroke-width":4,"paint-order":"stroke"}); } }
+  const errs=h=>S.reduce((a,p)=>a+((scoreOf(h,p)>=0)!==!!p[2]?1:0),0);
+  function paintDots(c){ dots.forEach((d,i)=>d.setAttribute("fill",mix("#b8c0cf",S[i][2]?ORANGE:C.a,c))); }
+  function fmt(v,d=2){ return (v<0?"− ":"+ ")+Math.abs(v).toFixed(d); }
+  function explain(i){ sel=i; const p=S[i], [t0,t1,t2]=raw(cur), sc=t0+t1*p[0]+t2*p[1], pred=sc>=0;
+    selG.innerHTML=""; el("circle",{cx:x(p[0]),cy:y(p[1]),r:11,fill:"none",stroke:C.ink,"stroke-width":2.5},selG);
+    // perpendicular to the boundary in screen space, to show which side
+    out.innerHTML=`radius ${p[0].toFixed(1)}, concave points ${p[1].toFixed(3)}<br>score = ${t0.toFixed(2)} ${fmt(t1)} × ${p[0].toFixed(1)} ${fmt(t2,1)} × ${p[1].toFixed(3)} = <b>${sc.toFixed(2)}</b> → <b style="color:${pred?ORANGE:C.a}">${pred?"malignant":"benign"}</b>`+
+      (colours>0.5?` (actually ${p[2]?"malignant":"benign"}${pred===!!p[2]?", correct":`, <b style="color:${RED}">a mistake</b>`})`:""); }
+  dots.forEach((d,i)=>d.addEventListener("click",()=>{ if(showLine) explain(i); else out.innerHTML="Step through to train the model first."; }));
+  function rings(on){ ringG.innerHTML=""; if(!on) return; S.forEach(p=>{ if((scoreOf(cur,p)>=0)!==!!p[2]) el("circle",{cx:x(p[0]),cy:y(p[1]),r:8,fill:"none",stroke:RED,"stroke-width":2.2},ringG); }); }
+  function fade(to){ const c0=colours; tween(600,t=>{ colours=lerp(c0,to,t); paintDots(colours); }); }
+  const ex=S.findIndex(p=>p[0]>15&&p[0]<17&&p[1]>.06&&p[1]<.09); const EX=ex>=0?ex:0;
+  const steps=[
+    {on:[],html:"<b>The task.</b> For a new patient the model gets only the measurements, not the diagnosis (grey). It must decide: malignant or benign?"},
+    {on:["score","th"],html:()=>{ const [t0,t1,t2]=raw(HIST[0]); return `<b>The model is a weighted sum</b> of the features, the <b>score</b>. θ₀, θ₁, θ₂ are the parameters. Every point where the score is exactly 0 lies on a straight line: the <b>decision boundary</b>. Before training the θs are arbitrary (θ₀ = ${t0.toFixed(1)}, θ₁ = ${t1.toFixed(2)}, θ₂ = ${t2.toFixed(1)}) and the line is in the wrong place: <b>${errs(HIST[0])}</b> of 455 patients on the wrong side.`; }},
+    {on:["th"],html:()=>`<b>Training</b> goes through the patients one at a time. Each time a patient lands on the wrong side (or too close to the line), it nudges θ₀, θ₁, θ₂ to move the line towards the right side for that patient. Watch it move. After training: <b>${errs(HIST[HIST.length-1])}</b> of 455 patients on the wrong side.`},
+    {on:["score","rule"],html:()=>`<b>Prediction</b> for one patient (circled): put their measurements into the score and check the sign. Positive: malignant side, negative: benign side. Click any other patient to try them.`},
+    {on:["rule"],html:()=>`<b>Mistakes</b> (red rings): ${errs(HIST[HIST.length-1])} patients end up on the wrong side. Malignant on the benign side are <b>false negatives</b>, benign on the malignant side are <b>false positives</b>. The next slides count them. The full model does the same with all 30 measurements.`}];
+  function go(i){ step=i; stopA(); rings(false); selG.innerHTML=""; out.innerHTML="";
+    if(i<0){ showLine=false; drawLine(cur,0); fade(1); return; }
+    if(i===0){ showLine=false; drawLine(cur,0); fade(0); return; }
+    if(i===1){ showLine=true; fade(1); cur=HIST[0]; tween(500,t=>drawLine(cur,t)); return; }
+    if(i===2){ showLine=true; fade(1); stopA=tween(4200,t=>{ const k=Math.min(HIST.length-1,Math.floor(t*(HIST.length-1))), f=t*(HIST.length-1)-k, a=HIST[k], bb=HIST[Math.min(HIST.length-1,k+1)];
+        cur=a.map((v,j)=>lerp(v,bb[j],f)); drawLine(cur,1); out.innerHTML=`training… patients on the wrong side: <b>${errs(cur)}</b>`; },()=>{ cur=HIST[HIST.length-1]; drawLine(cur,1); out.innerHTML=`trained: <b>${errs(cur)}</b> of 455 on the wrong side`; }); return; }
+    cur=HIST[HIST.length-1]; showLine=true; drawLine(cur,1); fade(1);
+    if(i===3) explain(EX); if(i===4) rings(true); }
+  FX("fxBc",steps,go);
+  function grow(){ tween(1100,t=>dots.forEach((d,i)=>{ const k=Math.max(0,Math.min(1,t*2-i/n)); d.setAttribute("r",4.3*ease(k)); })); }
+  onShow("bcSvg",grow); drawLine(cur,0);
 })();
 
 /* ---------- C2 cross-validation and the "always benign" classifier ---------- */
